@@ -1,4 +1,15 @@
 {
+  "personalCalendar": {
+    "manage": "Jadwal saya",
+    "apply": "Impor kalender yang dipilih",
+    "import": "Impor kalender saya",
+    "connect": "Hubungkan Google Kalender",
+    "disconnect": "Putuskan sambungan",
+    "busy": "Ada jadwal di kalender saya",
+    "noConflicts": "Tidak ada bentrok dengan kalender yang dipilih",
+    "empty": "Tidak ada kalender yang ditemukan",
+    "error": "Tidak semua informasi kalender dapat dimuat."
+  },
   "common": {
     "previous": "Sebelumnya",
     "cancel": "Batalkan",

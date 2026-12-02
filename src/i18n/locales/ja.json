@@ -1,4 +1,15 @@
 {
+  "personalCalendar": {
+    "manage": "自分の予定",
+    "apply": "選択したカレンダーを取り込む",
+    "import": "自分の予定を取り込む",
+    "connect": "Google カレンダーを連携",
+    "disconnect": "連携を解除",
+    "busy": "自分の予定あり",
+    "noConflicts": "選択したカレンダーと重なる時間はありません",
+    "empty": "カレンダーが見つかりません",
+    "error": "一部のカレンダー情報を読み込めませんでした。"
+  },
   "common": {
     "previous": "前へ",
     "cancel": "キャンセル",

@@ -1,4 +1,15 @@
 {
+  "personalCalendar": {
+    "manage": "Lịch của tôi",
+    "apply": "Nhập các lịch đã chọn",
+    "import": "Nhập lịch của tôi",
+    "connect": "Kết nối Lịch Google",
+    "disconnect": "Ngắt kết nối",
+    "busy": "Lịch của tôi đang bận",
+    "noConflicts": "Không trùng với các lịch đã chọn",
+    "empty": "Không tìm thấy lịch",
+    "error": "Không tải được toàn bộ thông tin lịch."
+  },
   "common": {
     "previous": "trước đó",
     "cancel": "Hủy bỏ",

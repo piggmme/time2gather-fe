@@ -1,3 +1,4 @@
+import type { CalendarEventSlots } from '../../services/googleCalendar'
 import TimeZoneSelect from '../Timezone/TimeZoneSelect'
 import { useDisplayTimeZone } from '../../hooks/useDisplayTimeZone'
 import { projectVotingTimeZone } from '../../utils/votingTimeZone'
@@ -9,11 +10,13 @@ import styles from './Daily.module.scss'
 import {
   useRef, useEffect, useLayoutEffect, useCallback, useState, useMemo, useId,
 } from 'react'
-import type { CSSProperties, Dispatch, SetStateAction, RefObject } from 'react'
+import type {
+  CSSProperties, Dispatch, SetStateAction, RefObject, ReactNode,
+} from 'react'
 import { intlLocale, localeMeta } from '../../i18n/config'
 import type { get_meetings_$meetingCode_response } from '../../services/meetings'
 import { useTranslation } from '../../hooks/useTranslation'
-import { HiOutlineHand, HiChevronLeft, HiChevronRight } from 'react-icons/hi'
+import { HiOutlineHand, HiChevronLeft, HiChevronRight, HiOutlineCalendar } from 'react-icons/hi'
 import { Tooltip } from 'radix-ui'
 
 // Long Press 인식 시간 (ms)
@@ -36,6 +39,8 @@ type DailyProps = {
   heading?: string
   timezone?: string
   availableDates?: Record<string, string[]>
+  personalEvents?: CalendarEventSlots
+  calendarAction?: ReactNode
   allowedSlots?: Record<string, Record<string, unknown>>
   availableTimes: string[]
   intervalMinutes?: number
@@ -72,6 +77,17 @@ export default function Daily (props: DailyProps) {
     }
     return result
   }, [projection, props.schedule])
+  const displayedEvents = useMemo(() => {
+    if (!projection || !props.personalEvents) return props.personalEvents
+    const result: CalendarEventSlots = {}
+    for (const [date, slots] of Object.entries(props.personalEvents)) {
+      for (const [time, events] of Object.entries(slots)) {
+        const local = projection.displayBySource[date]?.[time]
+        if (local) (result[local.date] ??= {})[local.time] = events
+      }
+    }
+    return result
+  }, [projection, props.personalEvents])
   const setSelections: DailyProps['setSelections'] = (update) => {
     props.setSelections?.((previous) => {
       if (!projection) return typeof update === 'function' ? update(previous) : update
@@ -89,9 +105,10 @@ export default function Daily (props: DailyProps) {
   const allowed = projection?.sourceByDisplay ?? props.allowedSlots ?? Object.fromEntries(
     Object.entries(availableDates).map(([date, times]) => [date, Object.fromEntries(times.map(time => [time, true]))]),
   )
+  const timeZoneAction = isEditMode && <TimeZoneSelect value={shownZone} onChange={setDisplayZone} label={t('timezone.display')} compact={Boolean(props.calendarAction)} />
   return (
     <Tooltip.Provider delayDuration={200} skipDelayDuration={100}>
-      {isEditMode && <TimeZoneSelect value={shownZone} onChange={setDisplayZone} label={t('timezone.display')} />}
+      {!props.calendarAction && timeZoneAction}
       {isEditMode && !projection && displayZone !== sourceZone && <p role='status'>{t('timezone.overlap')}</p>}
       <DailyContent
         {...props}
@@ -104,6 +121,8 @@ export default function Daily (props: DailyProps) {
         selections={projection ? projection.toDisplay(props.selections ?? {}) : props.selections}
         setSelections={setSelections}
         schedule={displayedSchedule}
+        personalEvents={displayedEvents}
+        timeZoneAction={timeZoneAction}
       />
     </Tooltip.Provider>
   )
@@ -121,6 +140,9 @@ function DailyContent ({
   intervalMinutes = 60,
   availableTimes,
   allowedSlots,
+  personalEvents,
+  calendarAction,
+  timeZoneAction,
   height = 'auto',
   selections = {},
   setSelections = () => {},
@@ -129,7 +151,7 @@ function DailyContent ({
   mode = 'edit',
   onCellClick,
   viewportRef,
-}: DailyProps & { viewportRef: RefObject<{ left: number, top: number }> }) {
+}: DailyProps & { timeZoneAction?: ReactNode, viewportRef: RefObject<{ left: number, top: number }> }) {
   const { t, locale } = useTranslation()
   const groupedHalfHours = intervalMinutes === 30 && availableTimes.every(time => /:(00|30)$/.test(time))
   const direction = localeMeta[locale].dir
@@ -718,6 +740,18 @@ function DailyContent ({
           </div>
         )}
       </div>
+      {calendarAction && (
+        <div className={styles.calendarTools} dir={direction}>
+          {timeZoneAction}
+          {calendarAction}
+        </div>
+      )}
+      {isEditMode && personalEvents && (
+        <p className={styles.personalCalendarLegend} dir={direction}>
+          <HiOutlineCalendar aria-hidden='true' />
+          {t('personalCalendar.busy')}
+        </p>
+      )}
       <div className={`${styles.container} ${className} ${!isEditMode ? styles.resultCalendar : ''} ${height !== 'auto' ? styles.bounded : ''} ${groupedHalfHours ? styles.groupedHalfHours : ''}`} data-interval-minutes={intervalMinutes} data-grouped-half-hours={groupedHalfHours} dir={direction} style={{ '--date-count': dates.length, '--time-row-height': intervalMinutes === 30 ? '32px' : '44px', 'maxHeight': height === 'auto' ? height : `max(var(--calendar-min-height, 0px), ${height})`, 'height': 'auto' } as CSSProperties}>
         {isEditMode && (
           <div
@@ -830,6 +864,7 @@ function DailyContent ({
                         availableTimes={availableTimes}
                         allowedTimes={allowedSlots ? Object.keys(allowedSlots[dateKey] ?? {}) : undefined}
                         schedule={schedule?.[dateKey]}
+                        personalEvents={personalEvents?.[dateKey]}
                         participantsCount={participantsCount}
                         selectedTimeSlots={selections[dateKey] || []}
                         isDragMode={isDragMode}

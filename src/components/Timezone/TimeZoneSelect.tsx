@@ -10,13 +10,14 @@ import { getTimeZoneOptions, searchTimeZones } from '../../utils/timezoneSearch'
 import styles from './Timezone.module.scss'
 
 export default function TimeZoneSelect ({
-  value, onChange, label, description, valueSuffix, field = false,
+  value, onChange, label, description, valueSuffix, field = false, compact = false,
 }: {
   value: string
   onChange: (zone: string) => void
   label?: string
   description?: string
   field?: boolean
+  compact?: boolean
   valueSuffix?: string
 }) {
   const { t, locale } = useTranslation()
@@ -84,7 +85,7 @@ export default function TimeZoneSelect ({
       title={`${value.replaceAll('_', ' ')} · ${selectedOption?.description ?? ''}`}
     >
       {!field && <ClockIcon aria-hidden='true' />}
-      {!field && <span className={styles.triggerLabel}>{title}</span>}
+      {!field && <span className={compact ? styles.compactLabel : styles.triggerLabel}>{title}</span>}
       <bdi className={styles.triggerValue}>{city}</bdi>
       {valueSuffix && <bdi className={styles.triggerOffset}>{valueSuffix}</bdi>}
       <ChevronDownIcon className={styles.chevron} aria-hidden='true' />
@@ -156,7 +157,7 @@ export default function TimeZoneSelect ({
   )
 
   return (
-    <div className={`${styles.selector} ${field ? styles.fieldSelector : ''}`}>
+    <div className={`${styles.selector} ${field ? styles.fieldSelector : ''} ${compact ? styles.compactSelector : ''}`}>
       {mobile
         ? (
             <Dialog.Root open={open} onOpenChange={onOpenChange}>

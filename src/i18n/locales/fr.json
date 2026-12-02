@@ -1,4 +1,15 @@
 {
+  "personalCalendar": {
+    "manage": "Mon agenda",
+    "apply": "Importer les agendas sélectionnés",
+    "import": "Importer mon agenda",
+    "connect": "Connecter Google Agenda",
+    "disconnect": "Déconnecter",
+    "busy": "Occupé dans mon agenda",
+    "noConflicts": "Aucun conflit avec les agendas sélectionnés",
+    "empty": "Aucun agenda trouvé",
+    "error": "Impossible de charger toutes les informations des agendas."
+  },
   "common": {
     "previous": "Précédent",
     "cancel": "Annuler",

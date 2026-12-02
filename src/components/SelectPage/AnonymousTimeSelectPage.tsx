@@ -5,6 +5,7 @@ import { useMeetingName } from '../../hooks/useMeetingName'
 import MeetingNameField from '../MeetingIdentity/MeetingNameField'
 import { useStepScrollRestoration } from '../../hooks/useStepScrollRestoration'
 import Daily from '../daily/Daily'
+import PersonalCalendar, { usePersonalCalendar } from '../PersonalCalendar/PersonalCalendar'
 import dayjs from 'dayjs'
 import { useTranslation } from '../../hooks/useTranslation'
 import styles from './SelectPage.module.scss'
@@ -22,8 +23,8 @@ import { getOtherParticipantCount } from '../../utils/participantCount'
 import { useAnonymousMeetingData } from '../../hooks/useAnonymousMeetingData'
 
 export default function AnonymousTimeSelectPage (
-  { meetingCode, initialData }:
-  { meetingCode: string, initialData: get_meetings_$meetingCode_response['data'] },
+  { meetingCode, initialData, calendarClientId }:
+  { meetingCode: string, initialData: get_meetings_$meetingCode_response['data'], calendarClientId?: string },
 ) {
   const { t } = useTranslation()
   const { data, status, retry } = useAnonymousMeetingData(meetingCode, initialData)
@@ -44,7 +45,7 @@ export default function AnonymousTimeSelectPage (
   if (status === 'login') return <AnonymousLoginForm />
   if (!data) return null
 
-  return <TimeSelectForm data={data} meetingCode={meetingCode} />
+  return <TimeSelectForm data={data} meetingCode={meetingCode} calendarClientId={calendarClientId} />
 }
 
 function AnonymousLoginForm () {
@@ -84,9 +85,11 @@ function AnonymousLoginForm () {
 function TimeSelectForm ({
   data,
   meetingCode,
+  calendarClientId,
 }: {
   data: get_meetings_$meetingCode_response['data']
   meetingCode: string
+  calendarClientId?: string
 }) {
   const { t } = useTranslation()
   const identity = useMeetingName(meetingCode)
@@ -98,6 +101,9 @@ function TimeSelectForm ({
   const [locationStatus, setLocationStatus] = useState<LocationSelectionStatus>(data.locationVote?.enabled ? 'loading' : 'ready')
   const [step, setStep] = useState<'schedule' | 'location'>('schedule')
   const locationVote = data.locationVote?.enabled ? data.locationVote : null
+  const personalCalendar = usePersonalCalendar(
+    calendarClientId, data.meeting.availableDates, data.meeting.timezone ?? 'UTC', data.meeting.intervalMinutes ?? 60,
+  )
   const isLocationStep = step === 'location'
 
   useEffect(() => {
@@ -231,6 +237,8 @@ function TimeSelectForm ({
             selections={selections}
             setSelections={none.select}
             schedule={schedule}
+            personalEvents={personalCalendar.eventSlots}
+            calendarAction={personalCalendar.enabled && <PersonalCalendar calendar={personalCalendar} />}
             participantsCount={participantCount}
           />
         </div>

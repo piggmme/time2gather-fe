@@ -2,10 +2,12 @@ import { useTranslation } from '../../hooks/useTranslation'
 import { intlLocale } from '../../i18n/config'
 import { useMemo } from 'react'
 import type { MouseEvent } from 'react'
-import { HiCheck } from 'react-icons/hi'
+import { HiCheck, HiOutlineCalendar } from 'react-icons/hi'
 import styles from './DailyCell.module.scss'
 import classNames from 'classnames'
 import type { get_meetings_$meetingCode_response } from '../../services/meetings'
+import type { PersonalEvent } from '../../services/googleCalendar'
+import DailyCalendarEvents from './DailyCalendarEvents'
 import DailyParticipantsTooltip from './DailyParticipantsTooltip'
 
 type DailyCellProps = {
@@ -17,6 +19,7 @@ type DailyCellProps = {
   dateKey: string
   timeIndex: number
   isSelected: boolean
+  personalEvents?: PersonalEvent[]
   isSelectionStart?: boolean
   isSelectionEnd?: boolean
   isDragHighlighted?: boolean
@@ -37,6 +40,7 @@ export default function DailyCell ({
   dateKey,
   timeIndex,
   isSelected,
+  personalEvents,
   isSelectionStart = true,
   isSelectionEnd = true,
   isDragHighlighted = false,
@@ -47,9 +51,10 @@ export default function DailyCell ({
   interactive = true,
   onClick,
 }: DailyCellProps) {
-  const { locale } = useTranslation()
+  const { t, locale } = useTranslation()
   const numbers = useMemo(() => new Intl.NumberFormat(intlLocale(locale)), [locale])
   const isEditMode = mode === 'edit'
+  const isCalendarBusy = Boolean(personalEvents?.length)
   const previewSelected = isDragHighlighted ? dragMode === 'select' : isSelected
 
   // 정각인지 30분인지 판단
@@ -78,9 +83,11 @@ export default function DailyCell ({
       type='button'
       data-date-key={dateKey}
       data-time-index={timeIndex}
+      data-calendar-busy={isCalendarBusy || undefined}
       onClick={handleClick}
       disabled={!interactive}
       aria-label={`${dateKey} ${time} – ${endLabel}${localLabel ? ` · ${localLabel}` : ''}${text ? ` ${text}` : ''}`}
+      aria-description={isCalendarBusy ? t('personalCalendar.busy') : undefined}
       aria-pressed={isEditMode ? isSelected : undefined}
       data-heat-level={totalCount > 0 && maxCount > 0 ? heatLevel : undefined}
       className={classNames(
@@ -99,6 +106,7 @@ export default function DailyCell ({
         },
       )}
     >
+      {isCalendarBusy && <HiOutlineCalendar className={styles.calendarIcon} aria-hidden='true' />}
       <span className={styles.cellText}>
         {showAvailabilityCheck ? <HiCheck aria-hidden='true' /> : <bdi>{text}</bdi>}
         {localLabel && <small className={styles.localTime}>{localLabel}</small>}
@@ -106,6 +114,9 @@ export default function DailyCell ({
       {previewSelected && isSelectionStart && <HiCheck className={styles.selectionCheck} aria-hidden='true' />}
     </button>
   )
+  if (personalEvents?.length) {
+    return <DailyCalendarEvents events={personalEvents} timezone={timezone}>{cell}</DailyCalendarEvents>
+  }
   if (!isEditMode && participants !== undefined) {
     return (
       <DailyParticipantsTooltip date={dateKey} time={time} timezone={timezone} participants={participants}>

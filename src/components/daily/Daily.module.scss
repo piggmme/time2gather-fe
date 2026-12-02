@@ -393,6 +393,24 @@ $subtle-border: 1px solid rgba($c-gray, 0.34);
   gap: $spacing-sm;
   min-height: 44px;
 }
+.calendarTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: $spacing-sm;
+  margin-block-end: $spacing-sm;
+}
+
+.personalCalendarLegend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 $spacing-sm;
+  color: $c-gray-darkest;
+  font-size: $font-size-sm;
+
+  svg { flex: 0 0 auto; }
+}
 .calendarTitle { margin: 0; font-size: $font-size-base; font-weight: $font-weight-semibold; min-width: 0; overflow-wrap: anywhere; }
 .weekday { line-height: 1.7; font-size: $font-size-xs; font-weight: $font-weight-normal; color: $c-gray-darkest; max-width: 100%; overflow-wrap: anywhere; }
 .dateNavigation {

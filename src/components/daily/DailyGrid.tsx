@@ -1,3 +1,4 @@
+import type { CalendarEventSlots } from '../../services/googleCalendar'
 import DailyCell from './DailyCell'
 import dayjs from 'dayjs'
 import styles from './DailyGrid.module.scss'
@@ -15,6 +16,7 @@ type DailyGridProps = {
   dateKey: string
   availableTimes: string[]
   allowedTimes?: string[]
+  personalEvents?: CalendarEventSlots[string]
   schedule?: get_meetings_$meetingCode_response['data']['schedule'][string]
   participantsCount: number
   selectedTimeSlots: string[]
@@ -32,6 +34,7 @@ export default function DailyGrid ({
   dateKey,
   availableTimes,
   allowedTimes,
+  personalEvents,
   schedule,
   participantsCount,
   selectedTimeSlots,
@@ -81,6 +84,7 @@ export default function DailyGrid ({
               dateKey={dateKey}
               timeIndex={index}
               isSelected={selectedTimes.has(time)}
+              personalEvents={isEditMode ? personalEvents?.[time] : undefined}
               isSelectionStart={previewSelected[index] && !joinsPrevious(index)}
               isSelectionEnd={previewSelected[index] && !joinsNext(index)}
               isDragHighlighted={isDragHighlighted}

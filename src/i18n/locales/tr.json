@@ -1,4 +1,15 @@
 {
+  "personalCalendar": {
+    "manage": "Planlarım",
+    "apply": "Seçili takvimleri içe aktar",
+    "import": "Takvimimi içe aktar",
+    "connect": "Google Takvim’i bağla",
+    "disconnect": "Bağlantıyı kes",
+    "busy": "Takvimimde meşgul",
+    "noConflicts": "Seçilen takvimlerle zaman çakışması yok",
+    "empty": "Takvim bulunamadı",
+    "error": "Takvim bilgilerinin tümü yüklenemedi."
+  },
   "common": {
     "previous": "Önceki",
     "cancel": "İptal",

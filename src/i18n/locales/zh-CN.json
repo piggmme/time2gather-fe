@@ -1,4 +1,15 @@
 {
+  "personalCalendar": {
+    "manage": "我的日程",
+    "apply": "导入所选日历",
+    "import": "导入我的日历",
+    "connect": "连接 Google 日历",
+    "disconnect": "断开连接",
+    "busy": "我的日历有安排",
+    "noConflicts": "与所选日历没有时间冲突",
+    "empty": "未找到日历",
+    "error": "无法加载全部日历信息。"
+  },
   "common": {
     "previous": "上一页",
     "cancel": "取消",

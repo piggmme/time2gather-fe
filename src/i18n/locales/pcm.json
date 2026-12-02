@@ -1,4 +1,15 @@
 {
+  "personalCalendar": {
+    "manage": "My schedule",
+    "apply": "Import di calendars wey you choose",
+    "import": "Import my calendar",
+    "connect": "Connect Google Calendar",
+    "disconnect": "Disconnect",
+    "busy": "I get something for my calendar",
+    "noConflicts": "Time no clash with di calendars wey you choose",
+    "empty": "We no find any calendar",
+    "error": "We no fit load all di calendar information."
+  },
   "common": {
     "previous": "Go back",
     "cancel": "Cancel",

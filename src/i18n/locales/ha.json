@@ -1,4 +1,15 @@
 {
+  "personalCalendar": {
+    "manage": "Jadawalina",
+    "apply": "Shigo da kalandodin da aka zaɓa",
+    "import": "Shigo da kalandata",
+    "connect": "Haɗa Google Calendar",
+    "disconnect": "Cire haɗin",
+    "busy": "Ina da wani abu a kalandata",
+    "noConflicts": "Babu lokacin da ya yi karo da kalandodin da aka zaɓa",
+    "empty": "Ba a sami kalanda ba",
+    "error": "An kasa loda duk bayanan kalanda."
+  },
   "common": {
     "previous": "A baya",
     "cancel": "Soke",

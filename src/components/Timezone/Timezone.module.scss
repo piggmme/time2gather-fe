@@ -16,26 +16,21 @@
 }
 .selector { min-width: 0; max-width: 100%; margin-block: $spacing-sm; }
 .trigger {
-  @include controls.button(neutral);
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px $spacing-sm;
-  max-width: 100%;
-  min-height: 44px;
-  padding: 10px $spacing-md;
-  box-sizing: border-box;
-
-  font: inherit;
-  font-size: $font-size-sm;
-  line-height: 1.5;
-  text-align: start;
-  cursor: pointer;
-  svg { width: 16px; height: 16px; flex-shrink: 0; }
+  @include surfaces.compact-picker-trigger;
+  color: $c-gray-darkest;
   &:hover, &[data-state='open'] { border-color: $primary-color; background: $c-blue-soft; }
-  &:focus-visible { outline: 2px solid $primary-color; outline-offset: 2px; }
 }
-.triggerLabel { font-weight: $font-weight-normal; }
+.triggerLabel,
+.compactLabel { font-weight: $font-weight-normal; }
+
+.selector.compactSelector {
+  margin-block: 0;
+
+  @media (max-width: 699px) {
+    .trigger { padding-inline: $spacing-sm; }
+    .compactLabel { display: none; }
+  }
+}
 .triggerValue { min-width: 0; overflow-wrap: anywhere; font-weight: $font-weight-semibold; color: $c-black; }
 .triggerOffset { color: $c-gray-darkest; font-size: inherit; }
 .chevron { margin-inline-start: auto; }

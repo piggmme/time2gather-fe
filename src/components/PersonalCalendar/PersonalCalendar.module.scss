@@ -1,0 +1,76 @@
+@use '../../styles/surfaces.scss' as surfaces;
+@use '../../styles/variables.scss' as *;
+
+.calendar {
+  p {
+    margin: 6px 0 0;
+    font-size: $font-size-sm;
+  }
+}
+
+.heading,
+.calendars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.heading { justify-content: flex-start; }
+
+.panel {
+  margin-block-start: 12px;
+
+  > button {
+    width: auto;
+    min-height: 44px;
+  }
+}
+
+.heading button,
+.panel > button {
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  white-space: normal;
+}
+
+.heading > button.importTrigger {
+  @include surfaces.compact-picker-trigger;
+  border-color: $primary-color-border;
+  background: $c-white;
+  color: $primary-color-hover;
+
+  &:hover:not([disabled]),
+  &[aria-expanded='true']:not([disabled]) {
+    background: $c-blue-soft;
+    border-color: $primary-color-border;
+    color: $primary-color-hover;
+  }
+
+  &.imported {
+    @include surfaces.action;
+    color: $c-gray-darkest;
+  }
+
+  .chevron { margin-inline-start: auto; }
+
+  &[aria-expanded='true'] .chevron { transform: rotate(180deg); }
+}
+
+.calendars {
+  max-block-size: 132px;
+  overflow-y: auto;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+
+  input { flex-shrink: 0; }
+}

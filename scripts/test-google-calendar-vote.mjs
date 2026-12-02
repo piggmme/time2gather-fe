@@ -1,0 +1,169 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+import { chromium, expect } from '@playwright/test'
+import { createNavigationFixture } from './navigation-fixture.mjs'
+
+// Build with API_URL=http://127.0.0.1:18481/api PUBLIC_API_URL=/api npm run build.
+// Serve with GOOGLE_CALENDAR_CLIENT_ID=fixture.apps.googleusercontent.com
+// API_URL=http://127.0.0.1:18481/api HOST=127.0.0.1 PORT=14330 node dist/server/entry.mjs.
+
+const base = new URL(process.env.CALENDAR_VOTE_URL ?? 'http://127.0.0.1:14330')
+assert.ok(['localhost', '127.0.0.1'].includes(base.hostname))
+const output = 'artifacts/google-calendar-import'
+await fs.mkdir(output, { recursive: true })
+const browser = await chromium.launch()
+const fixture = createNavigationFixture({
+  transformMeeting: (data) => {
+    const guest = { userId: 2, username: 'Morgan', profileImageUrl: '' }
+    data.participants.push(guest)
+    data.summary.totalParticipants++
+    for (const day of Object.values(data.schedule)) {
+      if (day['10:00']) {
+        day['10:00'].count++
+        day['10:00'].participants.push(guest)
+      }
+    }
+    return data
+  },
+})
+await new Promise(resolve => fixture.server.listen(18481, '127.0.0.1', resolve))
+
+try {
+  for (const locale of process.env.CALENDAR_VOTE_LOCALES?.split(',') ?? (await fs.readdir('src/i18n/locales')).map(file => file.slice(0, -5))) {
+    for (const width of ['ko', 'de', 'ar'].includes(locale) ? [320, 1280] : [390]) {
+      const page = await browser.newPage({ ignoreHTTPSErrors: true, viewport: { width, height: 850 }, timezoneId: 'Asia/Seoul', hasTouch: width < 700 })
+      const errors = []
+      const queries = []
+      let writes = 0
+      let failWork = false
+      const checkErrors = locale === 'ko' && width === 1280
+      const copy = JSON.parse(await fs.readFile(`src/i18n/locales/${locale}.json`, 'utf8')).personalCalendar
+      page.on('pageerror', error => errors.push(error.message))
+      await page.route(/googletagmanager|google-analytics|firestore.googleapis|firebaseinstallations.googleapis/, route => route.abort())
+      await page.route('**/gsi/client', route => route.fulfill({
+        contentType: 'application/javascript',
+        body: `window.google = { accounts: { oauth2: { initTokenClient: options => ({
+          requestAccessToken: () => {
+            if (${checkErrors} && !window.__calendarRetried) { window.__calendarRetried = true; return options.error_callback({type: 'popup_closed'}) }
+            options.callback({access_token: 'fixture-only', expires_in: 3600, scope: options.scope})
+          }
+        }), hasGrantedAllScopes: () => true } } }`,
+      }))
+      await page.route('https://www.googleapis.com/calendar/v3/**', async (route) => {
+        const request = route.request()
+        assert.equal(request.headers().authorization, 'Bearer fixture-only')
+        const url = new URL(request.url())
+        if (url.pathname.endsWith('/calendarList')) {
+          return route.fulfill({
+            json: url.searchParams.has('pageToken')
+              ? { items: [{ id: 'work', summary: 'Work' }] }
+              : { nextPageToken: 'next', items: [{ id: 'primary', summary: 'Personal', primary: true }] },
+          })
+        }
+        const id = url.pathname.split('/').at(-2)
+        queries.push(id)
+        assert.equal(url.searchParams.get('timeMin'), '2026-11-15T00:00:00.000Z')
+        assert.equal(url.searchParams.get('timeMax'), '2026-11-16T02:00:00.000Z')
+        assert.equal(url.searchParams.get('singleEvents'), 'true')
+        if (id === 'work' && failWork) return route.fulfill({ status: 403, json: {} })
+        const event = id === 'primary'
+          ? { id: 'personal', summary: 'Dentist', start: { dateTime: '2026-11-15T00:40:00Z' }, end: { dateTime: '2026-11-15T01:00:00Z' } }
+          : { id: 'work', summary: 'Design review', start: { dateTime: '2026-11-15T01:00:00Z' }, end: { dateTime: '2026-11-15T02:00:00Z' } }
+        if (id === 'work' && !url.searchParams.has('pageToken')) {
+          return route.fulfill({ json: { timeZone: 'Asia/Seoul', nextPageToken: 'events-2', items: [{ ...event, id: 'free', transparency: 'transparent' }] } })
+        }
+        return route.fulfill({ json: { timeZone: 'Asia/Seoul', items: [event] } })
+      })
+      await page.route(`${base.origin}/api/**`, (route) => {
+        assert.ok(!route.request().headers().authorization)
+        if (route.request().method() !== 'GET') {
+          writes++
+          return route.abort()
+        }
+        return route.fetch({ url: route.request().url().replace(base.origin, 'http://127.0.0.1:18481') }).then(response => route.fulfill({ response }))
+      })
+      await page.goto(`${base.origin}/meetings/nav-time/select/time?lang=${locale}`)
+      const openImport = page.locator('[data-personal-calendar] button[aria-expanded=false]')
+      await expect(openImport).toBeVisible()
+      await openImport.click()
+      const connect = page.getByRole('button', { name: copy.connect, exact: true })
+      await connect.click({ timeout: 8000 })
+      if (checkErrors) {
+        await expect(page.getByText(copy.error, { exact: true })).toBeVisible()
+        await expect(connect).toBeEnabled()
+        await connect.click()
+      }
+      const busy = page.locator('button[data-calendar-busy]')
+      const apply = page.getByRole('button', { name: copy.apply, exact: true })
+      await expect(apply).toBeEnabled()
+      assert.equal(queries.length, 0)
+      await expect(busy).toHaveCount(0)
+      await apply.click()
+      await expect(busy).toHaveCount(1)
+      const importToggle = page.locator('[data-personal-calendar] button[aria-controls]')
+      await expect(importToggle).toHaveAccessibleName(copy.manage)
+      const first = busy.first()
+      await expect(first).toHaveAttribute('data-time-index', '0')
+      await first.focus()
+      const pressed = await first.getAttribute('aria-pressed')
+      await page.keyboard.press('Enter')
+      await expect(first).toHaveAttribute('aria-pressed', String(pressed !== 'true'))
+      await page.getByRole('checkbox', { name: 'Work', exact: true }).check()
+      await expect(busy).toHaveCount(1)
+      await apply.click()
+      await expect(busy).toHaveCount(2)
+      await page.getByRole('checkbox', { name: 'Personal', exact: true }).uncheck()
+      await apply.click()
+      await expect(busy).toHaveCount(1)
+      await expect(busy.first()).toHaveAttribute('data-time-index', '1')
+      await expect(busy.first()).toHaveAttribute('data-heat-level', '4')
+      await expect(busy.first()).toHaveAttribute('aria-description', copy.busy)
+      await openImport.or(page.locator('[data-personal-calendar] button[aria-expanded=true]')).click()
+      const calendarCell = busy.first()
+      const selected = await calendarCell.getAttribute('aria-pressed')
+      const details = page.locator('[data-personal-calendar-details]')
+      if (width < 700) await page.getByRole('button', { name: copy.busy, exact: true }).tap()
+      else await calendarCell.hover()
+      await expect(details.getByText('Design review', { exact: true }).first()).toBeVisible()
+      if (locale === 'ko') await expect(details.getByText(/10:00.*11:00/).first()).toBeVisible()
+      await expect(details.getByText('Dentist', { exact: true })).toHaveCount(0)
+      await expect(calendarCell).toHaveAttribute('aria-pressed', selected)
+      assert.ok(queries.length >= 3)
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+      if (['ko', 'de', 'ar'].includes(locale)) {
+        await page.addStyleTag({ content: 'astro-dev-toolbar { display: none !important; }' })
+        await page.evaluate(() => document.fonts.ready)
+        await expect.poll(async () => {
+          const [cellBox, detailBox] = await Promise.all([calendarCell.boundingBox(), details.boundingBox()])
+          if (!cellBox || !detailBox) return Infinity
+          return Math.abs((cellBox.y + cellBox.height / 2) - (detailBox.y + detailBox.height / 2))
+        }).toBeLessThan(170)
+        await page.screenshot({ path: `${output}/${locale}-${width}.png`, animations: 'disabled' })
+      }
+      await page.keyboard.press('Escape')
+      await expect(details).toBeHidden()
+      await openImport.click()
+      if (checkErrors) {
+        failWork = true
+        await page.getByRole('checkbox', { name: 'Personal', exact: true }).check()
+        await apply.click()
+        await expect(page.getByText(copy.error, { exact: true })).toBeVisible()
+        await expect(busy).toHaveCount(1)
+        await expect(busy.first()).toHaveAttribute('data-time-index', '0')
+        await page.getByRole('checkbox', { name: 'Personal', exact: true }).uncheck()
+        await apply.click()
+        await expect(busy).toHaveCount(0)
+        await expect(page.getByText(copy.noConflicts, { exact: true })).toHaveCount(0)
+      }
+      await page.getByRole('button', { name: copy.disconnect, exact: true }).click()
+      await expect(busy).toHaveCount(0)
+      assert.equal(writes, 0)
+      assert.deepEqual(errors, [])
+      await page.close()
+    }
+    console.log(`PASS ${locale}`)
+  }
+} finally {
+  fixture.server.close()
+  await browser.close()
+}

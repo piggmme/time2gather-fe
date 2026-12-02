@@ -1,4 +1,15 @@
 {
+  "personalCalendar": {
+    "manage": "My schedule",
+    "apply": "Import selected calendars",
+    "import": "Import my calendar",
+    "connect": "Connect Google Calendar",
+    "disconnect": "Disconnect",
+    "busy": "My calendar is busy",
+    "noConflicts": "No conflicts with the selected calendars",
+    "empty": "No calendars found",
+    "error": "Could not load all calendar information."
+  },
   "common": {
     "previous": "Previous",
     "cancel": "Cancel",

@@ -21,6 +21,26 @@ $control-radius: $radius-md;
   box-shadow: none;
 }
 
+@mixin compact-picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px $spacing-sm;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 10px $spacing-md;
+  box-sizing: border-box;
+  @include action;
+  font: inherit;
+  font-size: $font-size-sm;
+  line-height: 1.5;
+  text-align: start;
+  cursor: pointer;
+
+  svg { width: 16px; height: 16px; flex-shrink: 0; }
+  &:focus-visible { outline: 2px solid $primary-color; outline-offset: 2px; }
+}
+
 @mixin person {
   background: transparent;
   border: 0;

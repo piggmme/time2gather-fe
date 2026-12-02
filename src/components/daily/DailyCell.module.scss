@@ -167,3 +167,67 @@ $cell-bg: rgba($c-gray-lightest, 0.72);
   &.fullHour:not(.selected)::before { inset-block: 3px 0; border-end-start-radius: 0; border-end-end-radius: 0; }
   &.halfHour:not(.selected)::before { inset-block: 0 3px; border-start-start-radius: 0; border-start-end-radius: 0; }
 }
+
+.eventCell {
+  position: relative;
+}
+
+.calendarIcon,
+.touchEvents {
+  position: absolute;
+  inset-inline-start: 7px;
+  color: $c-gray-darkest;
+  z-index: 1;
+}
+
+.calendarIcon {
+  width: 15px;
+  height: 15px;
+  inset-block-start: 7px;
+  pointer-events: none;
+}
+
+.touchEvents {
+  display: none;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  width: 44px;
+  height: 24px;
+  padding: 7px;
+  padding-inline-end: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  align-items: flex-start;
+  justify-content: flex-start;
+
+  svg { width: 15px; height: 15px; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .calendarIcon { display: none; }
+  .touchEvents { display: flex; }
+}
+
+.eventList {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+
+.touchEventContent {
+  max-width: min(calc(100vw - 24px), var(--radix-popover-content-available-width));
+  max-height: min(320px, var(--radix-popover-content-available-height));
+}
+
+.eventClose {
+  min-height: 44px;
+  border: 0;
+  margin-block-start: 8px;
+  border-radius: $radius-sm;
+  padding-inline: 12px;
+  background: $c-gray-lightest;
+  color: $c-gray-darkest;
+}
