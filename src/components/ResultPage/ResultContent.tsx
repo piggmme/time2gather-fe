@@ -1,11 +1,12 @@
 import DecisionSummary from './DecisionSummary'
 import ConfirmedPlan from './ConfirmedPlan'
+import ParticipantAvailabilityButton from './ParticipantAvailabilityButton'
 import CalendarParticipantFilter from './CalendarParticipantFilter'
 import { getCalendarAvailability } from '../../utils/calendarAvailability'
 import { Dialog as ParticipantDialog } from 'radix-ui'
 import { useDialogReturnFocus } from '../../hooks/useDialogReturnFocus'
 import {
-  useMemo, useState, useEffect, type ReactNode,
+  useMemo, useState, useEffect, useRef, type ReactNode, type Ref,
 } from 'react'
 import { type get_meetings_$meetingCode_response, type LocationVoteInfo } from '../../services/meetings'
 import Daily from '../daily/Daily'
@@ -49,6 +50,20 @@ export default function ResultContent ({
 }) {
   const { t, locale } = useTranslation()
   const [activeTab, setActiveTab] = usePageState('resultTab', 'summary')
+  const [calendarFilter, setCalendarFilter] = useState<CalendarFilter>(() => ({ include: false, ids: new Set() }))
+  const calendarRef = useRef<HTMLDivElement>(null)
+  const jumpToCalendar = useRef(false)
+  function openAvailability (userId: number) {
+    setCalendarFilter({ include: true, ids: new Set([userId]) })
+    jumpToCalendar.current = true
+    setActiveTab('calendar')
+  }
+  useEffect(() => {
+    if (activeTab !== 'calendar' || !jumpToCalendar.current) return
+    jumpToCalendar.current = false
+    calendarRef.current?.focus({ preventScroll: true })
+    calendarRef.current?.scrollIntoView({ block: 'start' })
+  }, [activeTab])
   usePageScrollRestoration()
   useEffect(() => {
     onTabChange?.(activeTab)
@@ -132,18 +147,22 @@ export default function ResultContent ({
             meetingData={meetingData}
             resultZone={resultZone}
             onMeetingUpdated={onMeetingUpdated}
+            onOpenAvailability={openAvailability}
           />
           <CalendarContent
             key={meetingData.meeting.code}
             meetingData={displayedMeetingData}
             dates={dates}
             availableTimes={availableTimes}
+            filter={calendarFilter}
+            setFilter={setCalendarFilter}
+            calendarRef={calendarRef}
             voteAction={!isConfirmed && <AvailabilityAction meetingData={meetingData} className={styles.CalendarVoteAction} />}
           />
           {displayedMeetingData.locationVote?.enabled && (
             <LocationContent locationVote={displayedMeetingData.locationVote} />
           )}
-          <ParticipantsContent meetingData={meetingData} />
+          <ParticipantsContent meetingData={meetingData} onOpenAvailability={openAvailability} />
         </div>
         {actions && (
           <div className={styles.ResultActions}>
@@ -168,10 +187,12 @@ function SummaryContent ({
   meetingData,
   resultZone,
   onMeetingUpdated,
+  onOpenAvailability,
 }: {
   meetingData: get_meetings_$meetingCode_response['data']
   resultZone: string
   onMeetingUpdated?: () => void
+  onOpenAvailability: OpenAvailability
 }) {
   const { t } = useTranslation()
 
@@ -203,6 +224,7 @@ function SummaryContent ({
           <DecisionSummary
             data={meetingData}
             displayZone={resultZone}
+            onOpenAvailability={onOpenAvailability}
           />
         )}
 
@@ -286,22 +308,29 @@ function AvailabilityAction ({ meetingData, className = '' }: {
   )
 }
 
-// The filter belongs to the calendar tab; summaries and saved votes use the full roster.
-function CalendarContent ({ meetingData, dates, availableTimes, voteAction }: {
+type CalendarFilter = { include: boolean, ids: Set<number> }
+type OpenAvailability = (userId: number) => void
+
+function CalendarContent ({
+  meetingData, dates, availableTimes, voteAction, filter, setFilter, calendarRef,
+}: {
   meetingData: get_meetings_$meetingCode_response['data']
   dates: dayjs.Dayjs[]
   availableTimes: string[]
   voteAction: ReactNode
+  filter: CalendarFilter
+  setFilter: (update: (previous: CalendarFilter) => CalendarFilter) => void
+  calendarRef: Ref<HTMLDivElement>
 }) {
-  // Exclusions keep existing choices through live updates and select new participants by default.
-  const [excludedIds, setExcludedIds] = useState<Set<number>>(() => new Set())
-  const selectedParticipants = useMemo(() => meetingData.participants.filter(person => !excludedIds.has(person.userId)), [meetingData.participants, excludedIds])
+  const { t } = useTranslation()
+  // A shortcut selects only its recipient even if the live roster gains new participants.
+  const selectedParticipants = useMemo(() => meetingData.participants.filter(person => filter.ids.has(person.userId) === filter.include), [meetingData.participants, filter])
   const selectedIds = useMemo(() => new Set(selectedParticipants.map(person => person.userId)), [selectedParticipants])
   const filteredSchedule = useMemo(() => getCalendarAvailability(meetingData.schedule, meetingData.meeting.availableDates, selectedIds, meetingData.meeting.selectionType), [meetingData.schedule, meetingData.meeting.availableDates, selectedIds, meetingData.meeting.selectionType])
 
   return (
     <Tabs.Content value='calendar' forceMount>
-      <div className={styles.Calendar}>
+      <div className={styles.Calendar} ref={calendarRef} tabIndex={-1} role='group' aria-label={t('meeting.result.calendarTitle')}>
         {meetingData.meeting.selectionType === 'TIME'
           ? <DailyCalendarContent meetingData={meetingData} dates={dates} availableTimes={availableTimes} filteredSchedule={filteredSchedule} selectedParticipants={selectedParticipants} />
           : <MonthlyCalendarContent meetingData={meetingData} dates={dates} filteredSchedule={filteredSchedule} selectedParticipants={selectedParticipants} />}
@@ -310,13 +339,17 @@ function CalendarContent ({ meetingData, dates, availableTimes, voteAction }: {
           participants={meetingData.participants}
           selectedIds={selectedIds}
           hasAvailability={Object.keys(filteredSchedule).length > 0}
-          onToggle={userId => setExcludedIds((previous) => {
-            const next = new Set(previous)
-            if (next.has(userId)) next.delete(userId)
-            else next.add(userId)
-            return next
+          selectionType={meetingData.meeting.selectionType}
+          onToggle={userId => setFilter((previous) => {
+            const ids = new Set(previous.ids)
+            if (ids.has(userId)) ids.delete(userId)
+            else ids.add(userId)
+            return { ...previous, ids }
           })}
-          onSelectAll={checked => setExcludedIds(new Set(checked ? [] : meetingData.participants.map(person => person.userId)))}
+          onSelectAll={checked => setFilter(() => ({
+            include: checked ? false : filter.include,
+            ids: new Set(checked || filter.include ? [] : meetingData.participants.map(person => person.userId)),
+          }))}
         />
       </div>
     </Tabs.Content>
@@ -473,7 +506,16 @@ function DailyCalendarContent ({
 
 type Participants = get_meetings_$meetingCode_response['data']['participants']
 
-function ParticipantGroup ({ label, participants, status, compact = false }: { label: string, participants: Participants, status: string, compact?: boolean }) {
+function ParticipantGroup ({
+  label, participants, status, compact = false, onOpenAvailability, dateOnly,
+}: {
+  label: string
+  participants: Participants
+  status: string
+  compact?: boolean
+  onOpenAvailability?: OpenAvailability
+  dateOnly?: boolean
+}) {
   const { t } = useTranslation()
   const [expanded, setExpanded] = useState(false)
   if (participants.length === 0) return null
@@ -484,8 +526,14 @@ function ParticipantGroup ({ label, participants, status, compact = false }: { l
       <ul className={styles.ResponsePeople}>
         {visible.map(person => (
           <li key={person.userId} className={styles.ParticipantItem}>
-            <Avatar src={person.profileImageUrl} name={person.username} size={32} />
-            <bdi className={styles.ParticipantName}>{person.username}</bdi>
+            {onOpenAvailability && person.availabilityResponse !== 'NEEDS_RESPONSE'
+              ? <ParticipantAvailabilityButton person={person} dateOnly={dateOnly} onOpen={onOpenAvailability} />
+              : (
+                  <>
+                    <Avatar src={person.profileImageUrl} name={person.username} size={32} />
+                    <bdi className={styles.ParticipantName}>{person.username}</bdi>
+                  </>
+                )}
           </li>
         ))}
       </ul>
@@ -498,15 +546,24 @@ function ParticipantGroup ({ label, participants, status, compact = false }: { l
   )
 }
 
-function AttendanceGroups ({ participants, selected, confirmed = false, compact = false }: { participants: Participants, selected: Participants, confirmed?: boolean, compact?: boolean }) {
+function AttendanceGroups ({
+  participants, selected, confirmed = false, compact = false, onOpenAvailability, dateOnly,
+}: {
+  participants: Participants
+  selected: Participants
+  confirmed?: boolean
+  compact?: boolean
+  onOpenAvailability?: OpenAvailability
+  dateOnly?: boolean
+}) {
   const { t } = useTranslation()
   const selectedIds = new Set(selected.map(person => person.userId))
   const others = participants.filter(person => !selectedIds.has(person.userId))
   return (
     <div className={styles.ResponseGroups}>
-      <ParticipantGroup status='available' label={t(confirmed ? 'meeting.result.attendance.available' : 'meeting.unavailable.picked')} participants={selected} compact={compact} />
+      <ParticipantGroup status='available' label={t(confirmed ? 'meeting.result.attendance.available' : 'meeting.unavailable.picked')} participants={selected} compact={compact} onOpenAvailability={onOpenAvailability} dateOnly={dateOnly} />
       {confirmed
-        ? <ParticipantGroup status='unavailable' label={t('meeting.result.attendance.unavailable')} participants={others} />
+        ? <ParticipantGroup status='unavailable' label={t('meeting.result.attendance.unavailable')} participants={others} onOpenAvailability={onOpenAvailability} dateOnly={dateOnly} />
         : (
             <>
               <ParticipantGroup status='other' label={t('meeting.unavailable.otherSelection')} participants={others.filter(person => !person.availabilityResponse)} />
@@ -518,9 +575,13 @@ function AttendanceGroups ({ participants, selected, confirmed = false, compact 
   )
 }
 
-function ParticipantsContent ({ meetingData }: { meetingData: get_meetings_$meetingCode_response['data'] }) {
+function ParticipantsContent ({ meetingData, onOpenAvailability }: {
+  meetingData: get_meetings_$meetingCode_response['data']
+  onOpenAvailability: OpenAvailability
+}) {
   const { t } = useTranslation()
   const { participants, meeting } = meetingData
+  const shortcut = { onOpenAvailability, dateOnly: meeting.selectionType === 'ALL_DAY' }
   const confirmed = Boolean(meeting.confirmedDate)
   const selectedParticipants = participants.filter(person => !person.availabilityResponse)
   const otherResponses = participants.filter(person => person.availabilityResponse)
@@ -541,11 +602,11 @@ function ParticipantsContent ({ meetingData }: { meetingData: get_meetings_$meet
           {participants.length === 0
             ? <p className={styles.DetailText}>{t('meeting.participantsEmpty')}</p>
             : confirmed
-              ? <AttendanceGroups participants={participants} selected={confirmedParticipants} confirmed />
+              ? <AttendanceGroups participants={participants} selected={confirmedParticipants} confirmed {...shortcut} />
               : (
                   <div className={styles.ResponseGroups}>
-                    <ParticipantGroup status='selected' label={t('meeting.unavailable.selected')} participants={selectedParticipants} compact={otherResponses.length === 0} />
-                    <ParticipantGroup status='none' label={t('meeting.unavailable.noneStatus')} participants={otherResponses} />
+                    <ParticipantGroup status='selected' label={t('meeting.unavailable.selected')} participants={selectedParticipants} compact={otherResponses.length === 0} {...shortcut} />
+                    <ParticipantGroup status='none' label={t('meeting.unavailable.noneStatus')} participants={otherResponses} {...shortcut} />
                   </div>
                 )}
         </div>

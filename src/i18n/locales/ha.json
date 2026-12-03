@@ -410,6 +410,10 @@
         "setMeeting": "Tabbatar da Taro"
       },
       "calendarFilter": {
+        "openPerson": "Duba lokutan da suka dace",
+        "openPersonDates": "Duba ranakun da suka dace",
+        "noPersonTimes": "{name} bai zaɓi wani lokacin da ya dace ba.",
+        "noPersonDates": "{name} bai zaɓi wata ranar da ta dace ba.",
         "selectAll": "Zaɓi kowa",
         "selectedCount": "An zaɓi {selected} cikin {total}",
         "selectPrompt": "Zaɓi mahalarta don ganin lokutan da suke da dama.",

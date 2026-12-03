@@ -1,0 +1,46 @@
+@use '../../styles/variables.scss' as *;
+
+.Person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-xs $spacing-sm;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: $spacing-xs 0;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: $radius-sm;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover { background: $primary-color-soft; }
+  &:focus-visible { outline: 2px solid $primary-color; }
+}
+
+.Profile {
+  display: flex;
+  flex: 1 1 90px;
+  align-items: center;
+  gap: $spacing-sm;
+  min-width: 0;
+
+  > :first-child { flex: none; }
+  bdi { min-width: 0; overflow-wrap: anywhere; }
+}
+
+.Action {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-xs;
+  margin-inline-start: auto;
+  max-width: 100%;
+  color: $primary-color;
+  font-size: $font-size-xs;
+  overflow-wrap: anywhere;
+
+  svg { flex: none; width: 14px; height: 14px; }
+}

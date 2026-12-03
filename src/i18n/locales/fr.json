@@ -410,6 +410,10 @@
         "setMeeting": "Confirmer la réunion"
       },
       "calendarFilter": {
+        "openPerson": "Voir les créneaux disponibles",
+        "openPersonDates": "Voir les dates disponibles",
+        "noPersonTimes": "{name} n’a sélectionné aucun créneau disponible.",
+        "noPersonDates": "{name} n’a sélectionné aucune date disponible.",
         "selectAll": "Tout sélectionner",
         "selectedCount": "{selected} sur {total} sélectionnés",
         "selectPrompt": "Sélectionnez des participants pour voir leurs disponibilités.",

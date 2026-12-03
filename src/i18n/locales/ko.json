@@ -412,6 +412,10 @@
         "setMeeting": "약속 확정하기"
       },
       "calendarFilter": {
+        "openPerson": "가능 시간 보기",
+        "openPersonDates": "가능 날짜 보기",
+        "noPersonTimes": "{name} 님이 선택한 가능 시간이 없어요.",
+        "noPersonDates": "{name} 님이 선택한 가능 날짜가 없어요.",
         "selectAll": "전체 선택",
         "selectedCount": "{total}명 중 {selected}명 선택",
         "selectPrompt": "참여자를 선택하면 가능한 일정을 확인할 수 있어요.",

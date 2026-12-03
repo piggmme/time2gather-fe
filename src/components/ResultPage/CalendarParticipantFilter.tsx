@@ -6,24 +6,28 @@ import type { get_meetings_$meetingCode_response } from '../../services/meetings
 import styles from './CalendarParticipantFilter.module.scss'
 
 export default function CalendarParticipantFilter ({
-  participants, selectedIds, onToggle, onSelectAll, hasAvailability,
+  participants, selectedIds, onToggle, onSelectAll, hasAvailability, selectionType,
 }: {
   participants: get_meetings_$meetingCode_response['data']['participants']
   selectedIds: ReadonlySet<number>
   onToggle: (userId: number) => void
   onSelectAll: (checked: boolean) => void
   hasAvailability: boolean
+  selectionType: get_meetings_$meetingCode_response['data']['meeting']['selectionType']
 }) {
   const { t, locale } = useTranslation()
   const statusId = useId()
   const allSelected = participants.length > 0 && selectedIds.size === participants.length
   const numbers = new Intl.NumberFormat(intlLocale(locale))
+  const onlyPerson = selectedIds.size === 1 ? participants.find(person => selectedIds.has(person.userId)) : undefined
   const statusKey = participants.length === 0
     ? 'meeting.participantsEmpty'
     : selectedIds.size === 0
       ? 'meeting.result.calendarFilter.selectPrompt'
       : !hasAvailability
-          ? 'meeting.result.calendarFilter.noAvailability'
+          ? onlyPerson
+            ? (selectionType === 'ALL_DAY' ? 'meeting.result.calendarFilter.noPersonDates' : 'meeting.result.calendarFilter.noPersonTimes')
+            : 'meeting.result.calendarFilter.noAvailability'
           : undefined
 
   return (
@@ -58,7 +62,7 @@ export default function CalendarParticipantFilter ({
             </li>
           ))}
         </ul>
-        {statusKey && <p id={statusId} className={styles.Hint} role='status'>{t(statusKey)}</p>}
+        {statusKey && <p id={statusId} className={styles.Hint} role='status'>{t(statusKey, { name: onlyPerson ? '\u2068' + onlyPerson.username + '\u2069' : '' })}</p>}
       </fieldset>
     </div>
   )

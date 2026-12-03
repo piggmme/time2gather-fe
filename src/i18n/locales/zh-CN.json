@@ -410,6 +410,10 @@
         "setMeeting": "确认会议"
       },
       "calendarFilter": {
+        "openPerson": "查看可用时间",
+        "openPersonDates": "查看可用日期",
+        "noPersonTimes": "{name} 没有选择任何可用时间。",
+        "noPersonDates": "{name} 没有选择任何可用日期。",
         "selectAll": "全选",
         "selectedCount": "已选择 {selected}/{total} 人",
         "selectPrompt": "选择参与者以查看他们的空闲安排。",

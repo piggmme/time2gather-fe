@@ -26,7 +26,10 @@ const fixture = createNavigationFixture({
         }))
       : []
     for (const slots of Object.values(data.schedule)) {
-      for (const slot of Object.values(slots)) Object.assign(slot, { count: available.length, participants: available })
+      for (const [time, slot] of Object.entries(slots)) {
+        const people = code.endsWith('mixed') && time === '10:00' ? available.slice(1) : available
+        Object.assign(slot, { count: people.length, participants: people })
+      }
     }
     if (confirmed) Object.assign(data.meeting, { confirmedDate: '2026-11-15', confirmedTime: '09:00', confirmedSlotIndex: 9 })
     return data
@@ -65,8 +68,8 @@ try {
       const page = await context.newPage()
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
-      const open = async (variant = '', count = 5) => {
-        const response = await page.goto(`${base}/meetings/roster-time${variant}?lang=${locale}`, { waitUntil: 'domcontentloaded' })
+      const open = async (variant = '', count = 5, type = 'time') => {
+        const response = await page.goto(`${base}/meetings/roster-${type}${variant}?lang=${locale}`, { waitUntil: 'domcontentloaded' })
         expect(response?.status()).toBe(200)
         await expect(page.locator('html')).toHaveAttribute('lang', locale)
         await page.getByRole('tab', { name: `${meeting.result.tabs.participants}${count ? ` (${count})` : ''}`, exact: true }).click()
@@ -77,7 +80,7 @@ try {
       const heading = panel.getByText(meeting.unavailable.respondents, { exact: true })
       const list = group(panel, 'selected').getByRole('list')
       await expect(heading).toBeVisible()
-      await expect(list.getByRole('listitem')).toHaveText(names)
+      await expect(list.getByRole('listitem').locator('bdi')).toHaveText(names)
       const layout = await list.evaluate(element => ({
         columns: getComputedStyle(element).gridTemplateColumns.split(' ').length,
         rowGap: getComputedStyle(element).rowGap,
@@ -99,24 +102,59 @@ try {
         await page.evaluate(() => window.scrollTo(0, 0))
         await page.screenshot({ path: join(output, `${locale}-${width}.png`), animations: 'disabled' })
       }
+      if (width === 390 || width === 320) {
+        const shortcut = meeting.result.calendarFilter.openPerson
+        const verifyShortcut = async (source, name, action = shortcut) => {
+          await source.getByRole('button', { name: name + ' ' + action, exact: true }).click({ timeout: 5000 })
+          await expect(page.getByRole('tab', { name: meeting.result.tabs.calendar, exact: true })).toHaveAttribute('aria-selected', 'true')
+          const calendar = page.getByRole('tabpanel')
+          await expect(calendar.getByRole('checkbox', { name, exact: true })).toBeChecked()
+          await expect(calendar.getByRole('checkbox', { checked: true })).toHaveCount(1)
+          await expect(calendar.getByRole('button', { name: action })).toHaveCount(0)
+          return calendar
+        }
+        const resultMixed = await open('-mixed')
+        const emptyCalendar = await verifyShortcut(resultMixed, names[4])
+        await expect(emptyCalendar.getByRole('status')).toContainText(names[4])
+        await expect(emptyCalendar.locator('[data-heat-level]')).toHaveCount(0)
+        if (output && previewLocale) await emptyCalendar.screenshot({ path: join(output, `${locale}-no-times.png`) })
+        await page.getByRole('tab', { name: meeting.result.tabs.summary, exact: true }).click()
+        const option = page.getByRole('tabpanel').locator('[data-decision-option] details').first()
+        await option.locator('summary').click()
+        if (output && previewLocale) await option.screenshot({ path: join(output, `${locale}-result-320.png`) })
+        const fromResultNone = await verifyShortcut(option, names[4])
+        await expect(fromResultNone.getByRole('status')).toContainText(names[4])
+        await page.getByRole('tab', { name: meeting.result.tabs.summary, exact: true }).click()
+        await option.locator('summary').click()
+        const resultCalendar = await verifyShortcut(option, names[0])
+        await expect(resultCalendar.locator('[data-heat-level]')).toHaveCount(2)
+        if (output && previewLocale) await resultCalendar.screenshot({ path: join(output, `${locale}-filtered.png`) })
+        await resultCalendar.getByRole('checkbox', { name: meeting.result.calendarFilter.selectAll }).click()
+        await expect(resultCalendar.getByRole('checkbox', { checked: true })).toHaveCount(6)
+        if (width === 320) {
+          const dateRoster = await open('-mixed', 5, 'date')
+          const dateCalendar = await verifyShortcut(dateRoster, names[0], meeting.result.calendarFilter.openPersonDates)
+          await expect(dateCalendar.locator('[data-heat-level]').first()).toBeVisible()
+        }
+      }
       if (width === 320) {
         const mixed = await open('-mixed')
         await expect(group(mixed, 'selected').getByRole('heading')).toContainText(meeting.unavailable.selected)
-        await expect(group(mixed, 'selected').getByRole('listitem')).toHaveText(names.slice(0, 4))
+        await expect(group(mixed, 'selected').getByRole('listitem').locator('bdi')).toHaveText(names.slice(0, 4))
         await expect(group(mixed, 'none').getByRole('heading')).toContainText(meeting.unavailable.noneStatus)
-        await expect(group(mixed, 'none').getByRole('listitem')).toHaveText(names[4])
+        await expect(group(mixed, 'none').getByRole('listitem').locator('bdi')).toHaveText(names[4])
         if (output) await mixed.screenshot({ path: join(output, `${locale}-mixed-${width}.png`), animations: 'disabled' })
 
         const none = await open('-none')
         await expect(group(none, 'selected')).toHaveCount(0)
-        await expect(group(none, 'none').getByRole('listitem')).toHaveText(names)
+        await expect(group(none, 'none').getByRole('listitem').locator('bdi')).toHaveText(names)
         const empty = await open('-empty', 0)
         await expect(empty.getByText(meeting.participantsEmpty, { exact: true })).toBeVisible()
         await expect(empty.getByRole('list')).toHaveCount(0)
         const confirmed = await open('-confirmed')
         await expect(confirmed.getByText(meeting.unavailable.basis, { exact: true })).toBeVisible()
-        await expect(group(confirmed, 'available').getByRole('listitem')).toHaveText(names.slice(0, 2))
-        await expect(group(confirmed, 'unavailable').getByRole('listitem')).toHaveText(names.slice(2))
+        await expect(group(confirmed, 'available').getByRole('listitem').locator('bdi')).toHaveText(names.slice(0, 2))
+        await expect(group(confirmed, 'unavailable').getByRole('listitem').locator('bdi')).toHaveText(names.slice(2))
         const many = await open('-many', 7)
         await expect(many.getByRole('listitem')).toHaveCount(6)
         await many.getByRole('button', { name: meeting.unavailable.morePeople.replace('{count}', '1'), exact: true }).click()

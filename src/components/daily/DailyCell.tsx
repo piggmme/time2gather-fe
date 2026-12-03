@@ -61,6 +61,8 @@ export default function DailyCell ({
   const heatLevel = voteRatio >= 0.8 ? 4 : voteRatio >= 0.55 ? 3 : voteRatio >= 0.3 ? 2 : 1
   const text = totalCount > 0 ? `${numbers.format(totalCount)}/${numbers.format(maxCount)}` : ''
 
+  const showAvailabilityCheck = !isEditMode && maxCount === 1 && totalCount > 0
+
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     // Daily commits mouse/touch gestures once. Preserve Enter/Space and assistive activation.
     if (event.detail !== 0 && (isEditMode || 'ontouchstart' in window)) return
@@ -97,7 +99,10 @@ export default function DailyCell ({
         },
       )}
     >
-      <span className={styles.cellText}><bdi>{text}</bdi>{localLabel && <small className={styles.localTime}>{localLabel}</small>}</span>
+      <span className={styles.cellText}>
+        {showAvailabilityCheck ? <HiCheck aria-hidden='true' /> : <bdi>{text}</bdi>}
+        {localLabel && <small className={styles.localTime}>{localLabel}</small>}
+      </span>
       {previewSelected && isSelectionStart && <HiCheck className={styles.selectionCheck} aria-hidden='true' />}
     </button>
   )

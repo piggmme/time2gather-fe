@@ -410,6 +410,10 @@
         "setMeeting": "Xác nhận cuộc họp"
       },
       "calendarFilter": {
+        "openPerson": "Xem giờ rảnh",
+        "openPersonDates": "Xem ngày rảnh",
+        "noPersonTimes": "{name} chưa chọn giờ rảnh nào.",
+        "noPersonDates": "{name} chưa chọn ngày rảnh nào.",
         "selectAll": "Chọn tất cả",
         "selectedCount": "Đã chọn {selected}/{total} người",
         "selectPrompt": "Chọn người tham gia để xem lịch rảnh của họ.",

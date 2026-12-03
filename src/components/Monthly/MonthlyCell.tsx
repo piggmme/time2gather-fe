@@ -28,6 +28,7 @@ export default function MonthlyCell ({
   // Draft selection does not change the saved attendance count.
   const totalCount = count
   const voteRatio = maxCount > 0 ? Math.min(totalCount / maxCount, 1) : 0
+  const countLabel = `${totalCount}/${maxCount}`
   const heatLevel = voteRatio >= 0.8 ? 4 : voteRatio >= 0.55 ? 3 : voteRatio >= 0.3 ? 2 : 1
 
   const { setNodeRef: setDragRef, attributes, listeners } = useDraggable({
@@ -78,7 +79,9 @@ export default function MonthlyCell ({
       {isEditMode && isSelected && <HiCheck className={styles.selectionCheck} aria-hidden='true' />}
       <span className={styles.dayNumber}>{date.date()}</span>
       {maxCount > 0 && totalCount > 0 && (
-        <span className={styles.countBadge}>{totalCount}/{maxCount}</span>
+        <span className={styles.countBadge}>
+          {!isEditMode && maxCount === 1 ? <HiCheck role='img' aria-label={countLabel} /> : countLabel}
+        </span>
       )}
     </button>
   )

@@ -13,9 +13,10 @@ import styles from './DecisionSummary.module.scss'
 
 type MeetingData = get_meetings_$meetingCode_response['data']
 
-export default function DecisionSummary ({ data, displayZone }: {
+export default function DecisionSummary ({ data, displayZone, onOpenAvailability }: {
   data: MeetingData
   displayZone: string
+  onOpenAvailability: (userId: number) => void
 }) {
   const { t, locale } = useTranslation()
   const me = useStore($me)
@@ -44,10 +45,11 @@ export default function DecisionSummary ({ data, displayZone }: {
         : data.participants.length === 0
           ? t('meeting.participantsEmpty')
           : t(`meeting.result.decision.${dateOnly ? 'emptyDates' : 'emptyTimes'}`)
-  const responseGroup = (label: string, people: MeetingData['participants'], status: string) => people.length > 0 && (
+  const shortcut = { onOpenAvailability, dateOnly }
+  const responseGroup = (label: string, people: MeetingData['participants'], status: string, insideOption = false) => people.length > 0 && (
     <section className={styles.Missing} data-decision-response={status} aria-label={label}>
       <h3 className={styles.GroupHeading}><span>{label}</span><span className={styles.GroupCount}>{t('meeting.result.participantsCount', { count: people.length })}</span></h3>
-      <ResultPeople people={people} />
+      <ResultPeople people={people} {...(insideOption ? shortcut : {})} />
     </section>
   )
 
@@ -75,9 +77,9 @@ export default function DecisionSummary ({ data, displayZone }: {
             <HiChevronDown className={disclosureStyles.Chevron} aria-hidden='true' />
           </summary>
           {model.state === 'partial' && <p className={styles.Count}>{t('meeting.result.someAvailable', { count: option.count, total: model.total })}</p>}
-          <ResultPeople people={option.participants} inDetails />
-          {responseGroup(t('meeting.result.decision.notSelected'), notSelected, 'not-selected')}
-          {responseGroup(t('meeting.unavailable.noneStatus'), unavailable, 'none')}
+          <ResultPeople people={option.participants} inDetails {...shortcut} />
+          {responseGroup(t('meeting.result.decision.notSelected'), notSelected, 'not-selected', true)}
+          {responseGroup(t('meeting.unavailable.noneStatus'), unavailable, 'none', true)}
         </details>
       </li>
     )

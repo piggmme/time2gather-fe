@@ -410,6 +410,10 @@
         "setMeeting": "Treffen bestätigen"
       },
       "calendarFilter": {
+        "openPerson": "Verfügbare Zeiten ansehen",
+        "openPersonDates": "Verfügbare Tage ansehen",
+        "noPersonTimes": "{name} hat keine verfügbaren Zeiten ausgewählt.",
+        "noPersonDates": "{name} hat keine verfügbaren Tage ausgewählt.",
         "selectAll": "Alle auswählen",
         "selectedCount": "{selected} von {total} ausgewählt",
         "selectPrompt": "Wähle Teilnehmende aus, um ihre Verfügbarkeit zu sehen.",

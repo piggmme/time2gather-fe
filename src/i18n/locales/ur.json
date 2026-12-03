@@ -410,6 +410,10 @@
         "setMeeting": "میٹنگ کی تصدیق کریں۔"
       },
       "calendarFilter": {
+        "openPerson": "دستیاب اوقات دیکھیں",
+        "openPersonDates": "دستیاب تاریخیں دیکھیں",
+        "noPersonTimes": "{name} نے کوئی دستیاب وقت منتخب نہیں کیا۔",
+        "noPersonDates": "{name} نے کوئی دستیاب تاریخ منتخب نہیں کی۔",
         "selectAll": "سب کو منتخب کریں",
         "selectedCount": "{total} میں سے {selected} منتخب",
         "selectPrompt": "دستیابی دیکھنے کے لیے شرکاء منتخب کریں۔",
