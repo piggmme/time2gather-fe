@@ -1,4 +1,22 @@
 {
+  "icloud": {
+    "explain": "Ƙirƙiri kalmar sirri ta musamman ta manhaja a ɓangaren Shiga da Tsaro na asusun Apple, sannan ka shigar da ita a nan.",
+    "createPassword": "Ƙirƙiri kalmar sirri ta manhaja",
+    "email": "Imel na asusun Apple",
+    "password": "Kalmar sirri ta musamman ta manhaja",
+    "showPassword": "Nuna kalmar sirri",
+    "private": "Muna karanta abubuwan da ke cikin lokacin da aka tsara kawai. Ba ma adana kalmar sirri ko raba abubuwanka.",
+    "connect": "Haɗa iCloud",
+    "choose": "Zaɓi kalandodi",
+    "reconnect": "Sake haɗawa",
+    "unnamed": "Kalanda marar suna",
+    "errors": {
+      "credentials": "Duba imel da kalmar sirri ta manhaja.",
+      "rate": "An yi ƙoƙari da yawa. Sake gwadawa bayan minti ɗaya.",
+      "session": "Zangon amfani ya ƙare. Sake buɗe zaɓen.",
+      "unavailable": "Ba a iya loda kalandar iCloud ba. Sake gwadawa."
+    }
+  },
   "personalCalendar": {
     "manage": "Jadawalina",
     "apply": "Shigo da kalandodin da aka zaɓa",

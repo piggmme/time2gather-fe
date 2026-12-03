@@ -1,4 +1,22 @@
 {
+  "icloud": {
+    "explain": "Na conta Apple, abre Início de sessão e segurança, cria uma palavra-passe específica para apps e introduz-a aqui.",
+    "createPassword": "Criar palavra-passe para apps",
+    "email": "E-mail da conta Apple",
+    "password": "Palavra-passe específica para apps",
+    "showPassword": "Mostrar palavra-passe",
+    "private": "Lemos os eventos do período proposto. Não guardamos a palavra-passe nem partilhamos os teus eventos.",
+    "connect": "Ligar iCloud",
+    "choose": "Escolher calendários",
+    "reconnect": "Voltar a ligar",
+    "unnamed": "Calendário sem nome",
+    "errors": {
+      "credentials": "Verifica o e-mail e a palavra-passe específica para apps.",
+      "rate": "Demasiadas tentativas. Tenta novamente daqui a um minuto.",
+      "session": "A sessão expirou. Volta a abrir a votação.",
+      "unavailable": "Não foi possível carregar o calendário iCloud. Tenta novamente."
+    }
+  },
   "personalCalendar": {
     "manage": "Minha agenda",
     "apply": "Importar agendas selecionadas",

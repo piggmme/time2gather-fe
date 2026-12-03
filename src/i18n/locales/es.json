@@ -1,4 +1,22 @@
 {
+  "icloud": {
+    "explain": "Crea una contraseña específica para apps en Inicio de sesión y seguridad de tu cuenta de Apple e introdúcela aquí.",
+    "createPassword": "Crear una contraseña para apps",
+    "email": "Correo de la cuenta de Apple",
+    "password": "Contraseña específica para apps",
+    "showPassword": "Mostrar contraseña",
+    "private": "Leemos los eventos del periodo propuesto. No guardamos tu contraseña ni compartimos tus eventos.",
+    "connect": "Conectar iCloud",
+    "choose": "Elegir calendarios",
+    "reconnect": "Volver a conectar",
+    "unnamed": "Calendario sin nombre",
+    "errors": {
+      "credentials": "Revisa el correo y la contraseña específica para apps.",
+      "rate": "Demasiados intentos. Vuelve a intentarlo en un minuto.",
+      "session": "Tu sesión caducó. Abre de nuevo la encuesta.",
+      "unavailable": "No se pudo cargar el calendario de iCloud. Inténtalo de nuevo."
+    }
+  },
   "personalCalendar": {
     "manage": "Mi agenda",
     "apply": "Importar calendarios seleccionados",

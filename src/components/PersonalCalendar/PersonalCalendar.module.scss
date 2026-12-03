@@ -74,3 +74,108 @@
 
   input { flex-shrink: 0; }
 }
+
+.providerLink {
+  @include surfaces.compact-picker-trigger;
+  color: $c-gray-darkest;
+}
+
+.icloudOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: calc($z-modal + 1);
+  background: rgba(15, 23, 42, 0.40);
+}
+
+.icloud {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  width: min(30rem, calc(100% - 32px));
+  max-block-size: calc(100dvh - 32px);
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  margin-inline: auto;
+  padding: $spacing-lg;
+  background: $c-white;
+  color: $c-black;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-modal;
+  z-index: calc($z-modal + 2);
+
+  h4 { margin-block: $spacing-sm; }
+  [role='alert'] { color: #a22323; }
+
+  @media (max-width: 699px) {
+    inset-block: auto 0;
+    width: 100%;
+    max-block-size: calc(100dvh - 18px);
+    transform: none;
+    padding: $spacing-base $spacing-base max($spacing-base, env(safe-area-inset-bottom));
+    border-radius: $radius-lg $radius-lg 0 0;
+  }
+}
+
+.icloudHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+  border-block-end: 1px solid surfaces.$section-line;
+  margin-block-end: $spacing-sm;
+
+  h2 { font-size: $font-size-lg; margin: 0; }
+  button { width: auto; min-height: 44px; padding-inline: $spacing-sm; }
+}
+
+.icloudForm {
+  display: grid;
+  gap: $spacing-sm;
+
+  p { margin: 0; font-size: $font-size-sm; }
+  a { color: $primary-color-hover; width: fit-content; padding-block: 4px; }
+  label { font-size: $font-size-sm; }
+  label:has(input) { display: grid; gap: 4px; }
+
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    border-radius: $radius-md;
+    border: 1px solid $c-gray;
+    padding-inline: $spacing-md;
+    font: inherit;
+    font-size: 16px;
+    color: $c-black;
+    background: $c-white;
+  }
+
+  input:focus-visible, a:focus-visible, button:focus-visible {
+    outline: 2px solid $primary-color;
+    outline-offset: 2px;
+  }
+}
+
+.passwordField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: $spacing-sm;
+
+  button {
+    min-height: 44px;
+    max-inline-size: 8rem;
+    border: 0;
+    border-radius: $radius-md;
+    padding: 6px 8px;
+    background: $c-gray-lightest;
+    color: $c-gray-darkest;
+    font-size: $font-size-sm;
+    cursor: pointer;
+  }
+}
+
+.privacy { color: $c-gray-darkest; }

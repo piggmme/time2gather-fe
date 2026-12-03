@@ -1,4 +1,22 @@
 {
+  "icloud": {
+    "explain": "Apple Accountの「サインインとセキュリティ」でアプリ用パスワードを作り、ここに入力してください。",
+    "createPassword": "アプリ用パスワードを作成",
+    "email": "Apple Accountのメールアドレス",
+    "password": "アプリ用パスワード",
+    "showPassword": "パスワードを表示",
+    "private": "候補期間の予定のみを読み取ります。パスワードは保存せず、予定を参加者に共有しません。",
+    "connect": "iCloudを連携",
+    "choose": "取り込むカレンダーを選択",
+    "reconnect": "再接続",
+    "unnamed": "名前のないカレンダー",
+    "errors": {
+      "credentials": "メールアドレスとアプリ用パスワードを確認してください。",
+      "rate": "試行回数が多すぎます。1分後にお試しください。",
+      "session": "セッションが切れました。投票画面を開き直してください。",
+      "unavailable": "iCloudカレンダーを読み込めませんでした。もう一度お試しください。"
+    }
+  },
   "personalCalendar": {
     "manage": "自分の予定",
     "apply": "選択したカレンダーを取り込む",

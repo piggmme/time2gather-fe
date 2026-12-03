@@ -8,6 +8,7 @@ import AnonymousTimeSelectPage from '../../../../components/SelectPage/Anonymous
 const locale = getLocaleFromAstroRequest(Astro.cookies, Astro.request.headers, Astro.url.searchParams.get('lang')) || defaultLocale
 
 const calendarClientId = (process.env.GOOGLE_CALENDAR_CLIENT_ID ?? import.meta.env.GOOGLE_CALENDAR_CLIENT_ID)?.trim()
+const icloudEnabled = process.env.ICLOUD_CALENDAR_ENABLED === 'true'
 const meetingCode = Astro.params.meetingCode as string
 let data: get_meetings_$meetingCode_response['data'] | null = null
 try {
@@ -20,7 +21,7 @@ try {
 <Layout>
   <main>
     <h1>{data.meeting.title}</h1>
-    <AnonymousTimeSelectPage client:only='react' meetingCode={meetingCode} initialData={data} calendarClientId={calendarClientId} />
+    <AnonymousTimeSelectPage client:only='react' meetingCode={meetingCode} initialData={data} calendarClientId={calendarClientId} icloudEnabled={icloudEnabled} />
   </main>
 </Layout>
 

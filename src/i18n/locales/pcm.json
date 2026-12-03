@@ -1,4 +1,22 @@
 {
+  "icloud": {
+    "explain": "For your Apple Account, open Sign-In and Security, create app-specific password and enter am here.",
+    "createPassword": "Create app-specific password",
+    "email": "Apple Account email",
+    "password": "App-specific password",
+    "showPassword": "Show password",
+    "private": "We only read events for the proposed period. We no save your password or share your events.",
+    "connect": "Connect iCloud",
+    "choose": "Choose calendars",
+    "reconnect": "Connect again",
+    "unnamed": "Calendar wey no get name",
+    "errors": {
+      "credentials": "Check your email and app-specific password.",
+      "rate": "You don try too many times. Try again after one minute.",
+      "session": "Your session don expire. Open the poll again.",
+      "unavailable": "We no fit load iCloud calendar. Try again."
+    }
+  },
   "personalCalendar": {
     "manage": "My schedule",
     "apply": "Import di calendars wey you choose",

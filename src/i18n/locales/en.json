@@ -1,4 +1,22 @@
 {
+  "icloud": {
+    "explain": "In your Apple Account, open Sign-In and Security and create an app-specific password. Use it here to connect iCloud Calendar.",
+    "createPassword": "Create an app-specific password",
+    "email": "Apple Account email",
+    "password": "App-specific password",
+    "showPassword": "Show password",
+    "private": "We read events in the meeting’s candidate period. We don’t save your password or share your events with participants.",
+    "connect": "Connect iCloud",
+    "choose": "Choose calendars",
+    "reconnect": "Connect again",
+    "unnamed": "Untitled calendar",
+    "errors": {
+      "credentials": "Check your Apple Account email and app-specific password.",
+      "rate": "Too many attempts. Try again in a minute.",
+      "session": "Your session expired. Open the poll again and try again.",
+      "unavailable": "iCloud Calendar could not be loaded. Try again."
+    }
+  },
   "personalCalendar": {
     "manage": "My schedule",
     "apply": "Import selected calendars",

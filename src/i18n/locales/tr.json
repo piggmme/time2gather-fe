@@ -1,4 +1,22 @@
 {
+  "icloud": {
+    "explain": "Apple Hesabının Giriş Yapma ve Güvenlik bölümünde uygulamaya özel parola oluşturup buraya gir.",
+    "createPassword": "Uygulamaya özel parola oluştur",
+    "email": "Apple Hesabı e-postası",
+    "password": "Uygulamaya özel parola",
+    "showPassword": "Parolayı göster",
+    "private": "Yalnızca aday zaman aralığındaki etkinlikleri okuruz. Parolanı kaydetmeyiz ve etkinlikleri paylaşmayız.",
+    "connect": "iCloud’u bağla",
+    "choose": "Takvimleri seç",
+    "reconnect": "Yeniden bağlan",
+    "unnamed": "Adsız takvim",
+    "errors": {
+      "credentials": "E-postayı ve uygulamaya özel parolayı kontrol et.",
+      "rate": "Çok fazla deneme. Bir dakika sonra tekrar dene.",
+      "session": "Oturumun sona erdi. Oylamayı tekrar aç.",
+      "unavailable": "iCloud takvimi yüklenemedi. Tekrar dene."
+    }
+  },
   "personalCalendar": {
     "manage": "Planlarım",
     "apply": "Seçili takvimleri içe aktar",

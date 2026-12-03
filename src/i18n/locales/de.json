@@ -1,4 +1,22 @@
 {
+  "icloud": {
+    "explain": "Erstelle in deinem Apple Account unter Anmeldung und Sicherheit ein app-spezifisches Passwort und gib es hier ein.",
+    "createPassword": "App-spezifisches Passwort erstellen",
+    "email": "E-Mail des Apple Accounts",
+    "password": "App-spezifisches Passwort",
+    "showPassword": "Passwort anzeigen",
+    "private": "Wir lesen Termine im vorgeschlagenen Zeitraum. Das Passwort wird nicht gespeichert und deine Termine werden nicht geteilt.",
+    "connect": "iCloud verbinden",
+    "choose": "Kalender auswählen",
+    "reconnect": "Erneut verbinden",
+    "unnamed": "Unbenannter Kalender",
+    "errors": {
+      "credentials": "Prüfe die E-Mail-Adresse und das app-spezifische Passwort.",
+      "rate": "Zu viele Versuche. Versuche es in einer Minute erneut.",
+      "session": "Deine Sitzung ist abgelaufen. Öffne die Abstimmung erneut.",
+      "unavailable": "Der iCloud-Kalender konnte nicht geladen werden. Versuche es erneut."
+    }
+  },
   "personalCalendar": {
     "manage": "Meine Termine",
     "apply": "Ausgewählte Kalender importieren",

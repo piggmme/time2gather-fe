@@ -23,8 +23,8 @@ import { getOtherParticipantCount } from '../../utils/participantCount'
 import { useAnonymousMeetingData } from '../../hooks/useAnonymousMeetingData'
 
 export default function AnonymousTimeSelectPage (
-  { meetingCode, initialData, calendarClientId }:
-  { meetingCode: string, initialData: get_meetings_$meetingCode_response['data'], calendarClientId?: string },
+  { meetingCode, initialData, calendarClientId, icloudEnabled }:
+  { meetingCode: string, initialData: get_meetings_$meetingCode_response['data'], calendarClientId?: string, icloudEnabled?: boolean },
 ) {
   const { t } = useTranslation()
   const { data, status, retry } = useAnonymousMeetingData(meetingCode, initialData)
@@ -45,7 +45,7 @@ export default function AnonymousTimeSelectPage (
   if (status === 'login') return <AnonymousLoginForm />
   if (!data) return null
 
-  return <TimeSelectForm data={data} meetingCode={meetingCode} calendarClientId={calendarClientId} />
+  return <TimeSelectForm data={data} meetingCode={meetingCode} calendarClientId={calendarClientId} icloudEnabled={icloudEnabled} />
 }
 
 function AnonymousLoginForm () {
@@ -86,10 +86,12 @@ function TimeSelectForm ({
   data,
   meetingCode,
   calendarClientId,
+  icloudEnabled,
 }: {
   data: get_meetings_$meetingCode_response['data']
   meetingCode: string
   calendarClientId?: string
+  icloudEnabled?: boolean
 }) {
   const { t } = useTranslation()
   const identity = useMeetingName(meetingCode)
@@ -102,7 +104,7 @@ function TimeSelectForm ({
   const [step, setStep] = useState<'schedule' | 'location'>('schedule')
   const locationVote = data.locationVote?.enabled ? data.locationVote : null
   const personalCalendar = usePersonalCalendar(
-    calendarClientId, data.meeting.availableDates, data.meeting.timezone ?? 'UTC', data.meeting.intervalMinutes ?? 60,
+    calendarClientId, data.meeting.availableDates, data.meeting.timezone ?? 'UTC', data.meeting.intervalMinutes ?? 60, icloudEnabled,
   )
   const isLocationStep = step === 'location'
 

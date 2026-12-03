@@ -1,4 +1,22 @@
 {
+  "icloud": {
+    "explain": "在 Apple 账户的“登录与安全”中创建 App 专用密码，然后在此输入。",
+    "createPassword": "创建 App 专用密码",
+    "email": "Apple 账户邮箱",
+    "password": "App 专用密码",
+    "showPassword": "显示密码",
+    "private": "我们仅读取候选时段内的日程，不保存密码，也不会与参与者分享日程。",
+    "connect": "连接 iCloud",
+    "choose": "选择日历",
+    "reconnect": "重新连接",
+    "unnamed": "未命名日历",
+    "errors": {
+      "credentials": "请检查 Apple 账户邮箱和 App 专用密码。",
+      "rate": "尝试次数过多，请一分钟后重试。",
+      "session": "会话已过期，请重新打开投票。",
+      "unavailable": "无法加载 iCloud 日历，请重试。"
+    }
+  },
   "personalCalendar": {
     "manage": "我的日程",
     "apply": "导入所选日历",

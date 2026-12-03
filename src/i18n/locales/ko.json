@@ -1,4 +1,22 @@
 {
+  "icloud": {
+    "explain": "Apple 계정의 로그인 및 보안에서 앱 전용 암호를 만든 뒤 여기에 입력해 주세요. 평소 Apple 계정 암호는 입력하지 마세요.",
+    "createPassword": "앱 전용 암호 만들기",
+    "email": "Apple 계정 이메일",
+    "password": "앱 전용 암호",
+    "showPassword": "암호 보기",
+    "private": "약속 후보 기간의 일정만 읽습니다. 암호는 저장하지 않으며, 다른 참여자에게 일정을 공유하지 않습니다.",
+    "connect": "iCloud 연결하기",
+    "choose": "가져올 캘린더 선택",
+    "reconnect": "다시 연결",
+    "unnamed": "이름 없는 캘린더",
+    "errors": {
+      "credentials": "Apple 계정 이메일과 앱 전용 암호를 확인해 주세요.",
+      "rate": "시도가 너무 많아요. 1분 후 다시 시도해 주세요.",
+      "session": "참여 세션이 만료됐어요. 투표 화면을 다시 열고 시도해 주세요.",
+      "unavailable": "iCloud 캘린더를 불러오지 못했어요. 다시 시도해 주세요."
+    }
+  },
   "personalCalendar": {
     "manage": "내 일정",
     "apply": "선택한 캘린더 가져오기",

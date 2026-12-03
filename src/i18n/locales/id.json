@@ -1,4 +1,22 @@
 {
+  "icloud": {
+    "explain": "Buat kata sandi khusus app di bagian Masuk dan Keamanan akun Apple, lalu masukkan di sini.",
+    "createPassword": "Buat kata sandi khusus app",
+    "email": "Email akun Apple",
+    "password": "Kata sandi khusus app",
+    "showPassword": "Tampilkan kata sandi",
+    "private": "Kami hanya membaca acara pada periode usulan. Kata sandi tidak disimpan dan acara tidak dibagikan.",
+    "connect": "Hubungkan iCloud",
+    "choose": "Pilih kalender",
+    "reconnect": "Hubungkan kembali",
+    "unnamed": "Kalender tanpa nama",
+    "errors": {
+      "credentials": "Periksa email akun Apple dan kata sandi khusus app.",
+      "rate": "Terlalu banyak percobaan. Coba lagi dalam semenit.",
+      "session": "Sesi berakhir. Buka kembali pemungutan suara.",
+      "unavailable": "Kalender iCloud tidak dapat dimuat. Coba lagi."
+    }
+  },
   "personalCalendar": {
     "manage": "Jadwal saya",
     "apply": "Impor kalender yang dipilih",

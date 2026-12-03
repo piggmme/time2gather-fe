@@ -1,4 +1,22 @@
 {
+  "icloud": {
+    "explain": "Dans votre compte Apple, ouvrez Connexion et sécurité, créez un mot de passe pour application, puis saisissez-le ici.",
+    "createPassword": "Créer un mot de passe pour application",
+    "email": "Adresse e-mail du compte Apple",
+    "password": "Mot de passe pour application",
+    "showPassword": "Afficher le mot de passe",
+    "private": "Nous lisons les événements de la période proposée. Votre mot de passe n’est pas enregistré et vos événements ne sont pas partagés.",
+    "connect": "Connecter iCloud",
+    "choose": "Choisir les calendriers",
+    "reconnect": "Reconnecter",
+    "unnamed": "Calendrier sans nom",
+    "errors": {
+      "credentials": "Vérifiez l’adresse e-mail et le mot de passe pour application.",
+      "rate": "Trop de tentatives. Réessayez dans une minute.",
+      "session": "Votre session a expiré. Rouvrez le sondage.",
+      "unavailable": "Impossible de charger le calendrier iCloud. Réessayez."
+    }
+  },
   "personalCalendar": {
     "manage": "Mon agenda",
     "apply": "Importer les agendas sélectionnés",

@@ -1,4 +1,22 @@
 {
+  "icloud": {
+    "explain": "Tạo mật khẩu dành riêng cho ứng dụng trong phần Đăng nhập và bảo mật của Tài khoản Apple rồi nhập tại đây.",
+    "createPassword": "Tạo mật khẩu dành riêng cho ứng dụng",
+    "email": "Email Tài khoản Apple",
+    "password": "Mật khẩu dành riêng cho ứng dụng",
+    "showPassword": "Hiện mật khẩu",
+    "private": "Chúng tôi chỉ đọc sự kiện trong khoảng thời gian đề xuất. Mật khẩu không được lưu và sự kiện không được chia sẻ.",
+    "connect": "Kết nối iCloud",
+    "choose": "Chọn lịch",
+    "reconnect": "Kết nối lại",
+    "unnamed": "Lịch chưa có tên",
+    "errors": {
+      "credentials": "Kiểm tra email và mật khẩu dành riêng cho ứng dụng.",
+      "rate": "Quá nhiều lần thử. Hãy thử lại sau một phút.",
+      "session": "Phiên đã hết hạn. Mở lại cuộc bình chọn.",
+      "unavailable": "Không thể tải lịch iCloud. Hãy thử lại."
+    }
+  },
   "personalCalendar": {
     "manage": "Lịch của tôi",
     "apply": "Nhập các lịch đã chọn",
