@@ -3,6 +3,7 @@ import { startBrowserTestApp } from './browser-test-app.mjs'
 import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { createNavigationFixture } from './navigation-fixture.mjs'
 import { waitForServer } from './wait-for-server.mjs'
+import { closeRoutedContext } from './close-routed-context.mjs'
 
 const output = process.env.RESULT_SHORTCUT_OUTPUT
 const locales = process.env.QA_LOCALES?.split(',') ?? (await readdir('src/i18n/locales'))
@@ -114,8 +115,7 @@ try {
             await expect(shortcut).toHaveCount(0)
           } finally {
             showComments()
-            await context.unrouteAll({ behavior: 'wait' })
-            await context.close()
+            await closeRoutedContext(context)
           }
         }
         console.log(`${engine}/${locale}: ${widths.join(', ')} passed`)

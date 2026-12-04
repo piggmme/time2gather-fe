@@ -4,6 +4,7 @@ import { mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createNavigationFixture } from './navigation-fixture.mjs'
 import { waitForServer } from './wait-for-server.mjs'
+import { closeRoutedContext } from './close-routed-context.mjs'
 
 const names = ['Alex', 'Sofia', '민수', 'نور', '가나다라마바사아자차'.repeat(3)]
 const fixture = createNavigationFixture({
@@ -62,7 +63,10 @@ try {
       const context = await browser.newContext({ timezoneId: 'Europe/London', viewport: { width, height: 900 } })
       await context.route(`${base}/api/**`, async (route) => {
         const url = new URL(route.request().url())
-        const response = await route.fetch({ url: `${apiOrigin}${url.pathname}${url.search}` })
+        const response = await route.fetch({
+          url: `${apiOrigin}${url.pathname}${url.search}`,
+          maxRetries: route.request().method() === 'GET' ? 1 : 0,
+        })
         await route.fulfill({ response })
       })
       const page = await context.newPage()
@@ -163,8 +167,7 @@ try {
         await expect(many.getByRole('listitem')).toHaveCount(6)
       }
       expect(errors).toEqual([])
-      await context.unrouteAll({ behavior: 'wait' })
-      await context.close()
+      await closeRoutedContext(context)
     }
     console.log(`PASS ${locale} (${browserType.name()})`)
   }

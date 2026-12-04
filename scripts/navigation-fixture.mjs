@@ -27,7 +27,7 @@ export function createNavigationFixture ({ transformMeeting = data => data, miss
         : null,
     }
   }
-  const server = http.createServer(async (request, response) => {
+  const server = http.createServer({ keepAliveTimeout: 60000 }, async (request, response) => {
     response.setHeader('Access-Control-Allow-Origin', request.headers.origin ?? '*')
     response.setHeader('Access-Control-Allow-Credentials', 'true')
     response.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept-Language')
