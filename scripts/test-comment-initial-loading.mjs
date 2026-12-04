@@ -3,6 +3,7 @@ import { startBrowserTestApp } from './browser-test-app.mjs'
 import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { createNavigationFixture } from './navigation-fixture.mjs'
 import { waitForServer } from './wait-for-server.mjs'
+import { closeRoutedContext } from './close-routed-context.mjs'
 
 function gate () {
   let resolve
@@ -130,8 +131,7 @@ try {
             }
           } finally {
             for (const response of [session, summary, list, people, activity]) response.resolve()
-            await context.unrouteAll({ behavior: 'wait' })
-            await context.close()
+            await closeRoutedContext(context)
           }
         }
         console.log(`${engine}/${locale}: comment loading passed`)
