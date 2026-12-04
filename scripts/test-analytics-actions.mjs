@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { spawn } from 'node:child_process'
+import { startBrowserTestApp } from './browser-test-app.mjs'
 import { chromium, expect } from '@playwright/test'
 import { createNavigationFixture } from './navigation-fixture.mjs'
 import { waitForServer } from './wait-for-server.mjs'
@@ -10,7 +10,6 @@ import { closeRoutedContext } from './close-routed-context.mjs'
 // The production-looking browser origin only exercises the hostname guard;
 // every request to it is fulfilled from the built local server or API fixture.
 const origin = 'https://time2gather.org'
-const local = 'http://127.0.0.1:19482'
 const responses = new Set()
 const fixture = createNavigationFixture({
   missingCodes: ['nav-missing'],
@@ -21,21 +20,12 @@ const fixture = createNavigationFixture({
 })
 await new Promise(resolve => fixture.server.listen(0, '127.0.0.1', resolve))
 const api = `http://127.0.0.1:${fixture.server.address().port}`
-const dev = spawn(process.execPath, ['--import', './scripts/fixture-ssr-loader.mjs', 'dist/server/entry.mjs'], {
-  env: {
-    ...process.env, HOST: '127.0.0.1', PORT: '19482', PREFLIGHT_FIXTURE_API: api,
-  }, stdio: ['ignore', 'pipe', 'pipe'],
-})
-let logs = ''
-dev.stdout.on('data', (chunk) => {
-  logs += chunk
-})
-dev.stderr.on('data', (chunk) => {
-  logs += chunk
-})
+let dev
 let browser
 try {
-  await waitForServer(`${local}/meetings/create`, dev, { logs: () => logs })
+  const { child, origin: local, logs } = await startBrowserTestApp(api)
+  dev = child
+  await waitForServer(`${local}/meetings/create`, dev, { logs })
   browser = await chromium.launch({ headless: true })
   const t = JSON.parse(fs.readFileSync('src/i18n/locales/ko.json', 'utf8'))
   for (const width of [390, 1280]) {
@@ -235,6 +225,6 @@ try {
 } finally {
   for (const context of browser?.contexts() ?? []) await closeRoutedContext(context)
   await browser?.close()
-  dev.kill('SIGTERM')
+  dev?.kill('SIGTERM')
   await new Promise(resolve => fixture.server.close(resolve))
 }

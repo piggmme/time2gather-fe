@@ -57,6 +57,33 @@ class PreflightTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'preflight'):
                 gate.verify_receipt(root, 'HEAD')
 
+    def test_blog_receipt_is_limited_to_content_release_refs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.repository(root)
+            base = gate.git(root, 'rev-parse', 'HEAD')
+            post = root / 'src/content/blog/sample/ko.md'
+            post.parent.mkdir(parents=True)
+            post.write_text('sample')
+            subprocess.run(['git', 'add', '.'], cwd=root, check=True)
+            subprocess.run(['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+                            'commit', '-qm', 'publish', '-m', f'Blog-Production-Baseline: {base}'],
+                           cwd=root, check=True)
+            ref = 'refs/heads/release/blog-only-example'
+            self.assertEqual(gate.blog_scope(root, ref), ['sample'])
+            self.receipt(root)
+            path = gate.receipt_path(root, 'HEAD')
+            receipt = json.loads(path.read_text())
+            path.write_text(json.dumps({**receipt, 'schema': 2, 'commit': gate.git(root, 'rev-parse', 'HEAD'),
+                                        'scope': 'blog-only', 'blogSlugs': ['sample']}))
+            gate.verify_receipt(root, 'HEAD', ref)
+            with self.assertRaisesRegex(ValueError, 'cannot authorize'):
+                gate.verify_receipt(root, 'HEAD', 'refs/heads/main')
+            (root / 'source.txt').write_text('changed app')
+            subprocess.run(['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qa', '--amend', '--no-edit'], cwd=root, check=True)
+            with self.assertRaises(ValueError):
+                gate.blog_scope(root, ref)
+
     def test_failed_check_stops_before_the_next_command(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -65,6 +92,38 @@ class PreflightTest(unittest.TestCase):
                 {'name': 'must not run', 'command': [sys.executable, '-c', "open('unexpected','w').close()"]},
             ]
             with self.assertRaisesRegex(ValueError, 'failure failed'):
+                gate.execute_checks(root, checks, os.environ.copy(), root / 'logs')
+            self.assertFalse((root / 'unexpected').exists())
+
+    def test_paired_checks_overlap_and_keep_separate_logs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rendezvous = (
+                'from pathlib import Path\n'
+                'import sys, time\n'
+                'Path(sys.argv[1]).touch()\n'
+                'while not Path(sys.argv[2]).exists():\n'
+                '    time.sleep(0.01)\n'
+                'print(sys.argv[1])\n'
+            )
+            checks = [
+                {'name': 'browser', 'command': [sys.executable, '-c', rendezvous, 'browser', 'date'], 'timeoutSeconds': 3},
+                {'name': 'date', 'command': [sys.executable, '-c', rendezvous, 'date', 'browser'], 'timeoutSeconds': 3,
+                 'parallelWithPrevious': True},
+            ]
+            results = gate.execute_checks(root, checks, os.environ.copy(), root / 'logs')
+            self.assertEqual([result['name'] for result in results], ['browser', 'date'])
+            self.assertEqual([Path(result['log']).read_text().strip() for result in results], ['browser', 'date'])
+
+    def test_paired_failure_blocks_later_checks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checks = [
+                {'name': 'browser', 'command': [sys.executable, '-c', 'pass']},
+                {'name': 'date', 'command': [sys.executable, '-c', 'raise SystemExit(2)'], 'parallelWithPrevious': True},
+                {'name': 'must not run', 'command': [sys.executable, '-c', "open('unexpected','w').close()"]},
+            ]
+            with self.assertRaisesRegex(ValueError, r'date failed \(2\)'):
                 gate.execute_checks(root, checks, os.environ.copy(), root / 'logs')
             self.assertFalse((root / 'unexpected').exists())
 

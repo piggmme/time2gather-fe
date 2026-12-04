@@ -20,7 +20,7 @@ try {
         const req = route.request()
         if (req.method() !== 'GET') writes.push({ path: new URL(req.url()).pathname, body: req.postDataJSON() })
         try {
-          const response = await route.fetch({ url: req.url().replace(new URL(req.url()).origin, 'http://127.0.0.1:18485') })
+          const response = await route.fetch({ url: req.url().replace(new URL(req.url()).origin, process.env.PICKER_FIXTURE_ORIGIN ?? 'http://127.0.0.1:18485') })
           await route.fulfill({ response })
         } catch (error) {
           if (!/disposed|closed/i.test(String(error))) throw error
@@ -122,7 +122,15 @@ try {
       await next.click()
       await expect(page).toHaveURL(/startTime12=09%3A30/)
       await expect(page).toHaveURL(/intervalMinutes=30/)
+      await expect(page.getByRole('heading', {
+        name: t.createMeeting.locationStep.heading, exact: true,
+      })).toBeVisible({ timeout: 15000 })
+      await expect(page.locator('html')).not.toHaveAttribute('data-astro-transition')
       await page.getByRole('button', { name: t.common.previous, exact: true }).click()
+      // The restored Astro page can show its progress bar before the React form mounts.
+      await expect(page.getByRole('heading', {
+        name: t.createMeeting.timeRangeStep.heading, exact: true,
+      })).toBeVisible({ timeout: 15000 })
       await expect(start).toHaveValue('09:30')
       await expect(end).toHaveValue('11:00')
       await expect(interval).toHaveValue('30')

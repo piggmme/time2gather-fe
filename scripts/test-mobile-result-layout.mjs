@@ -2,9 +2,13 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { chromium, webkit, expect } from '@playwright/test'
 import { createNavigationFixture } from './navigation-fixture.mjs'
+import { startBrowserTestApp } from './browser-test-app.mjs'
+import { waitForServer } from './wait-for-server.mjs'
 
-const base = process.env.MOBILE_RESULT_BASE ?? 'http://127.0.0.1:14417'
+const ownApp = process.argv.includes('--own-app')
+let base = process.env.MOBILE_RESULT_BASE ?? 'http://127.0.0.1:14417'
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname))
+let app
 const output = process.env.MOBILE_RESULT_OUTPUT ?? '../verification'
 const red = process.env.MOBILE_RESULT_RED === '1'
 const smoke = red || process.env.MOBILE_RESULT_SMOKE === '1'
@@ -31,7 +35,8 @@ const fixture = createNavigationFixture({
     return data
   },
 })
-await new Promise(resolve => fixture.server.listen(fixturePort, '127.0.0.1', resolve))
+await new Promise(resolve => fixture.server.listen(ownApp ? 0 : fixturePort, '127.0.0.1', resolve))
+const fixtureOrigin = `http://127.0.0.1:${fixture.server.address().port}`
 const locales = fs.readdirSync('src/i18n/locales').filter(name => name.endsWith('.json')).map(name => name.slice(0, -5))
 
 function check (label, action) {
@@ -43,6 +48,12 @@ function check (label, action) {
 }
 
 try {
+  if (ownApp) {
+    const { child, origin, logs } = await startBrowserTestApp(fixtureOrigin)
+    app = child
+    base = origin
+    await waitForServer(`${base}/meetings/create`, app, { logs })
+  }
   for (const [engine, launcher] of smoke ? [['chromium', chromium]] : [['chromium', chromium], ['webkit', webkit]]) {
     const browser = await launcher.launch()
     try {
@@ -55,7 +66,7 @@ try {
             await context.route('**/api/**', async (route) => {
               assert.equal(route.request().method(), 'GET', 'Layout checks must not write data')
               const url = new URL(route.request().url())
-              const response = await route.fetch({ url: `http://127.0.0.1:${fixturePort}${url.pathname}${url.search}` })
+              const response = await route.fetch({ url: `${fixtureOrigin}${url.pathname}${url.search}` })
               await route.fulfill({ response })
             })
             const page = await context.newPage()
@@ -120,6 +131,7 @@ try {
     } finally { await browser.close() }
   }
 } finally {
+  app?.kill('SIGTERM')
   fixture.server.closeAllConnections()
   await new Promise(resolve => fixture.server.close(resolve))
   fs.writeFileSync(`${output}/${red ? 'red' : 'green'}.json`, JSON.stringify({

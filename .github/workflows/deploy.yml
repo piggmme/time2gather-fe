@@ -33,7 +33,12 @@ jobs:
       - name: Install dependencies for browser setup
         run: pnpm install --frozen-lockfile
       - name: Install browser system dependencies
-        run: pnpm exec playwright install-deps chromium webkit
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/release/blog-only-* ]]; then
+            pnpm exec playwright install-deps chromium
+          else
+            pnpm exec playwright install-deps chromium webkit
+          fi
       - name: Run the same preflight as local pushes
         run: python3 scripts/frontend_preflight.py run
       - name: Bind the tested release artifact

@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { chromium, webkit, expect } from '@playwright/test'
 import { createNavigationFixture } from './navigation-fixture.mjs'
+import { startBrowserTestApp } from './browser-test-app.mjs'
+import { waitForServer } from './wait-for-server.mjs'
 
-// Start the application with API_URL=http://127.0.0.1:18481/api and
-// PUBLIC_API_URL=/api. This script owns the disposable API on that port.
-const base = process.env.UI_CONSISTENCY_BASE ?? 'http://127.0.0.1:14401'
+const ownApp = process.argv.includes('--own-app')
+let base = process.env.UI_CONSISTENCY_BASE ?? 'http://127.0.0.1:14401'
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname))
+let app
 const output = process.env.UI_CONSISTENCY_OUTPUT ?? '../verification'
 const red = process.env.UI_CONSISTENCY_RED === '1'
 const locales = process.env.QA_LOCALES?.split(',') ?? ['ko', 'de', 'ar']
@@ -22,7 +24,8 @@ const fixture = createNavigationFixture({
     return data
   },
 })
-await new Promise(resolve => fixture.server.listen(18481, '127.0.0.1', resolve))
+await new Promise(resolve => fixture.server.listen(ownApp ? 0 : 18481, '127.0.0.1', resolve))
+const fixtureOrigin = `http://127.0.0.1:${fixture.server.address().port}`
 
 async function setup (browser, locale, width) {
   const context = await browser.newContext({ locale, viewport: { width, height: 844 }, timezoneId: 'Asia/Seoul', reducedMotion: 'reduce' })
@@ -31,7 +34,7 @@ async function setup (browser, locale, width) {
   await context.route('**/api/**', async (route) => {
     const request = route.request(), url = new URL(request.url())
     if (request.method() !== 'GET') writes.push({ method: request.method(), path: url.pathname, body: request.postDataJSON() })
-    const response = await route.fetch({ url: `http://127.0.0.1:18481${url.pathname}${url.search}` })
+    const response = await route.fetch({ url: `${fixtureOrigin}${url.pathname}${url.search}` })
     await route.fulfill({ response })
   })
   const page = await context.newPage()
@@ -59,6 +62,12 @@ async function closeContext (context) {
 }
 
 try {
+  if (ownApp) {
+    const { child, origin, logs } = await startBrowserTestApp(fixtureOrigin)
+    app = child
+    base = origin
+    await waitForServer(`${base}/meetings/create`, app, { logs })
+  }
   for (const [engine, launcher] of [['chromium', chromium], ['webkit', webkit]]) {
     const browser = await launcher.launch()
     try {
@@ -139,6 +148,7 @@ try {
     } finally { await browser.close() }
   }
 } finally {
+  app?.kill('SIGTERM')
   fixture.server.closeAllConnections()
   await new Promise(resolve => fixture.server.close(resolve))
   fs.writeFileSync(`${output}/${red ? 'red' : 'green'}.json`, JSON.stringify({

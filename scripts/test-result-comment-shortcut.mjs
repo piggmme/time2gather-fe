@@ -1,5 +1,5 @@
 import { chromium, devices, expect, webkit } from '@playwright/test'
-import { spawn } from 'node:child_process'
+import { startBrowserTestApp } from './browser-test-app.mjs'
 import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { createNavigationFixture } from './navigation-fixture.mjs'
 import { waitForServer } from './wait-for-server.mjs'
@@ -34,16 +34,13 @@ const fixture = createNavigationFixture({
 })
 await new Promise(resolve => fixture.server.listen(0, '127.0.0.1', resolve))
 const api = `http://127.0.0.1:${fixture.server.address().port}`
-const port = Number(process.env.RESULT_SHORTCUT_PORT || 4393)
-const origin = `http://127.0.0.1:${port}`
-const resultUrl = origin + '/meetings/result-time-location'
-const app = spawn(process.execPath, ['--import', './scripts/fixture-ssr-loader.mjs', 'dist/server/entry.mjs'], {
-  env: { ...process.env, HOST: '127.0.0.1', PORT: String(port), PREFLIGHT_FIXTURE_API: api },
-  stdio: 'ignore',
-})
+let app
 
 try {
-  await waitForServer(resultUrl, app)
+  const { child, origin, logs } = await startBrowserTestApp(api, { port: process.env.RESULT_SHORTCUT_PORT })
+  app = child
+  const resultUrl = origin + '/meetings/result-time-location'
+  await waitForServer(resultUrl, app, { logs })
   if (output) await mkdir(output, { recursive: true })
   for (const [engine, launcher] of [['chromium', chromium], ['webkit', webkit]]) {
     const browser = await launcher.launch()
@@ -129,6 +126,6 @@ try {
   }
   expect(fixture.mutations).toEqual([])
 } finally {
-  app.kill('SIGTERM')
+  app?.kill('SIGTERM')
   await new Promise(resolve => fixture.server.close(resolve))
 }

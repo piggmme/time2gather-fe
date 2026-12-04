@@ -1,5 +1,5 @@
 import { chromium, expect, webkit } from '@playwright/test'
-import { spawn } from 'node:child_process'
+import { startBrowserTestApp } from './browser-test-app.mjs'
 import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { createNavigationFixture } from './navigation-fixture.mjs'
 import { waitForServer } from './wait-for-server.mjs'
@@ -18,14 +18,7 @@ const locales = process.env.QA_LOCALES?.split(',') ?? (await readdir('src/i18n/l
 const fixture = createNavigationFixture()
 await new Promise(resolve => fixture.server.listen(0, '127.0.0.1', resolve))
 const api = `http://127.0.0.1:${fixture.server.address().port}`
-const port = Number(process.env.COMMENT_LOADING_PORT || 4394)
-const origin = `http://127.0.0.1:${port}`
-const code = 'result-time-location'
-const resultUrl = `${origin}/meetings/${code}`
-const app = spawn(process.execPath, ['--import', './scripts/fixture-ssr-loader.mjs', 'dist/server/entry.mjs'], {
-  env: { ...process.env, HOST: '127.0.0.1', PORT: String(port), PREFLIGHT_FIXTURE_API: api },
-  stdio: 'ignore',
-})
+let app
 const comment = {
   id: 'first', author: { id: '2', name: 'June', avatar: null, host: false },
   rootId: null, replyToId: null, replyTo: null, body: 'See you Saturday!',
@@ -36,7 +29,11 @@ const sampleLocales = ['ko', 'de', 'ar']
 const engines = [['chromium', chromium], ['webkit', webkit]]
 
 try {
-  await waitForServer(resultUrl, app)
+  const { child, origin, logs } = await startBrowserTestApp(api, { port: process.env.COMMENT_LOADING_PORT })
+  app = child
+  const code = 'result-time-location'
+  const resultUrl = `${origin}/meetings/${code}`
+  await waitForServer(resultUrl, app, { logs })
   if (output) await mkdir(output, { recursive: true })
   for (const [engine, launcher] of engines) {
     const browser = await launcher.launch()
@@ -145,6 +142,6 @@ try {
   }
   expect(fixture.mutations).toEqual([])
 } finally {
-  app.kill('SIGTERM')
+  app?.kill('SIGTERM')
   await new Promise(resolve => fixture.server.close(resolve))
 }

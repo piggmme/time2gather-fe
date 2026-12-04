@@ -1,5 +1,5 @@
 import { chromium, devices, expect, webkit } from '@playwright/test'
-import { spawn } from 'node:child_process'
+import { startBrowserTestApp } from './browser-test-app.mjs'
 import fs from 'node:fs'
 import { createNavigationFixture } from './navigation-fixture.mjs'
 import { waitForServer } from './wait-for-server.mjs'
@@ -68,18 +68,7 @@ const fixture = createNavigationFixture({
 })
 await new Promise(resolve => fixture.server.listen(0, '127.0.0.1', resolve))
 const api = `http://127.0.0.1:${fixture.server.address().port}`
-const port = Number(process.env.RESULT_VOTERS_PORT || 4374)
-const origin = `http://127.0.0.1:${port}`
-const resultUrl = `${origin}/meetings/result-time-location`
-const app = spawn(process.execPath, ['--import', './scripts/fixture-ssr-loader.mjs', 'dist/server/entry.mjs'], {
-  env: { ...process.env, HOST: '127.0.0.1', PORT: String(port), PREFLIGHT_FIXTURE_API: api }, stdio: ['ignore', 'pipe', 'pipe'],
-})
-let logs = ''
-for (const stream of [app.stdout, app.stderr]) {
-  stream.on('data', (chunk) => {
-    logs += chunk
-  })
-}
+let app, serverLogs
 
 async function captureResult (page, panel, pathname) {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
@@ -98,7 +87,11 @@ async function captureResult (page, panel, pathname) {
 let browser
 let activeCase = 'server startup'
 try {
-  await waitForServer(resultUrl, app, { logs: () => logs })
+  const { child, origin, logs } = await startBrowserTestApp(api, { port: process.env.RESULT_VOTERS_PORT })
+  app = child
+  serverLogs = logs
+  const resultUrl = `${origin}/meetings/result-time-location`
+  await waitForServer(resultUrl, app, { logs })
   browser = await chromium.launch()
 
   for (const locale of locales) {
@@ -378,11 +371,11 @@ try {
   console.error(`Result location voters failed in ${activeCase}`)
   if (output) {
     fs.mkdirSync(output, { recursive: true })
-    fs.writeFileSync(`${output}/server.log`, logs)
+    fs.writeFileSync(`${output}/server.log`, serverLogs?.() ?? '')
   }
   throw error
 } finally {
   await browser?.close()
-  app.kill('SIGTERM')
+  app?.kill('SIGTERM')
   await new Promise(resolve => fixture.server.close(resolve))
 }

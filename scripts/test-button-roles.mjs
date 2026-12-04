@@ -1,15 +1,14 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import path from 'node:path'
-import { spawn } from 'node:child_process'
+import { startBrowserTestApp } from './browser-test-app.mjs'
 import { chromium, expect } from '@playwright/test'
 import { createNavigationFixture } from './navigation-fixture.mjs'
 
 const fe = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const out = path.resolve(process.env.BUTTON_OUTPUT || 'artifacts/button-roles')
 fs.mkdirSync(out, { recursive: true })
-const localBase = 'http://127.0.0.1:14498'
-const base = process.env.BUTTON_BASE || localBase
+let localBase, base, app, browser, serverLogs
 const fixture = createNavigationFixture({
   transformMeeting (data, code) {
     data.meeting.title = '주말 친구 모임'
@@ -26,31 +25,6 @@ const fixture = createNavigationFixture({
 })
 await new Promise(resolve => fixture.server.listen(0, '127.0.0.1', resolve))
 const apiOrigin = `http://127.0.0.1:${fixture.server.address().port}`
-// Redirect only the disposable QA server's API reads. The production build and
-// its compiled API URL remain unchanged, including during remote asset checks.
-const loader = path.join(out, 'ssr-fixture-loader.mjs')
-fs.writeFileSync(loader, `
-import http from 'node:http'
-import https from 'node:https'
-import { syncBuiltinESMExports } from 'node:module'
-const original = https.request
-const fixture = new URL(process.env.BUTTON_FIXTURE_API)
-https.request = function (options, ...rest) {
-  if (options?.hostname === 'time2gather.org' && options.path?.startsWith('/api/')) {
-    if (options.method && options.method !== 'GET') throw new Error('QA SSR writes are forbidden')
-    return http.request({ ...options, protocol: 'http:', hostname: fixture.hostname, port: fixture.port, agent: undefined }, ...rest)
-  }
-  return original.call(this, options, ...rest)
-}
-syncBuiltinESMExports()
-`)
-const log = fs.openSync(`${out}/server.log`, 'w')
-const app = spawn(process.execPath, ['--import', loader, 'dist/server/entry.mjs'], {
-  cwd: fe, env: {
-    ...process.env, BUTTON_FIXTURE_API: apiOrigin, API_URL: `${apiOrigin}/api`, PUBLIC_API_URL: '/api', HOST: '127.0.0.1', PORT: '14498',
-  }, stdio: ['ignore', log, log],
-})
-const browser = await chromium.launch()
 const errors = [], blockedWrites = [], inventory = [], results = []
 const people = [{ id: '1', name: '지우', avatar: null, host: true }, { id: '2', name: '민수', avatar: null, host: false }]
 const comment = {
@@ -337,6 +311,12 @@ async function prepare (page, locale, scenario) {
 }
 
 try {
+  const { child, origin, logs } = await startBrowserTestApp(apiOrigin)
+  app = child
+  serverLogs = logs
+  localBase = origin
+  base = process.env.BUTTON_BASE || localBase
+  browser = await chromium.launch()
   const ready = await browser.newContext({ ignoreHTTPSErrors: true })
   await expect.poll(async () => {
     try {
@@ -393,7 +373,8 @@ try {
 } finally {
   fs.writeFileSync(`${out}/inventory-partial.json`, JSON.stringify(inventory, null, 2))
   fs.writeFileSync(`${out}/verification-partial.json`, JSON.stringify({ errors, blockedWrites, results }, null, 2))
-  await browser.close()
-  app.kill('SIGTERM')
+  if (serverLogs) fs.writeFileSync(`${out}/server.log`, serverLogs())
+  await browser?.close()
+  app?.kill('SIGTERM')
   await new Promise(resolve => fixture.server.close(resolve))
 }

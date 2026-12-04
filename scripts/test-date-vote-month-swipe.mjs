@@ -1,5 +1,5 @@
 import { chromium, expect } from '@playwright/test'
-import { spawn } from 'node:child_process'
+import { startBrowserTestApp } from './browser-test-app.mjs'
 import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { createNavigationFixture } from './navigation-fixture.mjs'
 import { waitForServer } from './wait-for-server.mjs'
@@ -92,20 +92,14 @@ async function tapAfterGesture (page, target) {
 
 await new Promise(resolve => fixture.server.listen(0, '127.0.0.1', resolve))
 const api = `http://127.0.0.1:${fixture.server.address().port}/api`
-const port = process.env.DATE_VOTE_TEST_PORT || '4373'
-const base = `http://127.0.0.1:${port}`
-const app = spawn(process.execPath, ['--import', './scripts/fixture-ssr-loader.mjs', 'dist/server/entry.mjs'], {
-  env: { ...process.env, HOST: '127.0.0.1', PORT: port, PREFLIGHT_FIXTURE_API: api },
-  stdio: ['ignore', 'pipe', 'pipe'],
-})
-let logs = ''
-app.stdout.on('data', chunk => logs += chunk)
-app.stderr.on('data', chunk => logs += chunk)
-
+let app, serverLogs
 let browser
 let activeCase = 'server startup'
 try {
-  await waitForServer(`${base}/meetings/month-vote/select/all_day`, app, { logs: () => logs, timeoutMs: 45000 })
+  const { child, origin: base, logs } = await startBrowserTestApp(api, { port: process.env.DATE_VOTE_TEST_PORT })
+  app = child
+  serverLogs = logs
+  await waitForServer(`${base}/meetings/month-vote/select/all_day`, app, { logs, timeoutMs: 45000 })
   browser = await chromium.launch()
 
   const smoke = process.argv.includes('--smoke')
@@ -319,12 +313,12 @@ try {
     console.log(`PASS ${locale} (${widths.join(', ')}px)`)
   }
 } catch (error) {
-  console.error(logs.slice(-8000))
+  console.error(serverLogs?.() ?? '')
   console.error(error)
   console.error(`Date vote month navigation failed in ${activeCase}: ${error.message.trim().split('\n')[0]}`)
   process.exitCode = 1
 } finally {
   if (browser) await browser.close()
-  app.kill('SIGTERM')
+  app?.kill('SIGTERM')
   await new Promise(resolve => fixture.server.close(resolve))
 }

@@ -1,5 +1,5 @@
 import { chromium, expect, webkit } from '@playwright/test'
-import { spawn } from 'node:child_process'
+import { startBrowserTestApp } from './browser-test-app.mjs'
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createNavigationFixture } from './navigation-fixture.mjs'
@@ -40,20 +40,15 @@ const locales = localeFilter?.split(',') ?? readdirSync('src/i18n/locales').filt
 const browserType = process.env.PARTICIPANTS_ENGINE === 'webkit' ? webkit : chromium
 await new Promise(resolve => fixture.server.listen(0, '127.0.0.1', resolve))
 const apiOrigin = `http://127.0.0.1:${fixture.server.address().port}`
-const port = process.env.PARTICIPANTS_PORT ?? '14329'
-const base = `http://127.0.0.1:${port}`
-const app = spawn(process.execPath, ['--import', './scripts/fixture-ssr-loader.mjs', 'dist/server/entry.mjs'], {
-  env: { ...process.env, HOST: '127.0.0.1', PORT: port, PREFLIGHT_FIXTURE_API: apiOrigin },
-  stdio: ['ignore', 'pipe', 'pipe'],
-})
-let logs = ''
-app.stdout.on('data', chunk => logs += chunk)
-app.stderr.on('data', chunk => logs += chunk)
+let app, serverLogs
 
 let browser
 let activeCase = 'server startup'
 try {
-  await waitForServer(`${base}/meetings/roster-time`, app, { logs: () => logs, timeoutMs: 45000 })
+  const { child, origin: base, logs } = await startBrowserTestApp(apiOrigin, { port: process.env.PARTICIPANTS_PORT })
+  app = child
+  serverLogs = logs
+  await waitForServer(`${base}/meetings/roster-time`, app, { logs, timeoutMs: 45000 })
   browser = await browserType.launch()
 
   for (const locale of locales) {
@@ -137,11 +132,11 @@ try {
   }
   expect(fixture.mutations).toEqual([])
 } catch (error) {
-  console.error(`Participant tab browser case failed (${activeCase})`, logs.slice(-2000))
+  console.error(`Participant tab browser case failed (${activeCase})`, serverLogs?.().slice(-2000) ?? '')
   throw error
 } finally {
   await browser?.close()
-  app.kill('SIGTERM')
+  app?.kill('SIGTERM')
   fixture.server.closeAllConnections()
   await new Promise(resolve => fixture.server.close(resolve))
 }

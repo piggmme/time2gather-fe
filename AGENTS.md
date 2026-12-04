@@ -43,3 +43,7 @@ UI를 만들거나 수정하기 전에 프로젝트 스킬 [time2gather-ui](.age
 ## 푸시 전 검증
 
 프런트엔드 푸시와 이미지 빌드에는 [time2gather-preflight](.agents/skills/time2gather-preflight/SKILL.md)를 적용합니다. 로컬 커밋에서 `python3 scripts/frontend_preflight.py run`을 통과한 뒤 푸시합니다. CI와 로컬의 검사 목록은 `scripts/frontend-checks.json`으로 통일합니다. 검사 기록이 없는 커밋과 검사 후 바뀐 소스는 pre-push hook이 차단합니다.
+
+## 블로그 글 검증
+
+발행 도구가 확인한 운영 커밋에서 블로그 글의 언어별 Markdown과 발행 정보만 바뀌면 블로그 전용 검증을 적용합니다. 로컬과 CI에서 빌드하고 22개 언어의 글 목록, 본문, 언어 전환, 사이트맵을 확인합니다. 후보 환경과 운영 확인도 수행합니다. 앱 코드, 공통 템플릿, 번역 설정, 의존성이나 검사 도구가 함께 바뀌면 전체 사전 검사를 적용합니다.

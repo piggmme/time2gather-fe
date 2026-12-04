@@ -19,9 +19,15 @@ description: Time2Gather 프런트엔드 변경을 푸시하거나 릴리스 이
 1. 테스트 문제를 재현하고 원인을 고칩니다. 반복 실행으로 우연히 통과시키거나 단언, 언어, 필수 검사를 제거하지 않습니다. 추가한 테스트와 검사 대상 파일이 실제 소스에 포함됐는지 확인합니다.
 2. 변경 범위를 검토하고 로컬 커밋을 만듭니다. 이 시점에는 원격 작업이 발생하지 않습니다.
 3. CI와 같은 Node.js 20에서 `python3 scripts/frontend_preflight.py run`을 실행합니다. 패키지 스크립트는 `pnpm preflight`입니다. 실행 도구가 다른 pnpm 버전을 쓰면 `corepack pnpm@10.23.0 preflight`를 사용합니다.
-4. 스크립트가 고정 lockfile 설치, ESLint, 타입, 22개 언어, 배포 도구, 빌드와 기존 브라우저 회귀 검사를 순서대로 실행합니다. `CI=true`, 색상 로그를 적용합니다. 각 검사 로그는 `.preflight`에 남습니다. 첫 실패에서 중단하고 검사 기록을 발급하지 않습니다.
+4. 스크립트가 고정 lockfile 설치, ESLint, 타입, 22개 언어, 배포 도구, 빌드와 기존 브라우저 회귀 검사를 실행합니다. 브라우저 회귀와 날짜 투표 검사는 각자 할당받은 포트에서 동시에 실행합니다. `CI=true`, 색상 로그를 적용합니다. 각 검사 로그는 `.preflight`에 남습니다. 실패한 검사 이후의 단계는 진행하지 않고 검사 기록을 발급하지 않습니다.
 5. `python3 scripts/frontend_preflight.py verify`로 현재 커밋의 검사 기록을 확인합니다. 소스가 바뀌면 커밋 후 전체 검사를 다시 실행합니다. 검사 중에도 소스가 바뀌면 성공으로 처리하지 않습니다.
 6. 푸시가 승인된 작업에서만 푸시합니다. `python3 scripts/frontend_preflight.py install-hook`으로 설치한 pre-push hook은 검사 기록이 없거나 커밋이 다르면 푸시를 막습니다. `--no-verify`나 hook 해제로 우회하지 않습니다.
+
+## 배포 검증 실행기
+
+- 로컬 릴리스 소스에서 `python3 .agents/skills/time2gather-preflight/scripts/release-check.py run`을 실행합니다. 테스트 로그는 `.preflight`에 남습니다.
+- 승인된 푸시 이후 `python3 ~/.codex/skills/time2gather-preflight/scripts/release-check.py ci <run-id>`를 한 번 실행해 CI 종료를 기다립니다.
+- 통과는 검사 명령의 종료 코드와 검사 기록 또는 GitHub Actions 결과로 판단합니다. 실패하면 실행기는 첫 오류와 전체 로그 경로를 출력합니다. 이 정보로 원인을 좁히기 어려울 때 해당 로그 부분만 읽습니다.
 
 ## 테스트와 이미지 빌드
 
