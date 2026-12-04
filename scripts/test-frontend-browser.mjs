@@ -31,8 +31,6 @@ try {
     await run(['node_modules/@playwright/test/cli.js', 'install', 'chromium', 'webkit'])
   }
   await run(['node_modules/astro/astro.js', 'preferences', 'disable', 'devToolbar'])
-  console.log('Browser regression: test-participants-tab.mjs')
-  await run(['scripts/test-participants-tab.mjs'], { PARTICIPANTS_ENGINE: 'chromium' })
   await new Promise((resolve, reject) => {
     fixture.once('error', reject)
     fixture.listen(0, '127.0.0.1', resolve)
@@ -42,7 +40,7 @@ try {
   children.push(server.child)
   const base = server.origin
   await waitForServer(`${base}/meetings/create`, server.child, { logs: server.logs })
-  const suites = [
+  const sharedFixtureSuites = [
     ['test-landing-first-screen.mjs', { LANDING_BASE: base, LANDING_OUTPUT: `${output}/landing` }],
     ['test-keyboard-done.mjs', { DONE_ENGINES: 'chromium', DONE_BASE: base, DONE_OUTPUT: `${output}/keyboard` }],
     ['test-ui-refinement.mjs', { UI_BASE: base, UI_OUTPUT: `${output}/ui` }],
@@ -52,6 +50,9 @@ try {
     ['test-time-picker.mjs', { PICKER_CHANNEL: 'chromium', PICKER_BASE: base, PICKER_FIXTURE_ORIGIN: api, PICKER_OUTPUT: `${output}/picker` }],
     ['test-create-flow-layout.mjs', { QA_LOCALES: 'ko,de,ar', CREATE_BASE: base, CREATE_OUTPUT: `${output}/layout` }],
     ['test-half-hour-slots.mjs', { HALF_HOUR_BASE: base, HALF_HOUR_FIXTURE_ORIGIN: api, HALF_HOUR_OUTPUT: `${output}/half-hour` }],
+  ]
+  const isolatedSuites = [
+    ['test-participants-tab.mjs', { PARTICIPANTS_ENGINE: 'chromium' }],
     ['test-comment-initial-loading.mjs', { COMMENT_LOADING_OUTPUT: `${output}/comment-loading` }],
     ['test-result-comment-shortcut.mjs', { RESULT_SHORTCUT_OUTPUT: `${output}/result-comment-shortcut` }],
     ['test-result-location-voters.mjs', { RESULT_VOTERS_OUTPUT: `${output}/result-voters` }],
@@ -59,9 +60,20 @@ try {
       BUTTON_SCENARIOS: 'home,search,create,time,guest-vote,comments,reply,reactions,edit', BUTTON_OUTPUT: `${output}/buttons`,
     }],
   ]
-  for (const [script, env] of suites) {
-    console.log(`Browser regression: ${script}`)
-    await run([`scripts/${script}`], env)
+  const runSuites = async (suites) => {
+    for (const [script, env] of suites) {
+      console.log(`Browser regression: ${script}`)
+      await run([`scripts/${script}`], env)
+    }
+  }
+  // Each isolated suite starts its own fixture and SSR process on assigned ports.
+  // Keep tests that share the time-picker fixture in order.
+  const results = await Promise.allSettled([
+    runSuites(sharedFixtureSuites),
+    runSuites(isolatedSuites),
+  ])
+  for (const result of results) {
+    if (result.status === 'rejected') throw result.reason
   }
   await run(['scripts/test-ui-consistency.mjs', '--own-app'], {
     UI_CONSISTENCY_OUTPUT: `${output}/consistency`,
