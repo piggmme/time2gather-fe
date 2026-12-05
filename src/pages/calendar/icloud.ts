@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro'
 import { getICloudEvents, listICloudCalendars, ICloudCredentialsError } from '../../server/icloudCalendar'
+import { canKeepICloudConnection, iCloudVault } from '../../server/icloudVault'
 import { isTimeZone } from '../../utils/timezone'
 
 export const prerender = false
@@ -67,7 +68,6 @@ export const POST: APIRoute = async ({ request, url }) => {
   try {
     const user = await authenticatedUser(request)
     if (!user) return json({ error: 'session' }, 401)
-    if (!allowAttempt(user)) return json({ error: 'rate' }, 429)
 
     let data
     try {
@@ -76,19 +76,59 @@ export const POST: APIRoute = async ({ request, url }) => {
       return json({ error: 'request' }, 400)
     }
     const {
-      action, email, password, calendarIds, start, end, timezone,
+      action, email, password, calendarIds, start, end, timezone, remember,
     } = data ?? {}
+
+    if (action === 'disconnect') {
+      await iCloudVault().disconnect(user)
+      return json({ saved: false })
+    }
+
+    if (!allowAttempt(user)) return json({ error: 'rate' }, 429)
+    if (action !== 'list' && action !== 'import' && action !== 'resume') return json({ error: 'request' }, 400)
+    if (action !== 'list' && (!Number.isSafeInteger(start) || !Number.isSafeInteger(end)
+      || start < Date.UTC(1900, 0) || end > Date.UTC(2200, 0)
+      || end <= start || end - start > 366 * 86400000 || typeof timezone !== 'string' || !isTimeZone(timezone))) {
+      return json({ error: 'request' }, 400)
+    }
+    const range = { start, end, timezone }
+    if (action === 'resume') {
+      const vault = iCloudVault()
+      const record = await vault.read(user)
+      if (!record) return json({ saved: false })
+      try {
+        const { calendarIds: savedIds, ...credentials } = vault.open(user, record)
+        const result = await getICloudEvents(credentials, savedIds, range)
+        if ((await vault.read(user))?.revision !== record.revision) return json({ saved: false })
+        return json({ saved: true, ...result })
+      } catch (error) {
+        if (error instanceof ICloudCredentialsError) {
+          const removed = await vault.replace(user, record.revision)
+          return json(removed ? { saved: false } : { saved: true, events: [], incomplete: true })
+        }
+        return json({ saved: true, events: [], incomplete: true })
+      }
+    }
+
     if (typeof email !== 'string' || !/^[^\s:@]{1,128}@[^\s:@]{1,128}$/.test(email)
       || typeof password !== 'string' || !/^[a-z]{4}(?:-[a-z]{4}){3}$/i.test(password)) return json({ error: 'credentials' }, 422)
 
-    if (action === 'list') return json({ calendars: await listICloudCalendars({ email, password }) })
-    if (action !== 'import' || !Array.isArray(calendarIds) || calendarIds.length < 1 || calendarIds.length > 8
+    const credentials = { email, password }
+    if (action === 'list') return json({ calendars: await listICloudCalendars(credentials) })
+    if (!Array.isArray(calendarIds) || calendarIds.length < 1 || calendarIds.length > 8
       || calendarIds.some(id => typeof id !== 'string' || id.length > 1024)
-      || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < Date.UTC(1900, 0) || end > Date.UTC(2200, 0)
-      || end <= start || end - start > 366 * 86400000 || typeof timezone !== 'string' || !isTimeZone(timezone)) {
-      return json({ error: 'request' }, 400)
-    }
-    return json(await getICloudEvents({ email, password }, [...new Set<string>(calendarIds)], { start, end, timezone }))
+      || (remember !== undefined && typeof remember !== 'boolean')) return json({ error: 'request' }, 400)
+
+    // Older callers and one-time imports without storage configured stay stateless.
+    if (remember === true && !canKeepICloudConnection()) return json({ error: 'unavailable' }, 503)
+    const vault = remember !== undefined && canKeepICloudConnection() ? iCloudVault() : undefined
+    const previous = await vault?.read(user)
+    const ids = [...new Set<string>(calendarIds)]
+    const result = await getICloudEvents(credentials, ids, range)
+    if (!vault || (result.incomplete && result.events.length === 0)) return json(result)
+    const saved = await vault.replace(user, previous?.revision, remember ? { ...credentials, calendarIds: ids } : undefined)
+    if (!saved) return json({ error: 'unavailable' }, 409)
+    return json({ ...result, saved: remember === true })
   } catch (error) {
     return error instanceof ICloudCredentialsError ? json({ error: 'credentials' }, 422) : json({ error: 'unavailable' }, 502)
   }

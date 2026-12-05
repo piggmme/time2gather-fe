@@ -36,7 +36,7 @@ export default function DailyCalendarEvents ({
 
   return (
     <div className={styles.eventCell}>
-      <Tooltip.Root>
+      <Tooltip.Root disableHoverableContent>
         <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
         <Tooltip.Portal>
           <Tooltip.Content data-personal-calendar-details className={tooltipStyles.content} dir={localeMeta[locale].dir} side={localeMeta[locale].dir === 'rtl' ? 'left' : 'right'} sideOffset={8} collisionPadding={12}>

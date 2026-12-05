@@ -1,5 +1,7 @@
 {
   "icloud": {
+    "remember": "Duy trì kết nối",
+    "rememberHelp": "Tự động nhập sự kiện ở lần truy cập sau. Mật khẩu dành riêng cho ứng dụng được mã hóa khi lưu và sẽ bị xóa khi bạn ngắt kết nối lịch.",
     "explain": "Tạo mật khẩu dành riêng cho ứng dụng trong phần Đăng nhập và bảo mật của Tài khoản Apple rồi nhập tại đây.",
     "createPassword": "Tạo mật khẩu dành riêng cho ứng dụng",
     "email": "Email Tài khoản Apple",

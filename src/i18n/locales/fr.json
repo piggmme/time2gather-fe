@@ -1,5 +1,7 @@
 {
   "icloud": {
+    "remember": "Rester connecté",
+    "rememberHelp": "Vos événements seront importés automatiquement lors de votre prochaine visite. Le mot de passe pour application est chiffré et conservé jusqu’à la déconnexion du calendrier.",
     "explain": "Dans votre compte Apple, ouvrez Connexion et sécurité, créez un mot de passe pour application, puis saisissez-le ici.",
     "createPassword": "Créer un mot de passe pour application",
     "email": "Adresse e-mail du compte Apple",

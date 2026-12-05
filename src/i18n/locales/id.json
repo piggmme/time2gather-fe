@@ -1,5 +1,7 @@
 {
   "icloud": {
+    "remember": "Tetap terhubung",
+    "rememberHelp": "Impor acara secara otomatis pada kunjungan berikutnya. Kata sandi khusus app disimpan dalam bentuk terenkripsi dan dihapus saat kalender diputuskan.",
     "explain": "Buat kata sandi khusus app di bagian Masuk dan Keamanan akun Apple, lalu masukkan di sini.",
     "createPassword": "Buat kata sandi khusus app",
     "email": "Email akun Apple",

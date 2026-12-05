@@ -1,5 +1,7 @@
 {
   "icloud": {
+    "remember": "Bağlantıyı koru",
+    "rememberHelp": "Sonraki ziyaretinde etkinlikler otomatik olarak içe aktarılır. Uygulamaya özel parolayı şifreli olarak saklarız ve takvim bağlantısını kestiğinde sileriz.",
     "explain": "Apple Hesabının Giriş Yapma ve Güvenlik bölümünde uygulamaya özel parola oluşturup buraya gir.",
     "createPassword": "Uygulamaya özel parola oluştur",
     "email": "Apple Hesabı e-postası",

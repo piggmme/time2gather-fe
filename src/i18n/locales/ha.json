@@ -1,5 +1,7 @@
 {
   "icloud": {
+    "remember": "Ci gaba da haɗi",
+    "rememberHelp": "Za a shigo da abubuwan kalanda kai tsaye a ziyararka ta gaba. Za mu ɓoye kalmar sirri ta musamman ga manhajar kafin adanawa, sannan mu goge ta idan ka cire haɗin kalandar.",
     "explain": "Ƙirƙiri kalmar sirri ta musamman ta manhaja a ɓangaren Shiga da Tsaro na asusun Apple, sannan ka shigar da ita a nan.",
     "createPassword": "Ƙirƙiri kalmar sirri ta manhaja",
     "email": "Imel na asusun Apple",

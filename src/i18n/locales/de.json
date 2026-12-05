@@ -1,5 +1,7 @@
 {
   "icloud": {
+    "remember": "Verbindung beibehalten",
+    "rememberHelp": "Beim nächsten Besuch werden Termine automatisch importiert. Wir speichern das app-spezifische Passwort verschlüsselt und löschen es, wenn du die Verbindung trennst.",
     "explain": "Erstelle in deinem Apple Account unter Anmeldung und Sicherheit ein app-spezifisches Passwort und gib es hier ein.",
     "createPassword": "App-spezifisches Passwort erstellen",
     "email": "E-Mail des Apple Accounts",

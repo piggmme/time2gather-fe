@@ -138,9 +138,9 @@
   p { margin: 0; font-size: $font-size-sm; }
   a { color: $primary-color-hover; width: fit-content; padding-block: 4px; }
   label { font-size: $font-size-sm; }
-  label:has(input) { display: grid; gap: 4px; }
+  label:not(.remember):has(input) { display: grid; gap: 4px; }
 
-  input {
+  input:not([type=checkbox]) {
     box-sizing: border-box;
     width: 100%;
     min-height: 44px;

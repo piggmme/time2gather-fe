@@ -23,8 +23,16 @@ import { getOtherParticipantCount } from '../../utils/participantCount'
 import { useAnonymousMeetingData } from '../../hooks/useAnonymousMeetingData'
 
 export default function AnonymousTimeSelectPage (
-  { meetingCode, initialData, calendarClientId, icloudEnabled }:
-  { meetingCode: string, initialData: get_meetings_$meetingCode_response['data'], calendarClientId?: string, icloudEnabled?: boolean },
+  {
+    meetingCode, initialData, calendarClientId, icloudEnabled, icloudKeepAvailable,
+  }:
+  {
+    meetingCode: string
+    initialData: get_meetings_$meetingCode_response['data']
+    calendarClientId?: string
+    icloudEnabled?: boolean
+    icloudKeepAvailable?: boolean
+  },
 ) {
   const { t } = useTranslation()
   const { data, status, retry } = useAnonymousMeetingData(meetingCode, initialData)
@@ -45,7 +53,7 @@ export default function AnonymousTimeSelectPage (
   if (status === 'login') return <AnonymousLoginForm />
   if (!data) return null
 
-  return <TimeSelectForm data={data} meetingCode={meetingCode} calendarClientId={calendarClientId} icloudEnabled={icloudEnabled} />
+  return <TimeSelectForm data={data} meetingCode={meetingCode} calendarClientId={calendarClientId} icloudEnabled={icloudEnabled} icloudKeepAvailable={icloudKeepAvailable} />
 }
 
 function AnonymousLoginForm () {
@@ -87,11 +95,13 @@ function TimeSelectForm ({
   meetingCode,
   calendarClientId,
   icloudEnabled,
+  icloudKeepAvailable,
 }: {
   data: get_meetings_$meetingCode_response['data']
   meetingCode: string
   calendarClientId?: string
   icloudEnabled?: boolean
+  icloudKeepAvailable?: boolean
 }) {
   const { t } = useTranslation()
   const identity = useMeetingName(meetingCode)
@@ -104,7 +114,7 @@ function TimeSelectForm ({
   const [step, setStep] = useState<'schedule' | 'location'>('schedule')
   const locationVote = data.locationVote?.enabled ? data.locationVote : null
   const personalCalendar = usePersonalCalendar(
-    calendarClientId, data.meeting.availableDates, data.meeting.timezone ?? 'UTC', data.meeting.intervalMinutes ?? 60, icloudEnabled,
+    calendarClientId, data.meeting.availableDates, data.meeting.timezone ?? 'UTC', data.meeting.intervalMinutes ?? 60, icloudEnabled, icloudKeepAvailable,
   )
   const isLocationStep = step === 'location'
 

@@ -1,6 +1,9 @@
 import {
   useEffect, useId, useMemo, useRef, useState,
 } from 'react'
+import { useStore } from '@nanostores/react'
+import { $me } from '../../stores/me'
+import { requestICloud, type ICloudResult, type ICloudResume } from '../../services/icloudCalendar'
 import { useTranslation } from '../../hooks/useTranslation'
 import { inspectWallTime } from '../../utils/timezone'
 import {
@@ -10,15 +13,18 @@ import {
 import { LuCalendarPlus } from 'react-icons/lu'
 import { ChevronDownIcon } from '@radix-ui/react-icons'
 import Button from '../Button/Button'
-import ICloudCalendar, { type ICloudResult } from './ICloudCalendar'
+import ICloudCalendar from './ICloudCalendar'
 import styles from './PersonalCalendar.module.scss'
 
 type DateSlots = Record<string, string[]>
 
-export function usePersonalCalendar (clientId: string | undefined, availableDates: DateSlots, zone: string, intervalMinutes: number, icloudEnabled = false) {
+export function usePersonalCalendar (clientId: string | undefined, availableDates: DateSlots, zone: string, intervalMinutes: number, icloudEnabled = false, icloudKeepAvailable = false) {
   const [open, setOpen] = useState(false)
   const [provider, setProvider] = useState<'google' | 'icloud' | undefined>()
-  const [icloudResult, setICloudResult] = useState<(ICloudResult & { start: number, end: number })>()
+  const userId = useStore($me)?.userId
+  const [icloud, setICloud] = useState<{ userId: number, saved: boolean, result?: ICloudResult & { start: number, end: number } }>()
+  const resumeRequest = useRef<AbortController>(null)
+  const sessionICloud = icloud?.userId === userId ? icloud : undefined
   const [ready, setReady] = useState(false)
   const [loadFailed, setLoadFailed] = useState(false)
   const [authorizing, setAuthorizing] = useState(false)
@@ -39,7 +45,7 @@ export function usePersonalCalendar (clientId: string | undefined, availableDate
   const start = slots.reduce((min, slot) => Math.min(min, slot.start), Infinity)
   const end = slots.reduce((max, slot) => Math.max(max, slot.end), -Infinity)
 
-  const lastResult = icloudResult ?? response
+  const lastResult = sessionICloud?.result ?? response
   const result = lastResult?.start === start && lastResult.end === end ? lastResult : undefined
 
   const prepare = () => {
@@ -48,7 +54,6 @@ export function usePersonalCalendar (clientId: string | undefined, availableDate
   }
 
   const clear = () => {
-    setICloudResult(undefined)
     setAccess(undefined)
     setCalendars(undefined)
     setSelectedIds([])
@@ -70,6 +75,18 @@ export function usePersonalCalendar (clientId: string | undefined, availableDate
       setAuthorizing(false)
     }
   }
+
+  useEffect(() => {
+    if (!icloudKeepAvailable || userId === undefined || !Number.isFinite(start) || !Number.isFinite(end)) return
+    const controller = new AbortController()
+    resumeRequest.current = controller
+    void requestICloud<ICloudResume>({ action: 'resume', start, end, timezone: zone }, controller.signal).then((restored) => {
+      if (!controller.signal.aborted) {
+        setICloud(restored.saved ? { userId, saved: true, result: { ...restored, start, end } } : undefined)
+      }
+    }, () => {})
+    return () => controller.abort()
+  }, [icloudKeepAvailable, userId, start, end, zone])
 
   useEffect(() => {
     if (enabled && clientId) prepare()
@@ -124,19 +141,28 @@ export function usePersonalCalendar (clientId: string | undefined, availableDate
   }
 
   const importEvents = () => {
-    setICloudResult(undefined)
+    resumeRequest.current?.abort()
+    setICloud(current => current && { ...current, result: undefined })
     setResponse(undefined)
     setImportedIds([...selectedIds])
   }
 
+  const clearICloud = () => {
+    resumeRequest.current?.abort()
+    setICloud(undefined)
+  }
+
   const importICloud = (imported: ICloudResult) => {
+    if (userId === undefined) return
+    resumeRequest.current?.abort()
     clear()
-    setICloudResult({ ...imported, start, end })
+    setICloud({ userId, saved: imported.saved === true, result: { ...imported, start, end } })
     setOpen(false)
   }
 
   return {
-    icloudEnabled, googleEnabled: Boolean(clientId), provider, setProvider, icloudImported: Boolean(icloudResult), importICloud, start, end, zone,
+    icloudEnabled, googleEnabled: Boolean(clientId), provider, setProvider, icloudImported: Boolean(sessionICloud?.result), icloudSaved: Boolean(sessionICloud?.saved),
+    icloudKeepAvailable, importICloud, clearICloud, start, end, zone,
     enabled, open, setOpen, ready, loadFailed, authorizing, connected: Boolean(access), calendars, selectedIds, importedIds, error,
     result, eventSlots, connect, clear, toggle, importEvents,
   }
@@ -151,7 +177,7 @@ export default function PersonalCalendar ({ calendar }: { calendar: ReturnType<t
   const [iCloudOpen, setICloudOpen] = useState(false)
   const returnFocus = useRef<'menu' | 'trigger'>('menu')
   if (!calendar.enabled) return null
-  const selected = calendar.provider ?? (calendar.icloudImported || !calendar.googleEnabled ? 'icloud' : 'google')
+  const selected = calendar.provider ?? (calendar.icloudImported || calendar.icloudSaved || !calendar.googleEnabled ? 'icloud' : 'google')
   const openICloud = () => {
     returnFocus.current = calendar.googleEnabled ? 'menu' : 'trigger'
     calendar.setProvider('icloud')
@@ -172,12 +198,12 @@ export default function PersonalCalendar ({ calendar }: { calendar: ReturnType<t
       <div className={styles.heading}>
         <button ref={trigger} type='button' className={calendar.result ? `${styles.importTrigger} ${styles.imported}` : styles.importTrigger} aria-expanded={calendar.googleEnabled ? open : iCloudOpen} aria-controls={calendar.googleEnabled ? panelId : undefined} aria-haspopup={calendar.googleEnabled ? undefined : 'dialog'} onClick={() => calendar.googleEnabled ? setOpen(!open) : openICloud()}>
           <LuCalendarPlus aria-hidden='true' />
-          <span>{t(calendar.result ? 'personalCalendar.manage' : 'personalCalendar.import')}</span>
+          <span>{t(calendar.result || calendar.icloudSaved ? 'personalCalendar.manage' : 'personalCalendar.import')}</span>
           <ChevronDownIcon className={styles.chevron} aria-hidden='true' />
         </button>
       </div>
       {iCloudOpen && (
-        <ICloudCalendar start={calendar.start} end={calendar.end} timezone={calendar.zone} onImport={importICloud} onCancel={() => setICloudOpen(false)} onClear={calendar.clear} imported={calendar.icloudImported} onReturnFocus={focusAfterICloud} />
+        <ICloudCalendar start={calendar.start} end={calendar.end} timezone={calendar.zone} onImport={importICloud} onCancel={() => setICloudOpen(false)} onClear={calendar.clearICloud} imported={calendar.icloudImported} saved={calendar.icloudSaved} canRemember={calendar.icloudKeepAvailable} onReturnFocus={focusAfterICloud} />
       )}
       <div id={panelId} hidden={!open} className={styles.panel}>
         {calendar.icloudEnabled && calendar.googleEnabled && (

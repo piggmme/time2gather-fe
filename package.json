@@ -11,6 +11,7 @@
     "astro": "astro",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "test:icloud": "node --test scripts/test-icloud-caldav.mjs scripts/test-icloud-vault.mjs",
     "test:globalization": "node scripts/test-globalization.mjs",
     "test:share": "node scripts/test-share.mjs",
     "test:analytics": "node scripts/test-analytics.mjs",
@@ -31,6 +32,7 @@
     "@astrojs/react": "^4.4.2",
     "@astrojs/sitemap": "^3.6.0",
     "@dnd-kit/core": "^6.3.1",
+    "@google-cloud/firestore": "^7.11.6",
     "@mantine/core": "9.8.0",
     "@mantine/hooks": "9.8.0",
     "@nanostores/persistent": "^1.2.0",
@@ -69,6 +71,7 @@
     "eslint-plugin-react": "^7.37.5",
     "globals": "^16.5.0",
     "sass": "^1.94.0",
+    "testcontainers": "^11.14.0",
     "typescript": "5.9.3",
     "typescript-eslint": "^8.48.1"
   }

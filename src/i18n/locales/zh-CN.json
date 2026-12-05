@@ -1,5 +1,7 @@
 {
   "icloud": {
+    "remember": "保持连接",
+    "rememberHelp": "下次访问时自动导入日程。我们会加密保存 App 专用密码，并在你断开日历连接时删除。",
     "explain": "在 Apple 账户的“登录与安全”中创建 App 专用密码，然后在此输入。",
     "createPassword": "创建 App 专用密码",
     "email": "Apple 账户邮箱",

@@ -1,5 +1,7 @@
 {
   "icloud": {
+    "remember": "Manter a conexão",
+    "rememberHelp": "Importe eventos automaticamente na próxima visita. A senha específica do app é armazenada de forma criptografada e excluída ao desconectar o calendário.",
     "explain": "Na conta Apple, abre Início de sessão e segurança, cria uma palavra-passe específica para apps e introduz-a aqui.",
     "createPassword": "Criar palavra-passe para apps",
     "email": "E-mail da conta Apple",

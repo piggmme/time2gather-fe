@@ -1,5 +1,7 @@
 {
   "icloud": {
+    "remember": "Keep di connection",
+    "rememberHelp": "We go bring your calendar events automatically next time wey you come. We go encrypt and keep di password wey you make for dis app, and delete am when you disconnect di calendar.",
     "explain": "For your Apple Account, open Sign-In and Security, create app-specific password and enter am here.",
     "createPassword": "Create app-specific password",
     "email": "Apple Account email",

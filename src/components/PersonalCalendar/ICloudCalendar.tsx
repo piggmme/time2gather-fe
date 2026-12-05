@@ -1,7 +1,7 @@
 import {
   useEffect, useId, useRef, useState, type FormEvent,
 } from 'react'
-import type { PersonalEvent } from '../../services/googleCalendar'
+import { requestICloud, type ICloudResult } from '../../services/icloudCalendar'
 import { Dialog } from 'radix-ui'
 import { localeMeta } from '../../i18n/config'
 import { useTranslation } from '../../hooks/useTranslation'
@@ -10,28 +10,10 @@ import styles from './PersonalCalendar.module.scss'
 
 type Calendar = { id: string, name: string }
 type Credentials = { email: string, password: string }
-export type ICloudResult = { events: PersonalEvent[], incomplete: boolean }
 type ErrorKind = 'credentials' | 'rate' | 'session' | 'unavailable'
 
-async function requestICloud<T> (body: object, signal: AbortSignal): Promise<T> {
-  const response = await fetch('/calendar/icloud', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    cache: 'no-store',
-    redirect: 'error',
-    signal,
-  })
-  const data = await response.json()
-  if (!response.ok) {
-    const kind = data?.error
-    throw new Error(['credentials', 'rate', 'session'].includes(kind) ? kind : 'unavailable')
-  }
-  return data
-}
-
 export default function ICloudCalendar ({
-  start, end, timezone, onImport, onCancel, onClear, imported, onReturnFocus,
+  start, end, timezone, onImport, onCancel, onClear, imported, saved, canRemember, onReturnFocus,
 }: {
   start: number
   end: number
@@ -40,6 +22,8 @@ export default function ICloudCalendar ({
   onCancel: () => void
   onClear: () => void
   imported: boolean
+  saved: boolean
+  canRemember: boolean
   onReturnFocus: () => void
 }) {
   const { t, locale } = useTranslation()
@@ -56,7 +40,9 @@ export default function ICloudCalendar ({
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<ErrorKind>()
   const [replace, setReplace] = useState(false)
-  const showingForm = (!imported || replace) && !calendars
+  const [remember, setRemember] = useState(false)
+  const connected = imported || saved
+  const showingForm = (!connected || replace) && !calendars
 
   useEffect(() => () => {
     activeRequest.current?.abort()
@@ -123,6 +109,7 @@ export default function ICloudCalendar ({
     return run(async (signal) => {
       const result = await requestICloud<ICloudResult>({
         action: 'import', ...account, calendarIds: picked, start, end, timezone,
+        remember: canRemember ? remember : undefined,
       }, signal)
       if (signal.aborted) return
       if (result.incomplete && result.events.length === 0) throw new Error('unavailable')
@@ -133,6 +120,11 @@ export default function ICloudCalendar ({
       onImport(result)
     })
   }
+
+  const disconnect = () => run(async (signal) => {
+    if (saved) await requestICloud({ action: 'disconnect' }, signal)
+    if (!signal.aborted) onClear()
+  })
 
   const backToAccount = () => {
     credentials.current = null
@@ -171,7 +163,13 @@ export default function ICloudCalendar ({
                 <input id={`${id}-password`} ref={passwordControl} type={showPassword ? 'text' : 'password'} dir='ltr' placeholder='xxxx-xxxx-xxxx-xxxx' autoComplete='off' autoCapitalize='none' spellCheck={false} maxLength={25} required disabled={pending} />
                 <button type='button' aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>{t('icloud.showPassword')}</button>
               </div>
-              <p className={styles.privacy}>{t('icloud.private')}</p>
+              {canRemember && (
+                <label className={`${styles.option} ${styles.remember}`}>
+                  <input type='checkbox' checked={remember} disabled={pending} aria-describedby={`${id}-privacy`} onChange={event => setRemember(event.currentTarget.checked)} />
+                  {t('icloud.remember')}
+                </label>
+              )}
+              <p className={styles.privacy} id={`${id}-privacy`}>{t(remember ? 'icloud.rememberHelp' : 'icloud.private')}</p>
               {error && <p role='alert'>{t(`icloud.errors.${error}`)}</p>}
               <Button type='submit' buttonType='primary' disabled={pending}>{t(pending ? 'common.loading' : 'icloud.connect')}</Button>
             </form>
@@ -198,11 +196,14 @@ export default function ICloudCalendar ({
               </div>
             </div>
           )}
-          {imported && !replace && !calendars && (
-            <div className={styles.heading}>
-              <Button type='button' onClick={() => setReplace(true)}>{t('icloud.reconnect')}</Button>
-              <Button type='button' buttonType='ghost' onClick={onClear}>{t('personalCalendar.disconnect')}</Button>
-            </div>
+          {connected && !replace && !calendars && (
+            <>
+              {error && <p role='alert'>{t(`icloud.errors.${error}`)}</p>}
+              <div className={styles.heading} aria-busy={pending}>
+                <Button type='button' disabled={pending} onClick={() => setReplace(true)}>{t('icloud.reconnect')}</Button>
+                <Button type='button' buttonType='ghost' disabled={pending} onClick={disconnect}>{t('personalCalendar.disconnect')}</Button>
+              </div>
+            </>
           )}
         </Dialog.Content>
       </Dialog.Portal>
