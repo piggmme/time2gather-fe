@@ -410,8 +410,8 @@
         "setMeeting": "मीटिंग की पुष्टि करें"
       },
       "calendarFilter": {
-        "openPerson": "उपलब्ध समय देखें",
-        "openPersonDates": "उपलब्ध तारीखें देखें",
+        "openPerson": "उपलब्ध समय",
+        "openPersonDates": "उपलब्ध तारीखें",
         "noPersonTimes": "{name} ने कोई उपलब्ध समय नहीं चुना है।",
         "noPersonDates": "{name} ने कोई उपलब्ध तारीख नहीं चुनी है।",
         "selectAll": "सभी चुनें",

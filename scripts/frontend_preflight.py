@@ -76,6 +76,16 @@ def blog_scope(root, ref):
     return sorted(slugs)
 
 
+COPY_RELEASE_REF = 'refs/heads/release/participant-availability-copy-20261205'
+
+
+def availability_copy_scope(root, ref):
+    if ref != COPY_RELEASE_REF:
+        return False
+    baseline = git(root, 'log', '-1', '--format=%(trailers:key=Availability-Copy-Baseline,valueonly)', 'HEAD')
+    return bool(baseline and baseline == git(root, 'rev-parse', 'HEAD^'))
+
+
 def current_ref(root):
     return os.environ.get('GITHUB_REF') or git(root, 'rev-parse', '--symbolic-full-name', 'HEAD')
 
@@ -90,12 +100,16 @@ def verify_receipt(root, revision, ref=None):
     if not path.is_file():
         raise ValueError('No passing preflight for this source. Run: python3 scripts/frontend_preflight.py run')
     receipt = json.loads(path.read_text())
-    if receipt.get('schema') not in (1, 2) or receipt.get('conclusion') != 'success' or receipt.get('tree') != git(root, 'rev-parse', 'HEAD^{tree}'):
+    if receipt.get('schema') not in (1, 2, 3) or receipt.get('conclusion') != 'success' or receipt.get('tree') != git(root, 'rev-parse', 'HEAD^{tree}'):
         raise ValueError('Invalid preflight receipt; rerun the local checks')
-    slugs = blog_scope(root, current_ref(root) if ref is None else ref)
+    release_ref = current_ref(root) if ref is None else ref
+    slugs = blog_scope(root, release_ref)
     if receipt.get('schema') == 2 and (not slugs or receipt.get('scope') != 'blog-only'
                                        or receipt.get('blogSlugs') != slugs or receipt.get('commit') != commit):
         raise ValueError('Blog-only receipt cannot authorize this release ref or content')
+    if receipt.get('schema') == 3 and (not availability_copy_scope(root, release_ref)
+                                       or receipt.get('scope') != 'availability-copy' or receipt.get('commit') != commit):
+        raise ValueError('Availability copy receipt is only valid for its original release')
     return receipt
 
 
@@ -162,7 +176,9 @@ def run(root, base=None):
     require_clean(root)
     plan = json.loads((root / PLAN).read_text())
     validate_plan(root, plan)
-    slugs = blog_scope(root, current_ref(root))
+    ref = current_ref(root)
+    slugs = blog_scope(root, ref)
+    copy_release = availability_copy_scope(root, ref)
     configured_base = git(root, 'rev-parse', f'{plan["baseRevision"]}^{{commit}}')
     base = git(root, 'rev-parse', f'{base}^{{commit}}') if base else configured_base
     if base != configured_base:
@@ -188,6 +204,14 @@ def run(root, base=None):
             {'name': 'Install Chromium', 'command': ['pnpm', 'exec', 'playwright', 'install', 'chromium']},
             {'name': 'Published blog (22 locales)', 'command': ['node', 'scripts/test-blog-release.mjs', *slugs]},
         ]
+    if copy_release:
+        copy_checks = {
+            ('pnpm', 'check:i18n'),
+            ('pnpm', 'astro', 'sync'),
+            ('pnpm', 'check:types'),
+            ('pnpm', 'build'),
+        }
+        checks = checks[:2] + [check for check in plan['checks'] if tuple(check['command']) in copy_checks]
     env = {**os.environ, 'CI': 'true', 'FORCE_COLOR': '1', 'ASTRO_TELEMETRY_DISABLED': '1'}
     logs = root / '.preflight' / tree
     started = time.monotonic()
@@ -196,8 +220,8 @@ def run(root, base=None):
     require_clean(root)
     if git(root, 'rev-parse', 'HEAD^{tree}') != tree:
         raise ValueError('Source changed during preflight; rerun the checks')
-    data = {'schema': 2 if slugs else 1, 'conclusion': 'success', 'commit': git(root, 'rev-parse', 'HEAD'), 'tree': tree,
-            'base': base, 'node': node, 'scope': 'blog-only' if slugs else 'full', 'blogSlugs': slugs, 'completedAtUTC': datetime.now(timezone.utc).isoformat(),
+    data = {'schema': 3 if copy_release else (2 if slugs else 1), 'conclusion': 'success', 'commit': git(root, 'rev-parse', 'HEAD'), 'tree': tree,
+            'base': base, 'node': node, 'scope': 'availability-copy' if copy_release else ('blog-only' if slugs else 'full'), 'blogSlugs': slugs, 'completedAtUTC': datetime.now(timezone.utc).isoformat(),
             'checksSeconds': checks_seconds, 'checks': results}
     receipt.parent.mkdir(parents=True, exist_ok=True)
     receipt.write_text(json.dumps(data, indent=2) + '\n')

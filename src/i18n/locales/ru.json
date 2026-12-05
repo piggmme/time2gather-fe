@@ -418,8 +418,8 @@
         "setMeeting": "Подтвердить встречу"
       },
       "calendarFilter": {
-        "openPerson": "Посмотреть доступное время",
-        "openPersonDates": "Посмотреть доступные даты",
+        "openPerson": "Доступное время",
+        "openPersonDates": "Доступные даты",
         "noPersonTimes": "У участника {name} нет выбранного времени.",
         "noPersonDates": "У участника {name} нет выбранных дат.",
         "selectAll": "Выбрать всех",

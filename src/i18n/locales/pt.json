@@ -410,8 +410,8 @@
         "setMeeting": "Confirmar reunião"
       },
       "calendarFilter": {
-        "openPerson": "Ver horários disponíveis",
-        "openPersonDates": "Ver datas disponíveis",
+        "openPerson": "Horários disponíveis",
+        "openPersonDates": "Datas disponíveis",
         "noPersonTimes": "{name} não selecionou nenhum horário disponível.",
         "noPersonDates": "{name} não selecionou nenhuma data disponível.",
         "selectAll": "Selecionar todos",

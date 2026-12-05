@@ -410,8 +410,8 @@
         "setMeeting": "Tabbatar da Taro"
       },
       "calendarFilter": {
-        "openPerson": "Duba lokutan da suka dace",
-        "openPersonDates": "Duba ranakun da suka dace",
+        "openPerson": "Lokutan da suka dace",
+        "openPersonDates": "Ranaku da suka dace",
         "noPersonTimes": "{name} bai zaɓi wani lokacin da ya dace ba.",
         "noPersonDates": "{name} bai zaɓi wata ranar da ta dace ba.",
         "selectAll": "Zaɓi kowa",

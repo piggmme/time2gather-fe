@@ -410,8 +410,8 @@
         "setMeeting": "Konfirmasi Rapat"
       },
       "calendarFilter": {
-        "openPerson": "Lihat waktu yang tersedia",
-        "openPersonDates": "Lihat tanggal yang tersedia",
+        "openPerson": "Waktu yang tersedia",
+        "openPersonDates": "Tanggal yang tersedia",
         "noPersonTimes": "{name} belum memilih waktu yang tersedia.",
         "noPersonDates": "{name} belum memilih tanggal yang tersedia.",
         "selectAll": "Pilih semua",

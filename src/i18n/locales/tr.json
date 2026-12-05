@@ -410,8 +410,8 @@
         "setMeeting": "Toplantıyı Onaylayın"
       },
       "calendarFilter": {
-        "openPerson": "Uygun saatleri gör",
-        "openPersonDates": "Uygun tarihleri gör",
+        "openPerson": "Uygun saatler",
+        "openPersonDates": "Uygun tarihler",
         "noPersonTimes": "{name} uygun bir saat seçmedi.",
         "noPersonDates": "{name} uygun bir tarih seçmedi.",
         "selectAll": "Tümünü seç",

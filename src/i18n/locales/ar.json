@@ -426,8 +426,8 @@
         "setMeeting": "تأكيد الاجتماع"
       },
       "calendarFilter": {
-        "openPerson": "عرض الأوقات المتاحة",
-        "openPersonDates": "عرض التواريخ المتاحة",
+        "openPerson": "الأوقات المتاحة",
+        "openPersonDates": "التواريخ المتاحة",
         "noPersonTimes": "لم يحدد {name} أي أوقات متاحة.",
         "noPersonDates": "لم يحدد {name} أي تواريخ متاحة.",
         "selectAll": "تحديد الكل",

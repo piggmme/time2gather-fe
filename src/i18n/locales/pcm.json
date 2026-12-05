@@ -410,8 +410,8 @@
         "setMeeting": "Confirm meeting"
       },
       "calendarFilter": {
-        "openPerson": "See time wey dem free",
-        "openPersonDates": "See date wey dem free",
+        "openPerson": "Time wey dem free",
+        "openPersonDates": "Date wey dem free",
         "noPersonTimes": "{name} no pick any time wey dem free.",
         "noPersonDates": "{name} no pick any date wey dem free.",
         "selectAll": "Select everybody",

@@ -410,8 +410,8 @@
         "setMeeting": "确认会议"
       },
       "calendarFilter": {
-        "openPerson": "查看可用时间",
-        "openPersonDates": "查看可用日期",
+        "openPerson": "可用时间",
+        "openPersonDates": "可用日期",
         "noPersonTimes": "{name} 没有选择任何可用时间。",
         "noPersonDates": "{name} 没有选择任何可用日期。",
         "selectAll": "全选",

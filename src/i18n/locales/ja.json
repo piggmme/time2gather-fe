@@ -410,8 +410,8 @@
         "setMeeting": "予定を確定"
       },
       "calendarFilter": {
-        "openPerson": "空いている時間を見る",
-        "openPersonDates": "空いている日を見る",
+        "openPerson": "空いている時間",
+        "openPersonDates": "空いている日",
         "noPersonTimes": "{name}さんが選んだ時間はありません。",
         "noPersonDates": "{name}さんが選んだ日はありません。",
         "selectAll": "すべて選択",

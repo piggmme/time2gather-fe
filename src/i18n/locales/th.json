@@ -410,8 +410,8 @@
         "setMeeting": "ยืนยันการประชุม"
       },
       "calendarFilter": {
-        "openPerson": "ดูเวลาที่ว่าง",
-        "openPersonDates": "ดูวันที่ว่าง",
+        "openPerson": "เวลาที่ว่าง",
+        "openPersonDates": "วันที่ว่าง",
         "noPersonTimes": "{name} ยังไม่ได้เลือกเวลาที่ว่าง",
         "noPersonDates": "{name} ยังไม่ได้เลือกวันที่ว่าง",
         "selectAll": "เลือกทั้งหมด",

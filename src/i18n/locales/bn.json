@@ -410,8 +410,8 @@
         "setMeeting": "মিটিং নিশ্চিত করুন"
       },
       "calendarFilter": {
-        "openPerson": "উপলভ্য সময় দেখুন",
-        "openPersonDates": "উপলভ্য তারিখ দেখুন",
+        "openPerson": "উপলভ্য সময়",
+        "openPersonDates": "উপলভ্য তারিখ",
         "noPersonTimes": "{name} কোনো উপলভ্য সময় বেছে নেননি।",
         "noPersonDates": "{name} কোনো উপলভ্য তারিখ বেছে নেননি।",
         "selectAll": "সবাইকে নির্বাচন করুন",

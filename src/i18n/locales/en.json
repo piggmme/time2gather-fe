@@ -410,8 +410,8 @@
         "setMeeting": "Confirm Meeting"
       },
       "calendarFilter": {
-        "openPerson": "View available times",
-        "openPersonDates": "View available dates",
+        "openPerson": "Available times",
+        "openPersonDates": "Available dates",
         "noPersonTimes": "{name} hasn’t selected any available times.",
         "noPersonDates": "{name} hasn’t selected any available dates.",
         "selectAll": "Select all",
