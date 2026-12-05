@@ -58,7 +58,11 @@ function allowAttempt (user: string) {
 
 export const POST: APIRoute = async ({ request, url }) => {
   if (process.env.ICLOUD_CALENDAR_ENABLED !== 'true') return json({ error: 'unavailable' }, 404)
-  if (request.headers.get('origin') !== url.origin || request.headers.get('sec-fetch-site') === 'cross-site') return json({ error: 'request' }, 403)
+  const origin = request.headers.get('origin')
+  const publicOrigins = process.env.ICLOUD_CALENDAR_ORIGINS?.trim().split(/\s+/) ?? []
+  // Hosting can replace the request host when it forwards to Cloud Run.
+  const allowedOrigin = origin === url.origin || (origin?.startsWith('https://') && publicOrigins.includes(origin))
+  if (!allowedOrigin || request.headers.get('sec-fetch-site') === 'cross-site') return json({ error: 'request' }, 403)
   if (!request.headers.get('content-type')?.startsWith('application/json')) return json({ error: 'request' }, 415)
   try {
     const user = await authenticatedUser(request)

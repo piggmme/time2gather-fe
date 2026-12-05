@@ -147,3 +147,33 @@ test('the endpoint verifies session and origin before passing credentials to Cal
   assert.deepEqual(await response.json(), { calendars: [{ id: 'https://caldav.icloud.com/calendars/work/', name: 'Work' }] })
   assert.equal(mock.mock.callCount(), 4)
 })
+
+test('the endpoint accepts only configured public origins when Hosting rewrites the request host', async (context) => {
+  const { POST } = load('src/pages/calendar/icloud.ts')
+  const env = {
+    ICLOUD_CALENDAR_ENABLED: 'true',
+    ICLOUD_CALENDAR_ORIGINS: 'https://time2gather.org https://calendar-preview.web.app',
+  }
+  for (const [key, value] of Object.entries(env)) {
+    const original = process.env[key]
+    process.env[key] = value
+    context.after(() => {
+      if (original === undefined) delete process.env[key]
+      else process.env[key] = original
+    })
+  }
+  const url = new URL('https://time2gather-web.run.app/calendar/icloud')
+  const invoke = (origin, site = 'same-origin') => POST({
+    url,
+    request: new Request(url, {
+      method: 'POST',
+      headers: { 'Origin': origin, 'Sec-Fetch-Site': site, 'Content-Type': 'application/json' },
+      body: '{}',
+    }),
+  })
+  assert.equal((await invoke('https://time2gather.org')).status, 401)
+  assert.equal((await invoke('https://calendar-preview.web.app')).status, 401)
+  assert.equal((await invoke('https://time2gather.org.preview.example')).status, 403)
+  assert.equal((await invoke('http://time2gather.org')).status, 403)
+  assert.equal((await invoke('https://time2gather.org', 'cross-site')).status, 403)
+})
