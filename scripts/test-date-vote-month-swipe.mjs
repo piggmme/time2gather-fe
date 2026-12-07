@@ -100,14 +100,13 @@ try {
   app = child
   serverLogs = logs
   await waitForServer(`${base}/meetings/month-vote/select/all_day`, app, { logs, timeoutMs: 45000 })
-  browser = await chromium.launch()
-
   const smoke = process.argv.includes('--smoke')
   const locales = smoke ? ['ko', 'de', 'ar'] : (await readdir('src/i18n/locales')).filter(file => file.endsWith('.json')).map(file => file.slice(0, -5))
   const widths = [320, 390, 1280]
   const output = process.env.DATE_VOTE_PREVIEW_DIR
   if (output) await mkdir(output, { recursive: true })
   for (const locale of locales) {
+    browser = await chromium.launch()
     const { meeting, common } = JSON.parse(await readFile(`src/i18n/locales/${locale}.json`, 'utf8'))
     const rtl = ['ar', 'ar-EG', 'ur'].includes(locale)
     for (const width of widths) {
@@ -130,13 +129,13 @@ try {
       })
       const page = await context.newPage()
       await page.goto(`${base}/meetings/month-vote?lang=${locale}`, { waitUntil: 'domcontentloaded' })
+      const cdp = mobile ? await context.newCDPSession(page) : undefined
       await page.getByRole('tab', { name: meeting.result.tabs.calendar, exact: true }).click()
       const resultCalendar = page.locator('[data-calendar-month]')
       const resultDay = date => resultCalendar.getByRole('button', { name: date, exact: true })
       const resultDirection = rtl ? 1 : -1
       await expect(resultCalendar).toHaveAttribute('data-calendar-month', '2026-11')
-      if (mobile) {
-        const cdp = await context.newCDPSession(page)
+      if (cdp) {
         if (width === 390) {
           await swipeWithVerticalDrift(page, cdp, resultDay(dates[0]), resultCalendar, resultDirection,
             output && locale === 'ko' ? `${output}/ko-result-axis-lock.png` : undefined)
@@ -170,9 +169,8 @@ try {
         await resultCalendar.screenshot({ path: `${output}/${locale}-result-${width}.png` })
       }
 
-      if (locale === 'ko' && width === 390) {
+      if (cdp && locale === 'ko' && width === 390) {
         await page.emulateMedia({ reducedMotion: 'reduce' })
-        const cdp = await context.newCDPSession(page)
         await dragTouch(page, cdp, resultDay(dates[0]), -92, 0, 0, async () => {
           await expect(resultCalendar, 'The month only changes after release').toHaveAttribute('data-calendar-month', '2026-11')
           await expectMonthPreview(resultCalendar, '2027-01', -92)
@@ -184,6 +182,8 @@ try {
 
       await page.goto(`${base}/meetings/month-vote/select/all_day?lang=${locale}`, { waitUntil: 'domcontentloaded' })
       const calendar = page.locator('[data-calendar-month]')
+      // The client-only vote view mounts after the auth request completes.
+      await calendar.waitFor({ state: 'visible', timeout: 20000 })
       const day = date => calendar.getByRole('button', { name: date, exact: true })
       const directMonth = month => calendar.locator(`[data-available-month="${month}"]`)
       const previous = calendar.getByRole('button', { name: meeting.dateCalendar.previousMonth, exact: true })
@@ -194,8 +194,7 @@ try {
 
       await expect(calendar).toHaveAttribute('data-calendar-month', '2026-11')
       await expect(november).toHaveAttribute('aria-pressed', 'true')
-      if (mobile) {
-        const cdp = await context.newCDPSession(page)
+      if (cdp) {
         if (width === 390) await swipeWithVerticalDrift(page, cdp, november, calendar, nextDirection)
         else {
           await dragTouch(page, cdp, november, nextDirection * 92, 0, 0, async () => {
@@ -310,6 +309,8 @@ try {
       await context.unrouteAll({ behavior: 'wait' })
       await context.close()
     }
+    await browser.close()
+    browser = undefined
     console.log(`PASS ${locale} (${widths.join(', ')}px)`)
   }
 } catch (error) {

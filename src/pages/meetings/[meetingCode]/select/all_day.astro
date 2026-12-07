@@ -1,30 +1,32 @@
 ---
-import Layout from '../../../../layouts/Layout.astro';
-import { getLocaleFromAstroRequest, getTranslations, defaultLocale } from '../../../../i18n';
-import { meetings } from '../../../../services/meetings';
-import type { get_meetings_$meetingCode_response } from '../../../../services/meetings';
-import AnonymousDatesSelectPage from '../../../../components/SelectPage/AnonymousDatesSelectPage';
+import Layout from '../../../../layouts/Layout.astro'
+import { getLocaleFromAstroRequest, defaultLocale } from '../../../../i18n'
+import { meetings } from '../../../../services/meetings'
+import type { get_meetings_$meetingCode_response } from '../../../../services/meetings'
+import { canKeepICloudConnection } from '../../../../server/icloudVault'
+import AnonymousDatesSelectPage from '../../../../components/SelectPage/AnonymousDatesSelectPage'
 
-const locale = getLocaleFromAstroRequest(Astro.cookies, Astro.request.headers, Astro.url.searchParams.get('lang')) || defaultLocale;
-const t = getTranslations(locale);
+const locale = getLocaleFromAstroRequest(Astro.cookies, Astro.request.headers, Astro.url.searchParams.get('lang')) || defaultLocale
+const calendarClientId = (process.env.GOOGLE_CALENDAR_CLIENT_ID ?? import.meta.env.GOOGLE_CALENDAR_CLIENT_ID)?.trim()
+const icloudEnabled = process.env.ICLOUD_CALENDAR_ENABLED === 'true'
 
-const meetingCode = Astro.params.meetingCode as string;
-let data: get_meetings_$meetingCode_response['data'] | null = null;
+const meetingCode = Astro.params.meetingCode as string
+let data: get_meetings_$meetingCode_response['data'] | null = null
 try {
-  const response = await meetings.$meetingCode.get(meetingCode);
-  data = response.data;
-} catch (error) {
-  return Astro.redirect(`/404?lang=${locale}`);
+  const response = await meetings.$meetingCode.get(meetingCode)
+  data = response.data
+} catch {
+  return Astro.redirect(`/404?lang=${locale}`)
 }
 ---
 <Layout>
   <main>
     <h1>{data.meeting.title}</h1>
-    <AnonymousDatesSelectPage client:only="react" meetingCode={meetingCode} initialData={data} />
+    <AnonymousDatesSelectPage client:only='react' meetingCode={meetingCode} initialData={data} calendarClientId={calendarClientId} icloudEnabled={icloudEnabled} icloudKeepAvailable={icloudEnabled && canKeepICloudConnection()} />
   </main>
 </Layout>
 
-<style lang="scss">
+<style lang='scss'>
   @use "../../../../styles/variables.scss" as *;
   p {
     word-break: var(--text-word-break, normal);

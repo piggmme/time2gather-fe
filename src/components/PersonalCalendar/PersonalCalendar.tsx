@@ -18,7 +18,22 @@ import styles from './PersonalCalendar.module.scss'
 
 type DateSlots = Record<string, string[]>
 
-export function usePersonalCalendar (clientId: string | undefined, availableDates: DateSlots, zone: string, intervalMinutes: number, icloudEnabled = false, icloudKeepAvailable = false) {
+function dayStart (date: string, zone: string) {
+  // A daylight-saving transition can skip midnight.
+  for (let minute = 0; minute < 1440; minute++) {
+    const time = `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`
+    const { instant, status } = inspectWallTime(date, time, zone)
+    if (instant !== undefined || status === 'invalid') return instant
+  }
+}
+
+function nextDate (date: string) {
+  const day = new Date(`${date}T00:00:00Z`)
+  day.setUTCDate(day.getUTCDate() + 1)
+  return day.toISOString().slice(0, 10)
+}
+
+export function usePersonalCalendar (clientId: string | undefined, availableDates: DateSlots, zone: string, intervalMinutes: number, icloudEnabled = false, icloudKeepAvailable = false, dateOnly = false) {
   const [open, setOpen] = useState(false)
   const [provider, setProvider] = useState<'google' | 'icloud' | undefined>()
   const userId = useStore($me)?.userId
@@ -36,11 +51,20 @@ export function usePersonalCalendar (clientId: string | undefined, availableDate
   const [response, setResponse] = useState<{ start: number, end: number, events: PersonalEvent[], incomplete: boolean }>()
   const slots = useMemo(() => {
     if (!clientId && !icloudEnabled) return []
-    return Object.entries(availableDates).flatMap(([date, times]) => times.flatMap((time) => {
-      const { instant } = inspectWallTime(date, time, zone)
-      return instant === undefined ? [] : [{ date, time, start: instant, end: instant + intervalMinutes * 60000 }]
-    }))
-  }, [availableDates, zone, intervalMinutes, clientId, icloudEnabled])
+    return Object.entries(availableDates).flatMap(([date, times]) => {
+      if (dateOnly) {
+        const start = dayStart(date, zone)
+        if (start === undefined) return []
+        const tomorrow = nextDate(date)
+        const end = dayStart(tomorrow, zone) ?? dayStart(nextDate(tomorrow), zone)
+        return end === undefined ? [] : [{ date, time: 'ALL_DAY', start, end }]
+      }
+      return times.flatMap((time) => {
+        const { instant } = inspectWallTime(date, time, zone)
+        return instant === undefined ? [] : [{ date, time, start: instant, end: instant + intervalMinutes * 60000 }]
+      })
+    })
+  }, [availableDates, zone, intervalMinutes, clientId, icloudEnabled, dateOnly])
   const enabled = Boolean((clientId || icloudEnabled) && slots.length)
   const start = slots.reduce((min, slot) => Math.min(min, slot.start), Infinity)
   const end = slots.reduce((max, slot) => Math.max(max, slot.end), -Infinity)

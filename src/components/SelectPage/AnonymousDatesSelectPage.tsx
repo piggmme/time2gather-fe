@@ -13,6 +13,9 @@ import Button from '../Button/Button'
 import { meetings, type get_meetings_$meetingCode_response } from '../../services/meetings'
 import { navigateBack } from '../../utils/navigation'
 import { showCautionToast, showDefaultToast } from '../../stores/toast'
+import PersonalCalendar, { usePersonalCalendar } from '../PersonalCalendar/PersonalCalendar'
+import { Tooltip } from 'radix-ui'
+import { PersonalCalendarEventDetails } from '../daily/DailyCalendarEvents'
 import Monthly from '../Monthly/Monthly'
 import Input from '../Input/Input'
 import { useStore } from '@nanostores/react'
@@ -23,9 +26,15 @@ import DateParticipantsPanel from './DateParticipantsPanel'
 import { useAnonymousMeetingData } from '../../hooks/useAnonymousMeetingData'
 import { getOtherParticipantCount } from '../../utils/participantCount'
 
+type CalendarOptions = {
+  calendarClientId?: string
+  icloudEnabled?: boolean
+  icloudKeepAvailable?: boolean
+}
+
 export default function AnonymousDatesSelectPage (
-  { meetingCode, initialData }:
-  { meetingCode: string, initialData: get_meetings_$meetingCode_response['data'] },
+  { meetingCode, initialData, ...calendarOptions }:
+  CalendarOptions & { meetingCode: string, initialData: get_meetings_$meetingCode_response['data'] },
 ) {
   const { t } = useTranslation()
   const { data, status, retry } = useAnonymousMeetingData(meetingCode, initialData)
@@ -46,7 +55,7 @@ export default function AnonymousDatesSelectPage (
   if (status === 'login') return <AnonymousLoginForm />
   if (!data) return null
 
-  return <DatesSelectForm data={data} meetingCode={meetingCode} />
+  return <DatesSelectForm data={data} meetingCode={meetingCode} {...calendarOptions} />
 }
 
 function AnonymousLoginForm () {
@@ -86,7 +95,10 @@ function AnonymousLoginForm () {
 function DatesSelectForm ({
   data,
   meetingCode,
-}: {
+  calendarClientId,
+  icloudEnabled,
+  icloudKeepAvailable,
+}: CalendarOptions & {
   data: get_meetings_$meetingCode_response['data']
   meetingCode: string
 }) {
@@ -95,6 +107,8 @@ function DatesSelectForm ({
   const responseSaved = useRef(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const dates = Object.keys(data.meeting.availableDates)
+  const timezone = data.meeting.timezone ?? 'UTC'
+  const personalCalendar = usePersonalCalendar(calendarClientId, data.meeting.availableDates, timezone, 60, icloudEnabled, icloudKeepAvailable, true)
   const [selectedDates, setSelectedDates] = useState<dayjs.Dayjs[]>([])
   const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>([])
   const [locationStatus, setLocationStatus] = useState<LocationSelectionStatus>(data.locationVote?.enabled ? 'loading' : 'ready')
@@ -138,6 +152,7 @@ function DatesSelectForm ({
   }, [data.schedule, data.participants, me])
 
   const focusedDateKey = focusedDate?.format('YYYY-MM-DD') ?? ''
+  const focusedPersonalEvents = personalCalendar.eventSlots?.[focusedDateKey]?.ALL_DAY
   const focusedParticipants = focusedDateKey
     ? data.schedule[focusedDateKey]?.ALL_DAY?.participants ?? []
     : []
@@ -195,21 +210,31 @@ function DatesSelectForm ({
           <span className={styles.metaDivider} aria-hidden='true'>·</span>
           <span>{t('meeting.participantsCountCompact', { count: participantCount })}</span>
         </div>
+        {personalCalendar.enabled && <PersonalCalendar calendar={personalCalendar} />}
         <p className={styles.selectionInstruction}>{t('meeting.selectedDates', { count: dates.length })}</p>
         <div
           className={styles.container}
           ref={containerRef}
         >
-          <Monthly
-            mode='edit'
-            dates={selectedDates}
-            setDates={none.select}
-            availableDates={Object.keys(data.meeting.availableDates).map(date => dayjs(date))}
-            dateSchedule={dateSchedule}
-            participantsCount={participantCount}
-            onDateClick={setFocusedDate}
-          />
+          <Tooltip.Provider delayDuration={200} skipDelayDuration={100}>
+            <Monthly
+              mode='edit'
+              dates={selectedDates}
+              setDates={none.select}
+              availableDates={Object.keys(data.meeting.availableDates).map(date => dayjs(date))}
+              dateSchedule={dateSchedule}
+              participantsCount={participantCount}
+              onDateClick={setFocusedDate}
+              personalEvents={personalCalendar.eventSlots}
+              timezone={timezone}
+            />
+          </Tooltip.Provider>
         </div>
+        {!!focusedPersonalEvents?.length && (
+          <div className={styles.personalDateEvents} data-personal-calendar-details>
+            <PersonalCalendarEventDetails events={focusedPersonalEvents} timezone={timezone} />
+          </div>
+        )}
         <DateParticipantsPanel
           date={focusedDate}
           participants={focusedParticipants}

@@ -333,3 +333,12 @@ $my-selection-shadow: none;
 .cell { min-height: 48px; aspect-ratio: auto; }
 .cell:not(.voting) .selectionCheck { position: absolute; inset-block-start: 2px; inset-inline-end: 2px; width: 12px; height: 12px; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .cell { transition: none; } }
+
+.calendarIcon {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}

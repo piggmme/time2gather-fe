@@ -1,12 +1,18 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
-import { chromium, expect } from '@playwright/test'
+import { chromium, expect, webkit } from '@playwright/test'
 import { createNavigationFixture } from './navigation-fixture.mjs'
 
 const base = new URL(process.env.ICLOUD_TEST_URL ?? 'http://127.0.0.1:14366')
 assert.ok(['localhost', '127.0.0.1'].includes(base.hostname))
-const fixture = createNavigationFixture()
-const browser = await chromium.launch()
+const dateOnly = process.env.ICLOUD_TEST_DATE_ONLY === 'true'
+const fixture = createNavigationFixture({
+  transformMeeting: data => dateOnly
+    ? { ...data, meeting: { ...data.meeting, availableDates: Object.fromEntries(Object.keys(data.meeting.availableDates).map(date => [date, []])) } }
+    : data,
+})
+const browserType = process.env.ICLOUD_TEST_BROWSER === 'webkit' ? webkit : chromium
+const browser = await browserType.launch()
 const output = process.env.ICLOUD_OUTPUT ?? '.preflight/evidence/icloud-calendar'
 await fs.mkdir(output, { recursive: true })
 await new Promise(resolve => fixture.server.listen(18489, '127.0.0.1', resolve))
@@ -48,7 +54,8 @@ try {
         saved = body.remember === true
         return route.fulfill({ json: testPersistence ? { ...result, saved } : result })
       })
-      await page.goto(`${base.origin}/meetings/nav-time/select/time?lang=${locale}`)
+      await page.goto(`${base.origin}/meetings/${dateOnly ? 'nav-day/select/all_day' : 'nav-time/select/time'}?lang=${locale}`)
+      if (dateOnly) await expect(page.getByRole('button', { name: '2026-11-15', exact: true })).toBeVisible()
       await page.locator('[data-personal-calendar] button[aria-expanded]').click({ timeout: 4000 })
       const icloud = page.getByRole('button', { name: 'iCloud Calendar', exact: true })
       if (process.env.GOOGLE_CALENDAR_CLIENT_ID) {
@@ -79,13 +86,20 @@ try {
       if (locale === 'ko') await page.screenshot({ path: `${output}/${locale}-${width}-picker.png`, animations: 'disabled' })
       await picker.getByRole('button', { name: copy.personalCalendar.apply, exact: true }).click()
       const cell = page.locator('button[data-calendar-busy]')
+      if (dateOnly) {
+        const request = requests.find(request => request.action === 'import')
+        assert.equal(request.start, Date.parse('2026-11-14T15:00:00Z'))
+        assert.equal(request.end, Date.parse('2026-11-16T15:00:00Z'))
+        await expect(cell).toHaveAttribute('aria-label', '2026-11-15')
+      }
       await expect(cell).toHaveCount(1)
-      if (width < 700) await page.getByRole('button', { name: copy.personalCalendar.busy, exact: true }).tap()
+      if (dateOnly && width < 700) await cell.tap()
+      else if (width < 700) await page.getByRole('button', { name: copy.personalCalendar.busy, exact: true }).tap()
       else await cell.hover()
       const details = page.locator('[data-personal-calendar-details]')
       await expect(details.getByText('Design review', { exact: true }).first()).toBeVisible()
       if (locale === 'ko') await page.screenshot({ path: `${output}/${locale}-${width}-imported.png`, animations: 'disabled' })
-      if (width >= 700) {
+      if (width >= 700 && !dateOnly) {
         const cellBox = await cell.boundingBox()
         const tooltipBox = await details.boundingBox()
         assert.ok(cellBox && tooltipBox)

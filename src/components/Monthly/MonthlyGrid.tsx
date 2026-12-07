@@ -1,6 +1,7 @@
 import { formatMonth, formatWeekday, getWeekStart } from '../../utils/time'
 import { useState, useRef } from 'react'
 import { DndContext } from '@dnd-kit/core'
+import type { CalendarEventSlots } from '../../services/googleCalendar'
 import MonthlyCell from './MonthlyCell'
 import dayjs from 'dayjs'
 import 'dayjs/locale/ko'
@@ -54,6 +55,8 @@ export default function MonthlyGrid ({
   participantsCount,
   allowPastSelected = false,
   swipeMonths,
+  personalEvents,
+  timezone,
 }: {
   monthDays: dayjs.Dayjs[]
   dates: dayjs.Dayjs[]
@@ -67,6 +70,8 @@ export default function MonthlyGrid ({
   participantsCount?: number
   allowPastSelected?: boolean
   swipeMonths?: SwipeMonths
+  personalEvents?: CalendarEventSlots
+  timezone?: string
 }) {
   const locale = useStore($locale)
   const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(null)
@@ -152,6 +157,8 @@ export default function MonthlyGrid ({
             isCurrentMonth={isCurrentMonth}
             isAvailable={Boolean(availableDates) && !isDisabled}
             mode={mode}
+            personalEvents={!isDisabled && !isPreview ? personalEvents?.[dateKey]?.ALL_DAY : undefined}
+            timezone={timezone}
             disabled={isDisabled}
             count={otherCount}
             maxCount={participantsCount}

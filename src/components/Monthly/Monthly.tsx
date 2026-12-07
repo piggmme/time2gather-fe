@@ -1,11 +1,12 @@
 import { formatMonth as localizedMonth, getWeekStart } from '../../utils/time'
+import type { CalendarEventSlots } from '../../services/googleCalendar'
 import MonthlyGrid from './MonthlyGrid'
 import dayjs from 'dayjs'
 import 'dayjs/locale/ko'
 import 'dayjs/locale/en'
 import styles from './Monthly.module.scss'
 import { useState } from 'react'
-import { HiCheck, HiChevronLeft, HiChevronRight } from 'react-icons/hi'
+import { HiOutlineCalendar, HiCheck, HiChevronLeft, HiChevronRight } from 'react-icons/hi'
 import type { get_meetings_$meetingCode_response } from '../../services/meetings'
 import { useTranslation } from '../../hooks/useTranslation'
 import { localeMeta } from '../../i18n/config'
@@ -78,6 +79,11 @@ type MonthlyProps
     allowPastSelected?: boolean
   }
 
+type PersonalCalendarProps = {
+  personalEvents?: CalendarEventSlots
+  timezone?: string
+}
+
 export default function Monthly ({
   dates,
   setDates,
@@ -87,7 +93,9 @@ export default function Monthly ({
   dateSchedule,
   participantsCount,
   allowPastSelected = false,
-}: MonthlyProps) {
+  personalEvents,
+  timezone,
+}: MonthlyProps & PersonalCalendarProps) {
   const isEditMode = mode === 'edit'
   const { t, locale } = useTranslation()
   const availableMonths = Array.from(
@@ -210,10 +218,13 @@ export default function Monthly ({
         dateSchedule={dateSchedule}
         participantsCount={participantsCount}
         allowPastSelected={allowPastSelected}
+        personalEvents={personalEvents}
+        timezone={timezone}
       />
       {isEditMode && availableDates && (
         <div className={styles.voteLegend}>
           <span><HiCheck aria-hidden='true' />{t('meeting.dateCalendar.mySelection')}</span>
+          {personalEvents && <span><HiOutlineCalendar aria-hidden='true' />{t('personalCalendar.busy')}</span>}
           <span className={styles.densityLegend}>
             {t('meeting.dateCalendar.fewerVotes')}
             <i aria-hidden='true' /><i aria-hidden='true' />

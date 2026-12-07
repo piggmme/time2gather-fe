@@ -7,16 +7,16 @@ import type { PersonalEvent } from '../../services/googleCalendar'
 import tooltipStyles from './DailyParticipantsTooltip.module.scss'
 import styles from './DailyCell.module.scss'
 
-export default function DailyCalendarEvents ({
-  children, events, timezone,
-}: { children: ReactElement, events: PersonalEvent[], timezone: string }) {
+export function PersonalCalendarEventDetails ({
+  events, timezone,
+}: { events: PersonalEvent[], timezone: string }) {
   const { t, locale } = useTranslation()
   const language = intlLocale(locale)
   const clock = new Intl.DateTimeFormat(language, { timeZone: timezone, hour: 'numeric', minute: '2-digit' })
   const date = new Intl.DateTimeFormat(language, { timeZone: timezone, dateStyle: 'short' })
   const dateAndTime = new Intl.DateTimeFormat(language, { timeZone: timezone, dateStyle: 'short', timeStyle: 'short' })
   const description = t('personalCalendar.busy')
-  const contents = (
+  return (
     <>
       <p className={tooltipStyles.heading}>{description}</p>
       <ul className={styles.eventList}>
@@ -33,17 +33,30 @@ export default function DailyCalendarEvents ({
       </ul>
     </>
   )
+}
+
+export default function DailyCalendarEvents ({
+  children, events, timezone, showTouchTrigger = true,
+}: { children: ReactElement, events: PersonalEvent[], timezone: string, showTouchTrigger?: boolean }) {
+  const { t, locale } = useTranslation()
+  const description = t('personalCalendar.busy')
+  const contents = <PersonalCalendarEventDetails events={events} timezone={timezone} />
+  const tooltip = (
+    <Tooltip.Root disableHoverableContent>
+      <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
+      <Tooltip.Portal>
+        <Tooltip.Content data-personal-calendar-details className={tooltipStyles.content} dir={localeMeta[locale].dir} side={localeMeta[locale].dir === 'rtl' ? 'left' : 'right'} sideOffset={8} collisionPadding={12}>
+          {contents}
+        </Tooltip.Content>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  )
+
+  if (!showTouchTrigger) return tooltip
 
   return (
     <div className={styles.eventCell}>
-      <Tooltip.Root disableHoverableContent>
-        <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
-        <Tooltip.Portal>
-          <Tooltip.Content data-personal-calendar-details className={tooltipStyles.content} dir={localeMeta[locale].dir} side={localeMeta[locale].dir === 'rtl' ? 'left' : 'right'} sideOffset={8} collisionPadding={12}>
-            {contents}
-          </Tooltip.Content>
-        </Tooltip.Portal>
-      </Tooltip.Root>
+      {tooltip}
       <Popover.Root>
         <Popover.Trigger asChild>
           <button type='button' className={styles.touchEvents} aria-label={description} onTouchStart={event => event.stopPropagation()} onTouchEnd={event => event.stopPropagation()} onMouseDown={event => event.stopPropagation()}>

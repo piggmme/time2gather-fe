@@ -1,7 +1,10 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core'
 import styles from './MonthlyCell.module.scss'
 import dayjs from 'dayjs'
-import { HiCheck } from 'react-icons/hi'
+import { useTranslation } from '../../hooks/useTranslation'
+import DailyCalendarEvents from '../daily/DailyCalendarEvents'
+import type { PersonalEvent } from '../../services/googleCalendar'
+import { HiCheck, HiOutlineCalendar } from 'react-icons/hi'
 
 type MonthlyCellProps = {
   date: dayjs.Dayjs
@@ -16,11 +19,15 @@ type MonthlyCellProps = {
   maxCount?: number
   isVoting?: boolean
   isPreview?: boolean
+  personalEvents?: PersonalEvent[]
+  timezone?: string
 }
 
 export default function MonthlyCell ({
-  date, isSelected, isDragged, isCurrentMonth, isAvailable = false, mode = 'edit', disabled = false, onClick, count = 0, maxCount = 0, isVoting = false, isPreview = false,
+  date, isSelected, isDragged, isCurrentMonth, isAvailable = false, mode = 'edit', disabled = false, onClick, count = 0, maxCount = 0, isVoting = false, isPreview = false, personalEvents, timezone = 'UTC',
 }: MonthlyCellProps) {
+  const { t } = useTranslation()
+  const isBusy = Boolean(personalEvents?.length)
   const isEditMode = mode === 'edit'
   const canDrag = isEditMode && !disabled && !isPreview
   const isInteractive = !disabled && !isPreview && (isEditMode || Boolean(onClick))
@@ -47,7 +54,7 @@ export default function MonthlyCell ({
   const isSunday = dayOfWeek === 0
   const isSaturday = dayOfWeek === 6
 
-  return (
+  const cell = (
     <button
       type='button'
       ref={(el) => {
@@ -59,6 +66,8 @@ export default function MonthlyCell ({
       onClick={disabled ? undefined : onClick}
       disabled={!isInteractive}
       aria-label={date.format('YYYY-MM-DD')}
+      aria-description={isBusy ? t('personalCalendar.busy') : undefined}
+      data-calendar-busy={isBusy || undefined}
       aria-pressed={isInteractive ? isSelected : undefined}
       data-heat-level={totalCount > 0 && maxCount > 0 ? heatLevel : undefined}
       className={`
@@ -77,6 +86,7 @@ export default function MonthlyCell ({
       `}
     >
       {isEditMode && isSelected && <HiCheck className={styles.selectionCheck} aria-hidden='true' />}
+      {isBusy && <HiOutlineCalendar className={styles.calendarIcon} aria-hidden='true' />}
       <span className={styles.dayNumber}>{date.date()}</span>
       {maxCount > 0 && totalCount > 0 && (
         <span className={styles.countBadge}>
@@ -85,4 +95,8 @@ export default function MonthlyCell ({
       )}
     </button>
   )
+  if (personalEvents?.length) {
+    return <DailyCalendarEvents events={personalEvents} timezone={timezone} showTouchTrigger={false}>{cell}</DailyCalendarEvents>
+  }
+  return cell
 }
