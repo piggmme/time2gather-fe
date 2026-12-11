@@ -174,18 +174,28 @@ export type get_meetings_$meetingCode_response = success_response<{
       participants: User[]
     }[]
   }
+  meetingVersion?: number | null
   candidateVersion?: string
   locationVote: LocationVoteInfo | null
 }>
 const get_meetings_$meetingCode = async (
   meetingCode: string,
-  options: { suppressErrorToast?: boolean } = {},
+  options: { suppressErrorToast?: boolean, live?: boolean, timeout?: number } = {},
 ) => {
+  const { live, ...requestOptions } = options
   const response = await api.get<get_meetings_$meetingCode_response>(
-    `/v1/meetings/${meetingCode}`,
-    options,
+    `/v1/meetings/${encodeURIComponent(meetingCode)}`,
+    { ...requestOptions, params: live ? { live: true } : undefined },
   )
   return response.data
+}
+
+export async function getMeetingVersion (meetingCode: string, timeout = 3000) {
+  const response = await api.get<success_response<number | null>>(
+    `/v1/meetings/${encodeURIComponent(meetingCode)}/version`,
+    { timeout, suppressErrorToast: true, validateStatus: status => status === 200 || status === 401 || status === 404 },
+  )
+  return response.status === 200 ? response.data.data : null
 }
 
 /**

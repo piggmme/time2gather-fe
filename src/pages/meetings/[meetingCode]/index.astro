@@ -1,7 +1,7 @@
 ---
 import Layout from '../../../layouts/Layout.astro'
 import { getLocaleFromAstroRequest, getTranslations, defaultLocale, normalizeLocale } from '../../../i18n'
-import { meetings } from '../../../services/meetings'
+import { getMeetingLanding } from '../../../services/meetingLanding'
 import type { get_meetings_$meetingCode_response } from '../../../services/meetings'
 import Avatar from '../../../components/Avatar/Avatar'
 import HostBadge from '../../../components/HostBadge/HostBadge'
@@ -16,9 +16,11 @@ const t = getTranslations(locale)
 const meetingCode = Astro.params.meetingCode as string
 let data: get_meetings_$meetingCode_response['data'] | null = null
 try {
-  const response = await meetings.$meetingCode.get(meetingCode)
-  data = response.data
-} catch (error) {
+  const started = performance.now()
+  const landing = await getMeetingLanding(meetingCode)
+  data = landing.data
+  Astro.response.headers.append('Server-Timing', `meeting-data;dur=${(performance.now() - started).toFixed(2)};desc="${landing.cache}"`)
+} catch {
   return Astro.redirect(`/404?lang=${locale}`)
 }
 

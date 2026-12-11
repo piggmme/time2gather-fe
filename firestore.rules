@@ -2,7 +2,11 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // The browser never accesses Firestore directly. Cloud Run uses IAM.
+    // Only a non-enumerable, content-free version is readable by link holders.
+    match /meetingSignals/{code} {
+      allow get: if code.matches('mtg_[a-zA-Z0-9_-]{6,80}');
+    }
+    // Business data and writes are server-only.
     match /{document=**} {
       allow read, write: if false;
     }

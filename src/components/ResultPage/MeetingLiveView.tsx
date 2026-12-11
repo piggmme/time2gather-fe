@@ -11,10 +11,9 @@ import ResultButtons from './ResultButtons'
 import ResultContent from './ResultContent'
 import styles from './MeetingLiveView.module.scss'
 import { trackMeetingCodeOpened } from '../../utils/analytics'
+import { watchMeetingVersion } from '../../utils/meetingSignals'
 
 type MeetingData = get_meetings_$meetingCode_response['data']
-
-const REFRESH_INTERVAL_MS = 5000
 
 export default function MeetingLiveView ({ initialData, shareLabels }: { initialData: MeetingData, shareLabels: CreatorShareLabels | null }) {
   const { t } = useTranslation()
@@ -23,60 +22,65 @@ export default function MeetingLiveView ({ initialData, shareLabels }: { initial
   const onCommentSummary = useCallback((count: number) => setCommentCount(count), [])
   const [meetingData, setMeetingData] = useState(initialData)
   const latestSnapshotRef = useRef(JSON.stringify(initialData))
-  const isRefreshingRef = useRef(false)
+  const pendingRefreshRef = useRef<Promise<void> | null>(null)
+  const refreshQueuedRef = useRef(false)
+  const versionRef = useRef(initialData.meetingVersion)
+  const currentCodeRef = useRef(initialData.meeting.code)
+  currentCodeRef.current = initialData.meeting.code
   const isMountedRef = useRef(true)
 
   useEffect(() => {
     trackMeetingCodeOpened(initialData.meeting.code)
   }, [initialData.meeting.code])
 
-  const refreshMeeting = useCallback(async () => {
-    if (isRefreshingRef.current || document.visibilityState === 'hidden') return
+  const refreshMeeting = useCallback(() => {
+    refreshQueuedRef.current = true
+    pendingRefreshRef.current ??= Promise.resolve().then(async () => {
+      const code = initialData.meeting.code
+      do {
+        refreshQueuedRef.current = false
+        if (!isMountedRef.current || currentCodeRef.current !== code) return
+        try {
+          const response = await meetings.$meetingCode.get(code, {
+            live: true,
+            suppressErrorToast: true,
+          })
+          if (!isMountedRef.current || currentCodeRef.current !== code) return
 
-    isRefreshingRef.current = true
-    try {
-      const response = await meetings.$meetingCode.get(initialData.meeting.code, {
-        suppressErrorToast: true,
-      })
-      const nextSnapshot = JSON.stringify(response.data)
-
-      if (isMountedRef.current && nextSnapshot !== latestSnapshotRef.current) {
-        latestSnapshotRef.current = nextSnapshot
-        setMeetingData(response.data)
-      }
-    } catch {
-      // 자동 갱신 실패는 현재 데이터를 유지하고 다음 주기에 다시 시도한다.
-    } finally {
-      isRefreshingRef.current = false
-    }
+          versionRef.current = response.data.meetingVersion
+          const nextSnapshot = JSON.stringify(response.data)
+          if (nextSnapshot !== latestSnapshotRef.current) {
+            latestSnapshotRef.current = nextSnapshot
+            setMeetingData(response.data)
+          }
+        } catch (error) {
+          if (!refreshQueuedRef.current) throw error
+        }
+      } while (refreshQueuedRef.current)
+    }).finally(() => { pendingRefreshRef.current = null })
+    return pendingRefreshRef.current
   }, [initialData.meeting.code])
 
   useEffect(() => {
     isMountedRef.current = true
-    const intervalId = window.setInterval(refreshMeeting, REFRESH_INTERVAL_MS)
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') void refreshMeeting()
-    }
-    const handleFocus = () => void refreshMeeting()
-
-    document.addEventListener('visibilitychange', handleVisibilityChange)
-    window.addEventListener('focus', handleFocus)
-
+    const unwatch = watchMeetingVersion(initialData.meeting.code, () => versionRef.current, refreshMeeting)
     return () => {
       isMountedRef.current = false
-      window.clearInterval(intervalId)
-      document.removeEventListener('visibilitychange', handleVisibilityChange)
-      window.removeEventListener('focus', handleFocus)
+      unwatch()
     }
+  }, [initialData.meeting.code, refreshMeeting])
+
+  const requestRefresh = useCallback(() => {
+    void refreshMeeting().catch(() => {})
   }, [refreshMeeting])
 
   useEffect(() => {
     const changed = (event: Event) => {
-      if ((event as CustomEvent<{ code: string }>).detail.code === initialData.meeting.code) void refreshMeeting()
+      if ((event as CustomEvent<{ code: string }>).detail.code === initialData.meeting.code) requestRefresh()
     }
     window.addEventListener(meetingProfileChanged, changed)
     return () => window.removeEventListener(meetingProfileChanged, changed)
-  }, [initialData.meeting.code, refreshMeeting])
+  }, [initialData.meeting.code, requestRefresh])
 
   useEffect(() => {
     const name = document.querySelector('[data-meeting-host-name]')
@@ -88,7 +92,7 @@ export default function MeetingLiveView ({ initialData, shareLabels }: { initial
       {meetingData.meeting.selectionType === 'ALL_DAY' && <TimezoneNotice zone={meetingData.meeting.timezone} dateOnly={!meetingData.meeting.confirmedTime || meetingData.meeting.confirmedTime === 'ALL_DAY'} />}
       <ResultContent
         meetingData={meetingData}
-        onMeetingUpdated={refreshMeeting}
+        onMeetingUpdated={requestRefresh}
         onTabChange={setActiveTab}
         commentShortcut={commentCount > 0 && (
           <a className={commentStyles.shortcut} href='#comments' aria-label={t('comments.title')}>
@@ -96,7 +100,7 @@ export default function MeetingLiveView ({ initialData, shareLabels }: { initial
           </a>
         )}
         comments={<Comments code={meetingData.meeting.code} onSummary={onCommentSummary} />}
-        actions={<ResultButtons data={meetingData} shareLabels={shareLabels} onMeetingUpdated={refreshMeeting} summaryTab={activeTab === 'summary'} />}
+        actions={<ResultButtons data={meetingData} shareLabels={shareLabels} onMeetingUpdated={requestRefresh} summaryTab={activeTab === 'summary'} />}
       />
     </div>
   )

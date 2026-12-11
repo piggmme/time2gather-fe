@@ -1,7 +1,7 @@
 import http from 'node:http'
 
 // Local, in-memory API for navigation tests. No production requests or writes.
-export function createNavigationFixture ({ transformMeeting = data => data, missingCodes = [] } = {}) {
+export function createNavigationFixture ({ transformMeeting = data => data, missingCodes = [], getMeetingVersion = () => null } = {}) {
   const person = { userId: 1, username: 'Alex', profileImageUrl: '' }
   const dates = ['2026-11-15', '2026-11-16']
   const mutations = []
@@ -50,6 +50,7 @@ export function createNavigationFixture ({ transformMeeting = data => data, miss
     if (url.pathname.endsWith('/auth/me')) data = {
       ...person, provider: 'ANONYMOUS', role: 'USER', createdMeetings: [], participatedMeetings: [],
     }
+    else if (url.pathname.endsWith('/version')) data = getMeetingVersion(code)
     else if (url.pathname.endsWith('/profile')) data = { username: person.username }
     else if (url.pathname.endsWith('/comments/summary')) data = { version: 1, count: 0, viewerId: '1', writable: true }
     else if (url.pathname.endsWith('/comments')) data = { items: [], nextCursor: null }

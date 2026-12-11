@@ -1,5 +1,5 @@
 // Firebase web configuration is public. It grants no access to Firestore data.
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: 'AIzaSyBw9-tItrPW8vobs3ibiMRIyGULxGHgINg',
   appId: '1:979736882063:web:74238f35e590e30726f9fa',
   projectId: 'time2gather-prod-2026',
