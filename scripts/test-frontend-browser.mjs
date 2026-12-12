@@ -52,6 +52,7 @@ try {
     ['test-half-hour-slots.mjs', { HALF_HOUR_BASE: base, HALF_HOUR_FIXTURE_ORIGIN: api, HALF_HOUR_OUTPUT: `${output}/half-hour` }],
   ]
   const isolatedSuites = [
+    ['verify-meeting-ssr-origin.mjs', {}],
     ['test-participants-tab.mjs', { PARTICIPANTS_ENGINE: 'chromium' }],
     ['test-comment-initial-loading.mjs', { COMMENT_LOADING_OUTPUT: `${output}/comment-loading` }],
     ['test-result-comment-shortcut.mjs', { RESULT_SHORTCUT_OUTPUT: `${output}/result-comment-shortcut` }],

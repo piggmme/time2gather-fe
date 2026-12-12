@@ -180,7 +180,7 @@ export type get_meetings_$meetingCode_response = success_response<{
 }>
 const get_meetings_$meetingCode = async (
   meetingCode: string,
-  options: { suppressErrorToast?: boolean, live?: boolean, timeout?: number } = {},
+  options: { suppressErrorToast?: boolean, live?: boolean, timeout?: number, baseURL?: string } = {},
 ) => {
   const { live, ...requestOptions } = options
   const response = await api.get<get_meetings_$meetingCode_response>(
@@ -190,10 +190,10 @@ const get_meetings_$meetingCode = async (
   return response.data
 }
 
-export async function getMeetingVersion (meetingCode: string, timeout = 3000) {
+export async function getMeetingVersion (meetingCode: string, { timeout = 3000, baseURL }: { timeout?: number, baseURL?: string } = {}) {
   const response = await api.get<success_response<number | null>>(
     `/v1/meetings/${encodeURIComponent(meetingCode)}/version`,
-    { timeout, suppressErrorToast: true, validateStatus: status => status === 200 || status === 401 || status === 404 },
+    { timeout, baseURL, suppressErrorToast: true, validateStatus: status => status === 200 || status === 401 || status === 404 },
   )
   return response.status === 200 ? response.data.data : null
 }

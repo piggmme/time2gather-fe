@@ -1,5 +1,7 @@
 import { getMeetingVersion, meetings, type get_meetings_$meetingCode_response } from './meetings'
 
+// Only the server-rendered meeting landing uses this deployment setting.
+const apiBaseURL = process.env.MEETING_SSR_API_URL?.trim() || undefined
 const TTL_MS = 60_000
 const VERSION_TIMEOUT_MS = 600
 const MAX_ENTRIES = 32
@@ -13,13 +15,13 @@ const loading = new Map<string, Promise<{ data: MeetingData, cache: 'hit' | 'mis
 
 async function loadAnonymousMeeting (code: string) {
   // This server-side request sends no incoming cookies or authorization.
-  return (await meetings.$meetingCode.get(code, { live: true, timeout: 15000 })).data
+  return (await meetings.$meetingCode.get(code, { live: true, timeout: 15000, baseURL: apiBaseURL })).data
 }
 
 async function resolveLanding (code: string) {
   const snapshot = snapshots.get(code)
   if (snapshot && snapshot.expiresAt > performance.now()) {
-    const version = await getMeetingVersion(code, VERSION_TIMEOUT_MS).catch(() => null)
+    const version = await getMeetingVersion(code, { timeout: VERSION_TIMEOUT_MS, baseURL: apiBaseURL }).catch(() => null)
     if (version === snapshot.data.meetingVersion && snapshot.expiresAt > performance.now()) {
       return { data: snapshot.data, cache: 'hit' as const }
     }
