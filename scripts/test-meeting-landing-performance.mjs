@@ -16,6 +16,7 @@ let revision = 1
 let details = 0
 let versionReads = 0
 let versionAvailable = true
+let separateVersionRequests = 0
 const cookies = []
 const fixture = createNavigationFixture({
   transformMeeting: (data, meetingCode) => {
@@ -31,6 +32,7 @@ const fixture = createNavigationFixture({
   missingCodes: ['mtg_missingread'],
 })
 fixture.server.prependListener('request', (request) => {
+  if (request.url === `/api/v1/meetings/${code}/version`) separateVersionRequests++
   if (request.url?.startsWith(`/api/v1/meetings/${code}?`)) cookies.push(request.headers.cookie)
 })
 
@@ -51,7 +53,7 @@ try {
   assert.match(first.headers.get('cache-control'), /private, no-store/)
   await Promise.all([first.text(), second.text()])
   assert.equal(details, 1, 'a second landing in a different locale should reuse the anonymous data')
-  assert.deepEqual(cookies, [undefined])
+  assert.deepEqual(cookies, [undefined, undefined])
   assert.match(first.headers.get('server-timing'), /desc="miss"/)
   assert.match(second.headers.get('server-timing'), /desc="hit"/)
 
@@ -63,6 +65,8 @@ try {
   assert.match(await refreshed.text(), /Host revision 2/)
   assert.match(refreshed.headers.get('server-timing'), /desc="miss"/)
   assert.equal(details, 2, 'a changed version must refresh the initial HTML')
+
+  assert.equal(separateVersionRequests, 0, 'SSR validates and refreshes in the same API request')
 
   revision++
   versionAvailable = false
@@ -138,6 +142,8 @@ try {
   await fallbackPage.clock.install()
   await fallbackPage.goto(app.origin + path)
   await expect(fallbackPage.locator('[data-meeting-host-name]')).toHaveText(`Host revision ${revision}`)
+  // The server-rendered name exists before the client installs its version watcher.
+  await fallbackPage.locator('[data-has-actions]').first().waitFor({ state: 'visible' })
   await fallbackPage.clock.runFor(1000)
   const beforeFallback = browserDetails
   const beforeVersionCheck = versionRequests
