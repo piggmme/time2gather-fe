@@ -18,7 +18,8 @@ ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=8080
 EXPOSE 8080
-CMD ["node", "dist/server/entry.mjs"]
+COPY scripts/start-web.mjs ./scripts/start-web.mjs
+CMD ["node", "scripts/start-web.mjs"]
 
 # CI supplies the exact artifact that Firebase Hosting will serve.
 FROM runtime-base AS prebuilt

@@ -8,7 +8,10 @@ const entry = fileURLToPath(new URL('./browser-test-app.mjs', import.meta.url))
 // stay isolated. The server keeps the OS-assigned port until the test ends.
 export async function startBrowserTestApp (api, { port = 0 } = {}) {
   const env = { ...process.env, HOST: '127.0.0.1', PORT: String(port), ASTRO_NODE_AUTOSTART: 'disabled' }
-  if (api) env.PREFLIGHT_FIXTURE_API = api
+  if (api) {
+    env.PREFLIGHT_FIXTURE_API = api
+    env.MEETING_SSR_API_URL ??= `${api}/api`
+  }
   const child = fork(entry, ['--serve'], {
     env,
     execArgv: api ? ['--import', './scripts/fixture-ssr-loader.mjs'] : [],

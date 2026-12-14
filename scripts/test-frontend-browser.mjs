@@ -53,6 +53,7 @@ try {
   ]
   const isolatedSuites = [
     ['verify-meeting-ssr-origin.mjs', {}],
+    ['test-meeting-runtime.mjs', {}],
     ['test-participants-tab.mjs', { PARTICIPANTS_ENGINE: 'chromium' }],
     ['test-comment-initial-loading.mjs', { COMMENT_LOADING_OUTPUT: `${output}/comment-loading` }],
     ['test-result-comment-shortcut.mjs', { RESULT_SHORTCUT_OUTPUT: `${output}/result-comment-shortcut` }],

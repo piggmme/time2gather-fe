@@ -46,6 +46,11 @@ export function createNavigationFixture ({ transformMeeting = data => data, miss
       response.end(JSON.stringify({ success: false, messageKey: 'error.meeting.notFound' }))
       return
     }
+    if (url.searchParams.has('knownVersion') && String(getMeetingVersion(code)) === url.searchParams.get('knownVersion')) {
+      response.writeHead(204)
+      response.end()
+      return
+    }
     let data = null
     if (url.pathname.endsWith('/auth/me')) data = {
       ...person, provider: 'ANONYMOUS', role: 'USER', createdMeetings: [], participatedMeetings: [],

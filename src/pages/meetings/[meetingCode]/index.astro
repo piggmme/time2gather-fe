@@ -10,6 +10,7 @@ import { meetingShareImagePath } from '../../../utils/meetingShareImage'
 import { getCreatorShareLabels, getMeetingShareContent } from '../../../utils/share'
 import { formatDate, formatTime } from '../../../utils/time'
 
+const entered = performance.now()
 const locale = getLocaleFromAstroRequest(Astro.cookies, Astro.request.headers, Astro.url.searchParams.get('lang')) || defaultLocale
 const t = getTranslations(locale)
 
@@ -17,8 +18,10 @@ const meetingCode = Astro.params.meetingCode as string
 let data: get_meetings_$meetingCode_response['data'] | null = null
 try {
   const started = performance.now()
+  Astro.response.headers.append('Server-Timing', `meeting-prepare;dur=${(started - entered).toFixed(2)}`)
   const landing = await getMeetingLanding(meetingCode)
   data = landing.data
+  if (landing.apiTimings) Astro.response.headers.append('Server-Timing', landing.apiTimings)
   Astro.response.headers.append('Server-Timing', `meeting-data;dur=${(performance.now() - started).toFixed(2)};desc="${landing.cache}"`)
 } catch {
   return Astro.redirect(`/404?lang=${locale}`)
