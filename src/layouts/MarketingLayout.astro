@@ -8,7 +8,7 @@ import PerformanceMonitoring from '../components/PerformanceMonitoring.astro'
 import { defaultLocale, openGraphLocales } from '../i18n/config'
 import { getTranslations } from '../i18n'
 import {
-  localeMeta, localizedAppPath, localizedPath, marketingLocales, type MarketingLocale, type MarketingPage,
+  faqId, localeMeta, localizedAppPath, localizedPath, marketingLocales, type MarketingLocale, type MarketingPage,
 } from '../marketing/config'
 import { marketingCopy } from '../marketing/copy'
 import { blogPath, getBlogTopics, type BlogLanguageLink } from '../marketing/blog'
@@ -69,6 +69,8 @@ const organization = {
   'email': 'wlsdn3578@gmail.com',
 }
 
+const applicationId = new URL('/#application', siteUrl).href
+const publishedArticle = blog?.article?.publishedOn && !previewBlog ? blog.article : null
 const graph: Record<string, unknown>[] = [
   organization,
   {
@@ -87,28 +89,35 @@ const graph: Record<string, unknown>[] = [
     'url': canonical,
     'inLanguage': locale,
     'isPartOf': { '@id': new URL('/#website', siteUrl).href },
-    'about': { '@id': organization['@id'] },
+    ...(!blog && { about: { '@id': page === 'home' ? applicationId : organization['@id'] } }),
+    ...(publishedArticle && {
+      mainEntity: { '@id': `${canonical}#article` },
+      breadcrumb: { '@id': `${canonical}#breadcrumb` },
+    }),
   },
 ]
 
 if (page === 'home') {
   graph.push({
     '@type': 'WebApplication',
-    '@id': new URL('/#application', siteUrl).href,
+    '@id': applicationId,
     'name': 'Time2Gather',
-    'url': siteUrl,
+    'url': canonical,
     description,
     'applicationCategory': 'SchedulingApplication',
     'operatingSystem': 'All',
     'inLanguage': locale,
     'isAccessibleForFree': true,
     'offers': { '@type': 'Offer', 'price': '0', 'priceCurrency': 'USD' },
-    'featureList': ['Group scheduling', 'Date and time voting', 'Location voting', 'Calendar export', 'Anonymous participation'],
+    'featureList': copy.steps.map(step => step.body),
     'publisher': { '@id': organization['@id'] },
   })
   graph.push({
     '@type': 'FAQPage',
-    'mainEntity': copy.faqs.map(item => ({
+    '@id': `${canonical}#faq`,
+    'isPartOf': { '@id': `${canonical}#page` },
+    'mainEntity': copy.faqs.map((item, index) => ({
+      'url': `${canonical}#${faqId(index)}`,
       '@type': 'Question',
       'name': item.title,
       'acceptedAnswer': { '@type': 'Answer', 'text': item.body },
@@ -116,14 +125,23 @@ if (page === 'home') {
   })
 }
 
-if (blog?.article?.publishedOn && !previewBlog) {
+if (publishedArticle) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    '@id': `${canonical}#breadcrumb`,
+    'itemListElement': [
+      { '@type': 'ListItem', 'position': 1, 'name': 'Time2Gather', 'item': new URL(localizedPath(locale), siteUrl).href },
+      { '@type': 'ListItem', 'position': 2, 'name': blogCopy[locale].title, 'item': new URL(blogPath(locale), siteUrl).href },
+      { '@type': 'ListItem', 'position': 3, 'name': publishedArticle.headline, 'item': canonical },
+    ],
+  })
   graph.push({
     '@type': 'BlogPosting',
     '@id': `${canonical}#article`,
     'mainEntityOfPage': canonical,
-    'headline': blog.article.headline,
+    'headline': publishedArticle.headline,
     description,
-    'datePublished': blog.article.publishedOn,
+    'datePublished': publishedArticle.publishedOn,
     'inLanguage': locale,
     'author': { '@id': organization['@id'] },
     'publisher': { '@id': organization['@id'] },

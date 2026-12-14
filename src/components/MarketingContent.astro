@@ -1,6 +1,6 @@
 ---
 import type { MarketingLocale, MarketingPage } from '../marketing/config'
-import { localizedAppPath, localizedPath } from '../marketing/config'
+import { faqId, localizedAppPath, localizedPath } from '../marketing/config'
 import { marketingCopy } from '../marketing/copy'
 import MarketingLayout from '../layouts/MarketingLayout.astro'
 import AvailabilityDemo from './AvailabilityDemo'
@@ -36,8 +36,8 @@ const pageCopy = page === 'home' ? null : copy[page]
 
           <section id='faq' class='section faq' aria-labelledby='faq-title'>
             <h2 id='faq-title'>{copy.faqTitle}</h2>
-            <div class='faq-questions'>{copy.faqs.map(item => (
-              <details>
+            <div class='faq-questions'>{copy.faqs.map((item, index) => (
+              <details id={faqId(index)}>
                 <summary><h3>{item.title}</h3><span class='faq-icon' aria-hidden='true'></span></summary>
                 <p>{item.body}</p>
               </details>
@@ -68,6 +68,18 @@ const pageCopy = page === 'home' ? null : copy[page]
         </main>
       )}
 </MarketingLayout>
+
+<script>
+  function revealQuestion () {
+    const question = document.getElementById(location.hash.slice(1))
+    if (question instanceof HTMLDetailsElement && question.closest('.faq-questions')) {
+      question.open = true
+      question.scrollIntoView({ block: 'center' })
+    }
+  }
+  revealQuestion()
+  window.addEventListener('hashchange', revealQuestion)
+</script>
 
 <style lang='scss'>
   @use "../styles/surfaces.scss" as surfaces;

@@ -37,7 +37,9 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const pathname = new URL(page).pathname.replace(/\/$/, '') || '/'
-        return !pathname.startsWith('/meetings/')
+        // These routes negotiate language with a 302. Only list their canonical destinations.
+        return !['/', '/about', '/contact', '/privacy', '/terms'].includes(pathname)
+          && !pathname.startsWith('/meetings/')
           && pathname !== '/meetings'
           && !pathname.startsWith('/admin')
           && pathname !== '/my'
