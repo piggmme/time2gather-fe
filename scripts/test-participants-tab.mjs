@@ -9,7 +9,7 @@ import { closeRoutedContext } from './close-routed-context.mjs'
 const names = ['Alex', 'Sofia', '민수', 'نور', '가나다라마바사아자차'.repeat(3)]
 const fixture = createNavigationFixture({
   transformMeeting: (data, code) => {
-    const roster = code.endsWith('empty') ? [] : code.endsWith('many') ? [...names, 'Hana', 'Sam'] : names
+    const roster = code.endsWith('empty') ? [] : code.endsWith('many') ? [...names, 'Hana', 'Sam'] : code.endsWith('pair') ? names.slice(0, 2) : names
     data.participants = roster.map((username, index) => ({
       userId: index + 1,
       username,
@@ -166,6 +166,37 @@ try {
         await many.getByRole('button', { name: meeting.unavailable.lessPeople, exact: true }).click()
         await expect(many.getByRole('listitem')).toHaveCount(6)
       }
+
+      const pair = await open('-pair', 2, 'date')
+      await page.getByRole('tab', { name: meeting.result.tabs.summary, exact: true }).click()
+      const decision = pair.locator('[data-decision-state]')
+      const dateOptions = decision.locator('[data-decision-option] details')
+      for (const option of await dateOptions.all()) await option.locator('summary').click()
+      const people = dateOptions.first().getByRole('list')
+      await expect(people.getByRole('button')).toHaveCount(2)
+      await page.evaluate(() => document.fonts.ready)
+      const spacing = await people.evaluate((list) => {
+        const [first, second] = Array.from(list.querySelectorAll('button'), button => button.getBoundingClientRect())
+        const sameRow = Math.abs(first.top - second.top) < 1
+        const details = list.parentElement.getBoundingClientRect()
+        return {
+          sameRow,
+          left: Math.round(Math.min(first.left, second.left) - details.left),
+          right: Math.round(details.right - Math.max(first.right, second.right)),
+          widthDifference: Math.abs(first.width - second.width),
+          height: Math.min(first.height, second.height),
+        }
+      })
+      expect(spacing.sameRow).toBe(width > 480)
+      expect(spacing.left).toBeGreaterThan(0)
+      expect(spacing.right).toBe(spacing.left)
+      expect(spacing.widthDifference).toBeLessThanOrEqual(1)
+      expect(spacing.height).toBeGreaterThanOrEqual(44)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+      if (output && previewLocale) {
+        await decision.screenshot({ path: join(output, `result-date-${locale}-${width}.png`), animations: 'disabled' })
+      }
+
       expect(errors).toEqual([])
       await closeRoutedContext(context)
     }
