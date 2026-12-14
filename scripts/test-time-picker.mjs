@@ -29,7 +29,9 @@ try {
       const page = await context.newPage()
       page.on('pageerror', error => errors.push(error.message))
       await page.goto(`${base}/meetings/create?step=timeRange&meetingType=TIME&dates=2026-11-15,2026-11-16&title=Weekend&lang=${locale}`)
-      await expect(page.getByRole('heading', { name: t.createMeeting.timeRangeStep.heading, exact: true })).toBeVisible()
+      // Wait for the client-only form to hydrate before testing its controls.
+      await expect(page.getByRole('heading', { name: t.createMeeting.timeRangeStep.heading, exact: true }))
+        .toBeVisible({ timeout: 20000 })
       const start = page.getByRole('combobox', { name: t.createMeeting.timeRangeStep.startTime, exact: true })
       const end = page.getByRole('combobox', { name: t.createMeeting.timeRangeStep.endTime, exact: true })
       await expect(start).toBeEditable({ timeout: 5000 })
