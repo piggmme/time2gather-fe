@@ -89,7 +89,8 @@ try {
             const section = page.locator('#comments')
             const title = section.getByRole('heading', { level: 2 })
             const loading = section.getByText(messages.common.loading, { exact: true })
-            await expect(section).toBeVisible({ timeout: 20000 })
+            // The result island hydrates while fixture API responses are held below.
+            await expect(section).toBeVisible({ timeout: 60000 })
             await expect(loading).toHaveCount(0)
             await expect(title).toHaveText(messages.comments.title)
             await expect(section.locator('[aria-busy=true]')).toHaveCount(1)
