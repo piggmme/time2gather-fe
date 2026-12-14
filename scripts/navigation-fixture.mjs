@@ -46,7 +46,8 @@ export function createNavigationFixture ({ transformMeeting = data => data, miss
       response.end(JSON.stringify({ success: false, messageKey: 'error.meeting.notFound' }))
       return
     }
-    if (url.searchParams.has('knownVersion') && String(getMeetingVersion(code)) === url.searchParams.get('knownVersion')) {
+    response.setHeader('X-Meeting-Profile', 'fixture')
+    if (request.headers['x-meeting-profile'] === 'fixture' && url.searchParams.has('knownVersion') && String(getMeetingVersion(code)) === url.searchParams.get('knownVersion')) {
       response.writeHead(204)
       response.end()
       return

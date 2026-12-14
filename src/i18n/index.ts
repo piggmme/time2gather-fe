@@ -7,10 +7,8 @@ export {
   defaultLocale, normalizeLocale, negotiateLocale, intlLocale, localeMeta, supportedLocales, type Locale,
 } from './config'
 
-const catalogs = (import.meta.env.SSR ? import.meta.glob('./locales/*.json', { eager: true, import: 'default' }) : {}) as Record<string, typeof en>
-export const locales: Record<string, typeof en> = Object.fromEntries(
-  Object.entries(catalogs).map(([path, messages]) => [path.split('/').pop()!.replace('.json', ''), messages]),
-)
+const catalogs = (import.meta.env.SSR ? import.meta.glob('./locales/*.json', { eager: true, query: '?raw', import: 'default' }) : {}) as Record<string, string>
+export const locales: Record<string, typeof en> = { en }
 
 function getNestedValue (obj: unknown, keys: string[]): unknown {
   return keys.reduce<unknown>((value, key) => value && typeof value === 'object' ? (value as Record<string, unknown>)[key] : undefined, obj)
@@ -26,6 +24,10 @@ export function getLocaleMessages (locale: Locale): typeof en {
         lastBootstrap = bootstrap
       } catch { /* Keep the English fallback if a document is incomplete. */ }
     }
+  }
+  if (import.meta.env.SSR && !locales[locale]) {
+    const raw = catalogs[`./locales/${locale}.json`]
+    if (raw) locales[locale] = JSON.parse(raw)
   }
   return locales[locale] || en
 }

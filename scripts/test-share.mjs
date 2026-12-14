@@ -13,6 +13,8 @@ function load (file) {
   if (file.endsWith('.svg?raw')) return fs.readFileSync(file.slice(0, -4), 'utf8')
   if (file.endsWith('.json')) return JSON.parse(fs.readFileSync(file, 'utf8'))
   let source = fs.readFileSync(file, 'utf8').replaceAll('import.meta.env.SSR', 'true')
+  source = source.replace(/import\.meta\.glob\('\.\/locales\/\*\.json', \{ eager: true, query: '\?raw', import: 'default' \}\)/g,
+    () => `({${fs.readdirSync(path.join(path.dirname(file), 'locales')).filter(name => name.endsWith('.json')).map(name => `${JSON.stringify(`./locales/${name}`)}:JSON.stringify(require(${JSON.stringify(`./locales/${name}`)}))`).join(',')}})`)
   source = source.replace(/import\.meta\.glob\('\.\/locales\/\*\.json', \{ eager: true, import: 'default' \}\)/g,
     () => `({${fs.readdirSync(path.join(path.dirname(file), 'locales')).filter(name => name.endsWith('.json')).map(name => `${JSON.stringify(`./locales/${name}`)}:require(${JSON.stringify(`./locales/${name}`)})`).join(',')}})`)
   const mod = { exports: {} }

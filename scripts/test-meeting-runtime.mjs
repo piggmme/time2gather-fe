@@ -11,6 +11,10 @@ const [, args] = /^CMD (\[.*\])$/m.exec(config)
 const [, ...entryArgs] = JSON.parse(args)
 const importGuard = `
   import { register } from 'node:module'
+  const clock = performance.now.bind(performance)
+  let offset = 0
+  Object.defineProperty(performance, 'now', { value: () => clock() + offset })
+  process.on('message', ms => { offset = ms; process.send('advanced') })
   const loader = "export function resolve(specifier, context, next) { if (specifier === 'axios') throw new Error('Meeting SSR must not load Axios'); return next(specifier, context) }"
   register('data:text/javascript,' + encodeURIComponent(loader))
 `
@@ -42,7 +46,7 @@ try {
       ...process.env, HOST: '127.0.0.1', PORT: String(port),
       MEETING_SSR_API_URL: `http://127.0.0.1:${fixture.server.address().port}/api`,
     },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
   })
   exited = once(child, 'exit')
   let output = ''
@@ -66,11 +70,19 @@ try {
   assert.equal(apiCalls, 1)
   assert.match(first.headers.get('server-timing'), /api-detail-meeting;dur=2.5, api-detail-aggregation;dur=0.5/)
   assert.match(first.headers.get('server-timing'), /meeting-prepare;dur=[\d.]+,.*meeting-data;dur=[\d.]+;desc="miss"/)
+  child.send(180000)
+  await once(child, 'message')
   const second = await fetch(origin + '/meetings/mtg_runtime')
   await second.text()
   assert.match(second.headers.get('server-timing'), /desc="hit"/)
   assert.match(second.headers.get('server-timing'), /api-detail-version;dur=1.25/)
   assert.equal(apiCalls, 1)
+  child.send(301000)
+  await once(child, 'message')
+  const expired = await fetch(origin + '/meetings/mtg_runtime')
+  await expired.text()
+  assert.match(expired.headers.get('server-timing'), /desc="miss"/)
+  assert.equal(apiCalls, 2)
   assert.ok(output.includes('"event":"meeting_page_timing"'))
   assert.ok(!output.includes('mtg_runtime'), 'structured timings must not expose the invitation code')
 } finally {

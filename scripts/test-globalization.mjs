@@ -12,6 +12,8 @@ function load (file) {
   if (cache.has(file)) return cache.get(file)
   if (file.endsWith('.json')) return JSON.parse(fs.readFileSync(file, 'utf8'))
   let source = fs.readFileSync(file, 'utf8').replaceAll('import.meta.env.SSR', 'true')
+  source = source.replace(/import\.meta\.glob\('\.\/locales\/\*\.json', \{ eager: true, query: '\?raw', import: 'default' \}\)/g,
+    () => `({${fs.readdirSync(path.join(path.dirname(file), 'locales')).filter(name => name.endsWith('.json')).map(name => `${JSON.stringify(`./locales/${name}`)}:JSON.stringify(require(${JSON.stringify(`./locales/${name}`)}))`).join(',')}})`)
   source = source.replace(/import\.meta\.glob\('\.\/locales\/\*\.json', \{ eager: true, import: 'default' \}\)/g,
     () => `({${fs.readdirSync(path.join(path.dirname(file), 'locales')).filter(name => name.endsWith('.json')).map(name => `${JSON.stringify(`./locales/${name}`)}:require(${JSON.stringify(`./locales/${name}`)})`).join(',')}})`)
   const mod = { exports: {} }
@@ -22,6 +24,9 @@ function load (file) {
 }
 const config = load('src/i18n/config.ts')
 const i18n = load('src/i18n/index.ts')
+assert.equal(i18n.locales.ko, undefined, 'SSR should defer unrequested catalog parsing')
+assert.ok(i18n.getLocaleMessages('ko') !== i18n.getLocaleMessages('en'))
+assert.equal(i18n.locales.ko, i18n.getLocaleMessages('ko'))
 const time = load('src/utils/time.ts')
 const zone = load('src/utils/timezone.ts')
 // The browser receives only its selected catalog, and reads a fresh bootstrap
