@@ -24,7 +24,7 @@ const fixture = createNavigationFixture({
   getMeetingVersion: () => 1,
 })
 fixture.server.prependListener('request', (request, response) => {
-  const timing = request.url?.endsWith('/version') ? 'version;dur=1.25' : 'meeting;dur=2.5, aggregation;dur=0.5'
+  const timing = new URL(request.url, 'http://localhost').searchParams.has('knownVersion') ? 'version;dur=1.25' : 'meeting;dur=2.5, aggregation;dur=0.5'
   response.setHeader('Server-Timing', timing)
 })
 let child
@@ -69,7 +69,7 @@ try {
   const second = await fetch(origin + '/meetings/mtg_runtime')
   await second.text()
   assert.match(second.headers.get('server-timing'), /desc="hit"/)
-  assert.match(second.headers.get('server-timing'), /api-version-version;dur=1.25/)
+  assert.match(second.headers.get('server-timing'), /api-detail-version;dur=1.25/)
   assert.equal(apiCalls, 1)
   assert.ok(output.includes('"event":"meeting_page_timing"'))
   assert.ok(!output.includes('mtg_runtime'), 'structured timings must not expose the invitation code')
