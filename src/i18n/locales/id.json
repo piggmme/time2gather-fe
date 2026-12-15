@@ -286,6 +286,8 @@
       "close": "Tutup"
     },
     "confirmDialog": {
+      "fullRange": "Bisa sepanjang waktu",
+      "partialRange": "Bisa sebagian waktu",
       "title": "Konfirmasi Rapat",
       "description": "Pilih jadwal akhir dari opsi teratas terikat {count}.",
       "noSlots": "Belum ada tanggal yang dipilih.",

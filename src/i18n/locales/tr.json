@@ -286,6 +286,8 @@
       "close": "Kapat"
     },
     "confirmDialog": {
+      "fullRange": "Tüm süre boyunca uygun",
+      "partialRange": "Kısmen uygun",
       "title": "Toplantıyı Onaylayın",
       "description": "{count} bağlı üst seçeneklerden son programı seçin.",
       "noSlots": "Henüz herhangi bir tarih oylanmadı.",

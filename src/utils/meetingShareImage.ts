@@ -1,3 +1,4 @@
+import { confirmedRange } from './confirmedTime'
 import { createHash } from 'node:crypto'
 import sharp from 'sharp'
 import backgroundSvg from '../assets/meeting-share-background.svg?raw'
@@ -5,7 +6,7 @@ import { intlLocale, normalizeLocale, localeMeta } from '../i18n/config'
 import { marketingCopy } from '../marketing/copy'
 import type { get_meetings_$meetingCode_response } from '../services/meetings'
 
-type Meeting = Pick<get_meetings_$meetingCode_response['data']['meeting'], 'creatorLocale' | 'confirmedDate' | 'confirmedTime' | 'timezone' | 'selectionType'>
+type Meeting = Pick<get_meetings_$meetingCode_response['data']['meeting'], 'confirmedEndSlotIndex' | 'intervalMinutes' | 'creatorLocale' | 'confirmedDate' | 'confirmedTime' | 'timezone' | 'selectionType'>
 type Card = { heading: string, detail: string, timezone: string, rtl: boolean }
 const imageCache = new Map<string, Promise<Buffer>>()
 const background = sharp(Buffer.from(backgroundSvg)).png().toBuffer()
@@ -25,14 +26,14 @@ export function meetingShareCard (meeting: Meeting): Card {
         timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric', weekday: 'short',
       }).format(date)
     : meeting.confirmedDate.slice(0, 10)
-  const time = meeting.confirmedTime
+  const time = confirmedRange(meeting)
   const allDay = !time || time === 'ALL_DAY'
   const detail = allDay
     ? ''
     : locale
-      ? new Intl.DateTimeFormat(intlLocale(locale), {
+      ? time.split('–').map(time => new Intl.DateTimeFormat(intlLocale(locale), {
           timeZone: 'UTC', hour: 'numeric', minute: '2-digit',
-        }).format(new Date(`2000-01-01T${time.length === 5 ? time + ':00' : time}Z`))
+        }).format(new Date(`2000-01-01T${time.length === 5 ? time + ':00' : time}Z`))).join(' – ')
       : time
   return { heading, detail, timezone: allDay ? '' : meeting.timezone, rtl }
 }

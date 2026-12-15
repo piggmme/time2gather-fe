@@ -1,3 +1,6 @@
+import ConfirmationRange from './ConfirmationRange'
+import { confirmedRange } from '../../utils/confirmedTime'
+import { confirmationRanges, slotTime } from '../../utils/confirmationSlots'
 import {
   useEffect, useId, useRef, useState, type ReactNode,
 } from 'react'
@@ -38,12 +41,19 @@ export default function ConfirmedPlan ({
   const root = useRef<HTMLElement>(null)
   const editorId = useId()
   const date = meeting.confirmedDate ?? ''
+  const interval = meeting.intervalMinutes ?? 60
+  const [start, setStart] = useState(0)
+  const [end, setEnd] = useState(0)
+  const times = meeting.availableDates[date] ?? []
+  const useRange = meeting.selectionType === 'TIME' && times.length > 0
+  const ranges = useRange && editing ? confirmationRanges(date, start, times, data.schedule, interval) : []
+  const range = ranges.find(r => r.endSlotIndex === end)
   const displayDate = hasTime
     ? convertWallTime(date, confirmedTime, meeting.timezone, resultZone)?.date ?? date
     : date
 
   useEffect(() => {
-    if (editing) root.current?.querySelector<HTMLInputElement>('input[type=time]')?.focus({ preventScroll: true })
+    if (editing) root.current?.querySelector<HTMLInputElement>('input[type=time], select')?.focus({ preventScroll: true })
   }, [editing])
 
   useEffect(() => {
@@ -52,6 +62,10 @@ export default function ConfirmedPlan ({
   }, [date, isHost])
 
   const openEditor = () => {
+    const [h, m] = (times[0] ?? '00:00').split(':').map(Number)
+    const index = meeting.confirmedSlotIndex ?? (h * 60 + m) / interval
+    setStart(index)
+    setEnd(meeting.confirmedEndSlotIndex ?? index)
     setEditedTime(hasTime ? confirmedTime.slice(0, 5) : '')
     setError('')
     setEditing(true)
@@ -62,11 +76,13 @@ export default function ConfirmedPlan ({
     requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(saved ? 'h2' : '[data-time-edit]')?.focus({ preventScroll: true }))
   }
   const save = async () => {
-    if (!editedTime || saving || !isHost) return
+    if ((useRange ? !range : !editedTime) || saving || !isHost) return
     setSaving(true)
     setError('')
     try {
-      await meetings.$meetingCode.confirmedTime.put(meeting.code, { time: editedTime })
+      await meetings.$meetingCode.confirmedTime.put(meeting.code, useRange
+        ? { time: slotTime(start, interval), endSlotIndex: end }
+        : { time: editedTime })
       closeEditor(true)
       onMeetingUpdated?.()
     } catch {
@@ -126,21 +142,46 @@ export default function ConfirmedPlan ({
             </button>
           </div>
           <div className={styles.EditorControls}>
-            <Input
-              id={`${editorId}-input`}
-              type='time'
-              step='60'
-              value={editedTime}
-              onInput={(event) => {
-                setEditedTime(event.currentTarget.value)
-                setError('')
-              }}
-              aria-describedby={`${editorId}-zone${error ? ` ${editorId}-error` : ''}`}
-              aria-invalid={!!error}
-              required
-              disabled={saving}
-            />
-            <Button type='submit' buttonType='primary' disabled={!editedTime || saving}>{t(`meeting.result.confirmedPlan.${saving ? 'savingTime' : 'saveTime'}`)}</Button>
+            {useRange
+              ? range && (
+                <ConfirmationRange
+                  inputId={`${editorId}-input`}
+                  disabled={saving}
+                  date={date}
+                  times={times}
+                  start={start}
+                  range={range}
+                  ranges={ranges}
+                  interval={interval}
+                  zone={meeting.timezone}
+                  displayZone={meeting.timezone}
+                  schedule={data.schedule}
+                  total={data.participants.length}
+                  onStart={(index) => {
+                    setStart(index)
+                    setEnd(index)
+                    setError('')
+                  }}
+                  onEnd={setEnd}
+                />
+              )
+              : (
+                  <Input
+                    id={`${editorId}-input`}
+                    type='time'
+                    step='60'
+                    value={editedTime}
+                    onInput={(event) => {
+                      setEditedTime(event.currentTarget.value)
+                      setError('')
+                    }}
+                    aria-describedby={`${editorId}-zone${error ? ` ${editorId}-error` : ''}`}
+                    aria-invalid={!!error}
+                    required
+                    disabled={saving}
+                  />
+                )}
+            <Button type='submit' buttonType='primary' disabled={(useRange ? !range : !editedTime) || saving}>{t(`meeting.result.confirmedPlan.${saving ? 'savingTime' : 'saveTime'}`)}</Button>
           </div>
           {error && <p id={`${editorId}-error`} className={styles.Error} role='alert'>{error}</p>}
           <p id={`${editorId}-zone`} className={styles.Zone}>
@@ -155,7 +196,7 @@ export default function ConfirmedPlan ({
             <div>
               <dt>{t('meeting.result.confirmedPlan.time')}</dt>
               <dd>
-                <ZonedTime date={date} time={confirmedTime} zone={meeting.timezone} targetZone={resultZone} compact />
+                <ZonedTime date={date} time={confirmedRange(meeting)} zone={meeting.timezone} targetZone={resultZone} compact />
                 {isHost && (
                   <button type='button' data-time-edit aria-expanded={editing} aria-controls={editorId} onClick={openEditor} className={styles.TimeAction}>
                     <HiOutlinePencil aria-hidden='true' />{t('meeting.result.confirmedPlan.editTime')}

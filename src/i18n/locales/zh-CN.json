@@ -286,6 +286,8 @@
       "close": "关闭"
     },
     "confirmDialog": {
+      "fullRange": "全程有空",
+      "partialRange": "部分时间有空",
       "title": "确认会议",
       "description": "从 {count} 并列顶部选项中选择最终时间表。",
       "noSlots": "尚未就任何日期进行投票。",

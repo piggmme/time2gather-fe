@@ -286,6 +286,8 @@
       "close": "Schließen"
     },
     "confirmDialog": {
+      "fullRange": "Durchgehend verfügbar",
+      "partialRange": "Teilweise verfügbar",
       "title": "Treffen bestätigen",
       "description": "Wählen Sie den endgültigen Zeitplan aus den verknüpften Top-Optionen {count}.",
       "noSlots": "Über Termine wurde noch nicht abgestimmt.",

@@ -286,6 +286,8 @@
       "close": "Close"
     },
     "confirmDialog": {
+      "fullRange": "Available throughout",
+      "partialRange": "Partially available",
       "title": "Confirm Meeting",
       "description": "Choose the final schedule. Top options: {count}.",
       "noSlots": "No dates have been voted on yet.",

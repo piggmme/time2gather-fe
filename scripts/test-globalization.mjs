@@ -311,3 +311,21 @@ assert.equal(movedRank.groups.flatMap(g => g.slots).length, 8)
 const zonedRecommendation = recommendConfirmationSlots(groupConfirmationSlots(crossingChoices.map(s => ({ ...s, count: 1 })), 'Asia/Seoul', 'UTC').groups)
 assert.deepEqual(zonedRecommendation.map(s => [s.displayDate, s.date, s.startSlotIndex]), [['2026-11-06', '2026-11-07', 0], ['2026-11-07', '2026-11-07', 18]])
 console.log('Recommendations passed: distinct displayed dates, exact best times, tie order, zero votes, all-day, limit and source identity')
+
+const { confirmationRanges } = load('src/utils/confirmationSlots.ts')
+assert.equal(typeof confirmationRanges, 'function', 'Offer continuous ranges with attendance')
+const rangeDate = '2027-01-04'
+const rangeSchedule = {
+  [rangeDate]: Object.fromEntries(['09:00', '09:30', '10:00', '11:00'].map((key, i) =>
+    [key, { count: 2, participants: [{ userId: 1 }, { userId: i + 2 }] }])),
+}
+const ranges = confirmationRanges(rangeDate, 18, Object.keys(rangeSchedule[rangeDate]), rangeSchedule, 30)
+assert.equal(ranges.map(r => r.endSlotIndex).join(','), '18,19,20')
+assert.equal(ranges[2].full.map(p => p.userId).join(','), '1')
+assert.equal(ranges[2].partial.length, 3)
+const { confirmedRange } = load('src/utils/confirmedTime.ts')
+const timedPlan = { selectionType: 'TIME', confirmedTime: '14:00', intervalMinutes: 30 }
+assert.equal(confirmedRange(timedPlan), '14:00–14:30')
+assert.equal(confirmedRange({ ...timedPlan, confirmedEndSlotIndex: 31 }), '14:00–16:00')
+assert.equal(confirmedRange({ ...timedPlan, confirmedEndSlotIndex: 47 }), '14:00–00:00')
+assert.equal(confirmedRange({ selectionType: 'ALL_DAY', confirmedTime: '14:00' }), '14:00')

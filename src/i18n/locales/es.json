@@ -286,6 +286,8 @@
       "close": "Cerrar"
     },
     "confirmDialog": {
+      "fullRange": "Disponibles todo el tiempo",
+      "partialRange": "Disponibles en parte",
       "title": "Confirmar reunión",
       "description": "Elija el calendario final entre las mejores opciones vinculadas de {count}.",
       "noSlots": "Aún no se han votado fechas.",

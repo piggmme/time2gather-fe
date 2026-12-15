@@ -47,7 +47,8 @@ for (const locale of [...locales, null]) {
 }
 assert.equal(await render(base), await render(base), 'Repeated cards reuse the rendered image')
 assert.equal(await render(confirmed), await render({ ...confirmed, confirmedTime: '15:00' }))
-assert.equal(await render({ ...confirmed, selectionType: 'ALL_DAY' }), await render(confirmed))
+assert.notEqual(await render({ ...confirmed, selectionType: 'ALL_DAY' }), await render(confirmed))
+assert.notEqual(imagePath('meeting', confirmed), imagePath('meeting', { ...confirmed, confirmedEndSlotIndex: 16 }))
 const dateOnly = { ...confirmed, selectionType: 'ALL_DAY', confirmedTime: null }
 assert.equal(await render(dateOnly), await render({ ...dateOnly, confirmedTime: 'ALL_DAY', timezone: 'Pacific/Honolulu' }))
 assert.notEqual(imagePath('meeting', dateOnly), imagePath('meeting', { ...dateOnly, confirmedTime: '18:00' }), 'Adding a time to date voting invalidates the image URL')

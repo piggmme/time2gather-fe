@@ -1,3 +1,4 @@
+import { confirmedAttendance } from '../../utils/confirmationSlots'
 import DecisionSummary from './DecisionSummary'
 import ConfirmedPlan from './ConfirmedPlan'
 import ParticipantAvailabilityButton from './ParticipantAvailabilityButton'
@@ -212,14 +213,15 @@ function SummaryContent ({
   const confirmedSchedule = confirmedDate
     ? meetingData.schedule[confirmedDate]?.[confirmedAvailabilityTime]
     : undefined
-  const confirmedParticipants = confirmedBestSlot?.participants ?? confirmedSchedule?.participants ?? []
+  const attendance = confirmedAttendance(meetingData)
+  const confirmedParticipants = attendance?.full ?? confirmedBestSlot?.participants ?? confirmedSchedule?.participants ?? []
 
   return (
     <Tabs.Content value='summary'>
       <div className={styles.AISummaryContainer}>
         {meetingData.meeting.confirmedDate && (
           <ConfirmedPlan commentShortcut={commentShortcut} data={meetingData} resultZone={resultZone} availableCount={confirmedParticipants.length} onMeetingUpdated={onMeetingUpdated}>
-            <AttendanceGroups participants={meetingData.participants} selected={confirmedParticipants} />
+            <AttendanceGroups participants={meetingData.participants} selected={confirmedParticipants} partial={attendance?.partial} />
           </ConfirmedPlan>
         )}
 
@@ -551,21 +553,23 @@ function ParticipantGroup ({
 }
 
 function AttendanceGroups ({
-  participants, selected, confirmed = false, compact = false, onOpenAvailability, dateOnly,
+  participants, selected, partial, confirmed = false, compact = false, onOpenAvailability, dateOnly,
 }: {
   participants: Participants
   selected: Participants
+  partial?: Participants
   confirmed?: boolean
   compact?: boolean
   onOpenAvailability?: OpenAvailability
   dateOnly?: boolean
 }) {
   const { t } = useTranslation()
-  const selectedIds = new Set(selected.map(person => person.userId))
+  const selectedIds = new Set([...selected, ...partial ?? []].map(person => person.userId))
   const others = participants.filter(person => !selectedIds.has(person.userId))
   return (
     <div className={styles.ResponseGroups}>
-      <ParticipantGroup status='available' label={t(confirmed ? 'meeting.result.attendance.available' : 'meeting.unavailable.picked')} participants={selected} compact={compact} onOpenAvailability={onOpenAvailability} dateOnly={dateOnly} />
+      <ParticipantGroup status='available' label={t(partial ? 'meeting.confirmDialog.fullRange' : confirmed ? 'meeting.result.attendance.available' : 'meeting.unavailable.picked')} participants={selected} compact={compact} onOpenAvailability={onOpenAvailability} dateOnly={dateOnly} />
+      {!!partial?.length && <ParticipantGroup status='other' label={t('meeting.confirmDialog.partialRange')} participants={partial} onOpenAvailability={onOpenAvailability} dateOnly={dateOnly} />}
       {confirmed
         ? <ParticipantGroup status='unavailable' label={t('meeting.result.attendance.unavailable')} participants={others} onOpenAvailability={onOpenAvailability} dateOnly={dateOnly} />
         : (
@@ -590,10 +594,11 @@ function ParticipantsContent ({ meetingData, onOpenAvailability }: {
   const selectedParticipants = participants.filter(person => !person.availabilityResponse)
   const otherResponses = participants.filter(person => person.availabilityResponse)
   const confirmedTime = getConfirmedAvailabilityTime(meeting)
-  const confirmedParticipants = meeting.confirmedDate
+  const attendance = confirmedAttendance(meetingData)
+  const confirmedParticipants = attendance?.full ?? (meeting.confirmedDate
     ? meetingData.summary.bestSlots.find(slot => slot.date === meeting.confirmedDate && slot.time.split(' ~ ')[0] === confirmedTime)?.participants
     ?? meetingData.schedule[meeting.confirmedDate]?.[confirmedTime]?.participants ?? []
-    : []
+    : [])
   return (
     <Tabs.Content value='participants'>
       <div className={styles.Card}>
@@ -606,7 +611,7 @@ function ParticipantsContent ({ meetingData, onOpenAvailability }: {
           {participants.length === 0
             ? <p className={styles.DetailText}>{t('meeting.participantsEmpty')}</p>
             : confirmed
-              ? <AttendanceGroups participants={participants} selected={confirmedParticipants} confirmed {...shortcut} />
+              ? <AttendanceGroups participants={participants} selected={confirmedParticipants} partial={attendance?.partial} confirmed {...shortcut} />
               : (
                   <div className={styles.ResponseGroups}>
                     <ParticipantGroup status='selected' label={t('meeting.unavailable.selected')} participants={selectedParticipants} compact={otherResponses.length === 0} {...shortcut} />

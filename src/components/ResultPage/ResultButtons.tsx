@@ -1,3 +1,4 @@
+import { confirmedRange } from '../../utils/confirmedTime'
 import { trackAnalyticsEvent } from '../../utils/analytics'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -273,7 +274,7 @@ export default function ResultButtons (
         bestSlots={data.summary.bestSlots}
         selectionType={data.meeting.selectionType}
         initialDate={data.meeting.confirmedDate}
-        initialTime={data.meeting.confirmedTime}
+        initialTime={confirmedRange(data.meeting)}
       />
 
       <ConfirmMeetingDialog

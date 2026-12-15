@@ -8,7 +8,8 @@ import HostBadge from '../../../components/HostBadge/HostBadge'
 import MeetingLiveView from '../../../components/ResultPage/MeetingLiveView'
 import { meetingShareImagePath } from '../../../utils/meetingShareImage'
 import { getCreatorShareLabels, getMeetingShareContent } from '../../../utils/share'
-import { formatDate, formatTime } from '../../../utils/time'
+import { confirmedRange } from '../../../utils/confirmedTime'
+import { formatDate, formatTimeRange } from '../../../utils/time'
 
 const entered = performance.now()
 const locale = getLocaleFromAstroRequest(Astro.cookies, Astro.request.headers, Astro.url.searchParams.get('lang')) || defaultLocale
@@ -33,8 +34,8 @@ const isConfirmed = !!data.meeting.confirmedDate
 const confirmedDetails = isConfirmed
   ? [
       formatDate(data.meeting.confirmedDate!, locale),
-      formatTime(
-        data.meeting.confirmedTime ?? 'ALL_DAY',
+      formatTimeRange(
+        confirmedRange(data.meeting),
         locale,
         t('meeting.confirmDialog.allDay'),
       ) + (data.meeting.confirmedTime ? ` (${data.meeting.timezone})` : ''),

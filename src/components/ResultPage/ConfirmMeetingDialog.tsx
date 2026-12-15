@@ -5,11 +5,15 @@ import { meetings, type LocationVoteInfo } from '../../services/meetings'
 import { useTranslation } from '../../hooks/useTranslation'
 import { useStore } from '@nanostores/react'
 import { $locale } from '../../stores/locale'
-import { formatDate, formatTime } from '../../utils/time'
+import { formatDate } from '../../utils/time'
 import styles from './CalendarExportDialog.module.scss'
 import { showDefaultToast } from '../../stores/toast'
 
-import { buildConfirmationSlots, groupConfirmationSlots, recommendConfirmationSlots } from '../../utils/confirmationSlots'
+import ConfirmationRange from './ConfirmationRange'
+import ZonedTime from '../Timezone/ZonedTime'
+import {
+  confirmationRanges, slotTime, buildConfirmationSlots, groupConfirmationSlots, recommendConfirmationSlots,
+} from '../../utils/confirmationSlots'
 import type { get_meetings_$meetingCode_response } from '../../services/meetings'
 import { localeMeta } from '../../i18n/config'
 import { useDisplayTimeZone } from '../../hooks/useDisplayTimeZone'
@@ -46,6 +50,7 @@ export default function ConfirmMeetingDialog ({
   const { t } = useTranslation()
   const locale = useStore($locale)
   const [displayZone] = useDisplayTimeZone(timezone)
+  const [end, setEnd] = useState<number>()
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null)
   const [step, setStep] = useState<'schedule' | 'location'>('schedule')
@@ -58,7 +63,8 @@ export default function ConfirmMeetingDialog ({
 
   const grouped = useMemo(() => groupConfirmationSlots(choices, timezone, displayZone), [choices, timezone, displayZone])
   const recommendations = useMemo(() => recommendConfirmationSlots(grouped.groups), [grouped.groups])
-  const showingRecommendations = !showAllDates && recommendations.length > 0
+  const singleDay = selectionType === 'TIME' && grouped.groups.length === 1
+  const showingRecommendations = !singleDay && !showAllDates && recommendations.length > 0
 
   const sortedLocations = useMemo(() => {
     if (!locationVote?.enabled) return []
@@ -71,6 +77,7 @@ export default function ConfirmMeetingDialog ({
   useEffect(() => {
     if (!isOpen) return
 
+    setEnd(undefined)
     setSelectedKey(null)
     setStep('schedule')
     setShowAllDates(false)
@@ -92,7 +99,16 @@ export default function ConfirmMeetingDialog ({
   const requiresLocation = locationVote?.enabled === true
   const selectedSlot = selectedKey === null ? choices[0] : choices.find(slot => `${slot.date}/${slot.time}` === selectedKey)
   const displayedSlot = grouped.groups.flatMap(group => group.slots).find(slot => slot.date === selectedSlot?.date && slot.time === selectedSlot?.time)
-  const canConfirm = !!selectedSlot && (!requiresLocation || sortedLocations.some(location => String(location.id) === selectedLocationId))
+  const ranges = selectedSlot && selectionType === 'TIME'
+    ? confirmationRanges(selectedSlot.date, selectedSlot.startSlotIndex, availableDates[selectedSlot.date], schedule, intervalMinutes)
+    : []
+  const range = end == null ? ranges[0] : ranges.find(r => r.endSlotIndex === end)
+  const selectStart = (date: string, time: string) => {
+    setSelectedKey(`${date}/${time}`)
+    setEnd(undefined)
+  }
+  const valid = !!selectedSlot && (selectionType === 'ALL_DAY' || !!range)
+  const canConfirm = valid && (!requiresLocation || sortedLocations.some(location => String(location.id) === selectedLocationId))
 
   const handleConfirm = async () => {
     if (!canConfirm || !selectedSlot) return
@@ -106,6 +122,7 @@ export default function ConfirmMeetingDialog ({
       await meetings.$meetingCode.confirm.put(meetingCode, {
         date: selectedSlot.date,
         slotIndex,
+        ...(range && { endSlotIndex: range.endSlotIndex }),
         ...(selectedLocationId !== null && { locationId: selectedLocationId }),
       })
 
@@ -156,11 +173,13 @@ export default function ConfirmMeetingDialog ({
           <Dialog.Title>{t('meeting.confirmDialog.title')}</Dialog.Title>
           <Dialog.Description>
             {step === 'schedule'
-              ? showingRecommendations
-                ? t('meeting.confirmDialog.recommendationsDescription')
-                : selectionType === 'TIME'
-                  ? t('meeting.confirmDialog.groupedDescription', { count: grouped.groups.length })
-                  : t('meeting.confirmDialog.allCandidatesDescription', { count: choices.length })
+              ? singleDay
+                ? t('createMeeting.timeRangeStep.heading')
+                : showingRecommendations
+                  ? t('meeting.confirmDialog.recommendationsDescription')
+                  : selectionType === 'TIME'
+                    ? t('meeting.confirmDialog.groupedDescription', { count: grouped.groups.length })
+                    : t('meeting.confirmDialog.allCandidatesDescription', { count: choices.length })
               : t('meeting.confirmDialog.locationStepDescription')}
           </Dialog.Description>
           {requiresLocation && (
@@ -189,10 +208,10 @@ export default function ConfirmMeetingDialog ({
                 <ConfirmationSchedule
                   groups={grouped.groups}
                   selectedSlot={displayedSlot}
-                  onSelect={slot => setSelectedKey(`${slot.date}/${slot.time}`)}
+                  onSelect={slot => selectStart(slot.date, slot.time)}
                   timezone={grouped.timezone}
                   selectionType={selectionType}
-                  recommendations={recommendations}
+                  recommendations={singleDay ? [] : recommendations}
                   showingRecommendations={showingRecommendations}
                   onShowAllDates={setShowAllDates}
                 />
@@ -237,18 +256,37 @@ export default function ConfirmMeetingDialog ({
               )}
         </div>
 
-        {displayedSlot && (
+        {displayedSlot && (!singleDay || step === 'location') && (
           <p className={scheduleStyles.selectionSummary}>
             <bdi>{formatDate(displayedSlot.displayDate, locale)}</bdi>
-            {selectionType === 'TIME' && (
+            {range && step === 'location' && (
               <>
-                <bdi>{formatTime(displayedSlot.displayTime, locale, '')}</bdi>
+                <ZonedTime date={displayedSlot.date} time={displayedSlot.time + '–' + slotTime(range.endSlotIndex + 1, intervalMinutes)} zone={timezone} targetZone={grouped.timezone} compact />
                 <bdi className={scheduleStyles.zone}>{grouped.timezone}</bdi>
               </>
             )}
           </p>
         )}
 
+        {step === 'schedule' && range && displayedSlot && (
+          <ConfirmationRange
+            date={displayedSlot.date}
+            times={availableDates[displayedSlot.date]}
+            start={displayedSlot.startSlotIndex}
+            range={range}
+            ranges={ranges}
+            interval={intervalMinutes}
+            zone={timezone}
+            displayZone={grouped.timezone}
+            schedule={schedule}
+            total={totalParticipants}
+            onStart={(index) => {
+              selectStart(displayedSlot.date, slotTime(index, intervalMinutes))
+              setShowAllDates(true)
+            }}
+            onEnd={setEnd}
+          />
+        )}
         <div className={styles.dialogButtons}>
           <Dialog.Cancel
             onClick={(event) => {
@@ -274,7 +312,7 @@ export default function ConfirmMeetingDialog ({
               }
               void handleConfirm()
             }}
-            disabled={isLoading || !selectedSlot || (step === 'location' && !canConfirm)}
+            disabled={isLoading || !valid || (step === 'location' && !canConfirm)}
           >
             {isLoading
               ? t('meeting.confirmDialog.confirming')

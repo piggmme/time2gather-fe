@@ -283,6 +283,8 @@
       "close": "닫기"
     },
     "confirmDialog": {
+      "fullRange": "전체 시간 가능",
+      "partialRange": "일부 시간만 가능",
       "title": "약속 확정하기",
       "description": "공동 1위 후보 {count}개 중 최종 일정을 선택하세요.",
       "noSlots": "아직 투표된 날짜가 없어요.",

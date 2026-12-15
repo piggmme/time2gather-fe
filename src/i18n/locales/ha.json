@@ -286,6 +286,8 @@
       "close": "Kusa"
     },
     "confirmDialog": {
+      "fullRange": "Suna da lokaci gaba ɗaya",
+      "partialRange": "Suna da wani ɓangaren lokaci",
       "title": "Tabbatar da Taro",
       "description": "Zaɓi jadawalin ƙarshe daga {count} daura manyan zaɓuɓɓuka.",
       "noSlots": "Har yanzu ba a zabi ranakun zabe ba.",

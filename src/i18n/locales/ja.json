@@ -286,6 +286,8 @@
       "close": "閉じる"
     },
     "confirmDialog": {
+      "fullRange": "全時間帯に参加可能",
+      "partialRange": "一部の時間のみ参加可能",
       "title": "予定を確定",
       "description": "最終的な日時を選んでください。候補数：{count}。",
       "noSlots": "まだ日付は投票されていません。",

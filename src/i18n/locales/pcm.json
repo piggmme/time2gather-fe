@@ -286,6 +286,8 @@
       "close": "Close"
     },
     "confirmDialog": {
+      "fullRange": "Fit stay from start to end",
+      "partialRange": "Fit stay for part",
       "title": "Confirm meeting",
       "description": "Pick the final date and time from these {count} top options wey tie.",
       "noSlots": "Nobody don vote for any date yet.",

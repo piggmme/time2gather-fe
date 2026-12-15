@@ -1,7 +1,8 @@
+import { confirmedRange } from './confirmedTime'
 import type { Locale } from '../i18n/config'
 import type { getTranslations } from '../i18n'
 import type { get_meetings_$meetingCode_response } from '../services/meetings'
-import { formatDate, formatTime } from './time'
+import { formatDate, formatTimeRange } from './time'
 
 export function meetingShareUrl (code: string, origin: string): URL {
   return new URL(`/meetings/${encodeURIComponent(code)}`, origin)
@@ -37,7 +38,7 @@ export function getMeetingShareContent (
     const date = labels ? formatDate(meeting.confirmedDate, labels.locale) : meeting.confirmedDate
     lines.push(`📅 ${date}`)
     const time = meeting.confirmedTime && meeting.confirmedTime !== 'ALL_DAY'
-      ? (labels ? formatTime(meeting.confirmedTime, labels.locale, labels.allDay) : meeting.confirmedTime)
+      ? (labels ? formatTimeRange(confirmedRange(meeting), labels.locale, labels.allDay) : confirmedRange(meeting))
       : null
     if (time) lines.push(`🕐 ${time} (${meeting.timezone})`)
     const location = locationVote?.confirmedLocation?.name ?? labels?.locationPending

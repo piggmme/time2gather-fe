@@ -75,34 +75,41 @@ export default function ConfirmationSchedule ({
                   {t('meeting.confirmDialog.backToRecommendations')}
                 </Button>
               )}
-              <div className={styles.dateField}>
-                <label className={styles.label} htmlFor={dateId}>{t('meeting.result.confirmedPlan.date')}</label>
-                <select
-                  id={dateId}
-                  className={`${selectStyles.Trigger} ${styles.dateSelect}`}
-                  value={selectedDate}
-                  onChange={(event) => {
-                    const slots = groups.find(group => group.date === event.target.value)?.slots
-                    const best = slots?.reduce((best, slot) => slot.count > best.count ? slot : best)
-                    if (best) onSelect(best)
-                  }}
-                >
-                  {chronologicalGroups.map(group => (
-                    <option key={group.date} value={group.date}>
-                      {formatDate(group.date, locale)}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {selectionType === 'TIME' && groups.length === 1
+                ? <div className={styles.label}>{formatDate(selectedDate, locale)}</div>
+                : (
+                    <div className={styles.dateField}>
+                      <label className={styles.label} htmlFor={dateId}>{t('meeting.result.confirmedPlan.date')}</label>
+                      <select
+                        id={dateId}
+                        className={`${selectStyles.Trigger} ${styles.dateSelect}`}
+                        value={selectedDate}
+                        onChange={(event) => {
+                          const slots = groups.find(group => group.date === event.target.value)?.slots
+                          const best = slots?.reduce((best, slot) => slot.count > best.count ? slot : best)
+                          if (best) onSelect(best)
+                        }}
+                      >
+                        {chronologicalGroups.map(group => (
+                          <option key={group.date} value={group.date}>
+                            {formatDate(group.date, locale)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
               {selectionType === 'TIME'
                 ? (
                     <fieldset className={styles.times}>
                       <legend className={styles.label}>
-                        {t('meeting.result.confirmedPlan.time')} <bdi className={styles.zone}>{timezone}</bdi>
+                        {t('createMeeting.timeRangeStep.startTime')} <bdi className={styles.zone}>{timezone}</bdi>
                       </legend>
                       <div className={styles.timeGrid}>
                         {group?.slots.map(slot => (
-                          <label key={`${slot.date}/${slot.time}`} className={styles.timeOption}>
+                          <label
+                            key={`${slot.date}/${slot.time}`}
+                            className={styles.timeOption}
+                          >
                             <input
                               type='radio'
                               name='selectedSlot'

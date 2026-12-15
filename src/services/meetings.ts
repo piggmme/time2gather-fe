@@ -151,6 +151,7 @@ export type get_meetings_$meetingCode_response = success_response<{
     confirmedDate?: string | null
     confirmedTime?: string | null
     confirmedSlotIndex?: number | null
+    confirmedEndSlotIndex?: number | null
     intervalMinutes?: number
   }
   participants: (User & { availabilityResponse?: 'NONE' | 'NEEDS_RESPONSE' | null })[]
@@ -261,6 +262,7 @@ export type post_meetings_$meetingCode_auth_anonymous_body = {
 export type put_meetings_$meetingCode_confirm_body = {
   date: string
   slotIndex: number | null
+  endSlotIndex?: number
   locationId?: string
 }
 const put_meetings_$meetingCode_confirm = async (meetingCode: string, body: put_meetings_$meetingCode_confirm_body) => {
@@ -279,6 +281,7 @@ const delete_meetings_$meetingCode_confirm = async (meetingCode: string) => {
 
 export type put_meetings_$meetingCode_confirmedTime_body = {
   time: string
+  endSlotIndex?: number
 }
 const put_meetings_$meetingCode_confirmedTime = async (
   meetingCode: string,

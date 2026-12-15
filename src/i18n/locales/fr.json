@@ -286,6 +286,8 @@
       "close": "Fermer"
     },
     "confirmDialog": {
+      "fullRange": "Disponibles tout le créneau",
+      "partialRange": "Disponibles en partie",
       "title": "Confirmer la réunion",
       "description": "Choisissez le programme final parmi les options supérieures liées {count}.",
       "noSlots": "Aucune date n'a encore été votée.",

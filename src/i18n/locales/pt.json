@@ -286,6 +286,8 @@
       "close": "Fechar"
     },
     "confirmDialog": {
+      "fullRange": "Disponíveis o tempo todo",
+      "partialRange": "Disponíveis em parte",
       "title": "Confirmar reunião",
       "description": "Escolha a programação final entre as opções superiores vinculadas {count}.",
       "noSlots": "Nenhuma data foi votada ainda.",

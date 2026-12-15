@@ -286,6 +286,8 @@
       "close": "Đóng"
     },
     "confirmDialog": {
+      "fullRange": "Rảnh toàn bộ thời gian",
+      "partialRange": "Rảnh một phần",
       "title": "Xác nhận cuộc họp",
       "description": "Chọn lịch trình cuối cùng từ các tùy chọn hàng đầu gắn liền với {count}.",
       "noSlots": "Chưa có ngày nào được bình chọn.",

@@ -73,3 +73,37 @@ export function buildConfirmationSlots (
   }
   return choices.sort((a, b) => b.count - a.count || a.date.localeCompare(b.date) || a.startSlotIndex - b.startSlotIndex)
 }
+
+export function slotTime (index: number, interval: number) {
+  const minutes = index * interval % 1440
+  return [Math.floor(minutes / 60), minutes % 60].map(n => String(n).padStart(2, '0')).join(':')
+}
+
+type Person = MeetingData['participants'][number]
+
+export function confirmationRanges (date: string, start: number, times: string[], schedule: MeetingData['schedule'], interval: number) {
+  const available = new Set(times)
+  const seen = new Map<Person['userId'], Person>()
+  let full: Person[] = []
+  const ranges = []
+  for (let i = start; i >= 0 && i * interval < 1440; i++) {
+    const key = slotTime(i, interval)
+    if (!available.has(key)) break
+    const people = schedule[date]?.[key]?.participants ?? []
+    const ids = new Set(people.map(p => p.userId))
+    for (const p of people) seen.set(p.userId, p)
+    full = i === start ? people : full.filter(p => ids.has(p.userId))
+    const shared = new Set(full.map(p => p.userId))
+    ranges.push({
+      endSlotIndex: i, full, partial: [...seen.values()].filter(p => !shared.has(p.userId)),
+      minutes: (i - start + 1) * interval,
+    })
+  }
+  return ranges
+}
+
+export function confirmedAttendance ({ meeting, schedule }: MeetingData) {
+  const { confirmedDate: date, confirmedSlotIndex: start, confirmedEndSlotIndex: end } = meeting
+  if (!date || start == null || end == null) return undefined
+  return confirmationRanges(date, start, meeting.availableDates[date] ?? [], schedule, meeting.intervalMinutes ?? 60)[end - start]
+}
