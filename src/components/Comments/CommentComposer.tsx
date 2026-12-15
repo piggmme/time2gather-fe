@@ -187,7 +187,7 @@ export default function CommentComposer ({
     <div ref={composer} data-comment-composer className={`${styles.composer} ${target || initial ? styles.inlineComposer : ''}`}>
       {target && <p className={styles.replyContext}>{label}</p>}
       <label className={styles.srOnly} htmlFor={id}>{label}</label>
-      <div className={styles.inputWrap}>
+      <div className={styles.inputWrap} data-compact={!target && !initial && !body}>
         {query && (
           <div ref={suggestions} className={styles.suggestions} id={`${id}-people`} role='listbox' aria-label={t('comments.mention')}>
             {matches.length
@@ -214,7 +214,7 @@ export default function CommentComposer ({
             id={id}
             value={body}
             maxLength={1000}
-            rows={2}
+            rows={1}
             placeholder={!target && !initial ? t('comments.placeholder') : undefined}
             disabled={busy}
             aria-describedby={`${id}-count`}
@@ -252,7 +252,7 @@ export default function CommentComposer ({
           />
         </div>
         <div className={styles.composerFooter}>
-          <span className={styles.counter} id={`${id}-count`} dir='ltr'>{body.length}/1000</span>
+          <span hidden={!body} className={styles.counter} id={`${id}-count`} dir='ltr'>{body.length}/1000</span>
           <div className={styles.actions}>
             {onCancel && <Button buttonType='ghost' disabled={busy} onClick={onCancel}>{t('common.cancel')}</Button>}
             <Button buttonType='primary' disabled={me === undefined || !body.trim() || busy} onClick={() => save()}>

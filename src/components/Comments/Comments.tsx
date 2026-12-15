@@ -19,6 +19,10 @@ import CommentReactions from './CommentReactions'
 import styles from './Comments.module.scss'
 const unique = (items: Comment[]) => [...new Map(items.map(c => [c.id, c])).values()]
 const emptyPage: CommentPage = { items: [], nextCursor: null }
+const loadReplies = (code: string, id: string) => reloadVisibleComments(
+  cursor => comments.list(code, id, cursor), Infinity, [], commentId => comments.one(code, commentId),
+)
+
 export default function Comments ({ code, onSummary }: {
   code: string
   onSummary?: (count: number, hasNew: boolean) => void
@@ -28,6 +32,7 @@ export default function Comments ({ code, onSummary }: {
   const [summary, setSummary] = useState<Summary | null>(null)
   const [roots, setRoots] = useState<CommentPage>(emptyPage)
   const [replies, setReplies] = useState<Record<string, CommentPage>>({})
+  const collapsed = useRef(new Set<string>())
   const [expanded, setExpanded] = useState<string[]>([])
   const [people, setPeople] = useState<Person[]>([])
   const [activity, setActivity] = useState<Activity[]>([])
@@ -57,7 +62,8 @@ export default function Comments ({ code, onSummary }: {
     const root = target.rootId ? await comments.one(code, target.rootId) : target
     setRoots(p => ({ ...p, items: unique([root, ...p.items.filter(c => c.id !== root.id)]) }))
     if (target.rootId) {
-      const page = await comments.list(code, target.rootId)
+      collapsed.current.delete(target.rootId)
+      const page = await loadReplies(code, target.rootId)
       setReplies(p => ({ ...p, [target.rootId!]: { ...page, items: unique([...page.items, target]).sort((a, b) => a.createdAt - b.createdAt) } }))
       setExpanded(p => [...new Set([...p, target.rootId!])])
     }
@@ -137,7 +143,7 @@ export default function Comments ({ code, onSummary }: {
               reloadVisibleComments(cursor => comments.list(code, undefined, cursor), current.roots.items.length,
                 [...current.expanded, ...(editing ? [editing.rootId || editing.id] : [])], id => comments.one(code, id)),
               Promise.all(current.expanded.map(async id => [id, await reloadVisibleComments(
-                cursor => comments.list(code, id, cursor), current.replies[id]?.items.length || 0,
+                cursor => comments.list(code, id, cursor), Infinity,
                 editing?.rootId === id ? [editing.id] : [], commentId => comments.one(code, commentId),
               )] as const)),
               comments.people(code),
@@ -195,6 +201,32 @@ export default function Comments ({ code, onSummary }: {
     }
     // Translations are read on initialization; locale changes must not discard drafts or pagination.
   }, [code, attempt, jump])
+  useEffect(() => {
+    // Only hydrate threads with replies. Limit fan-out on pages with many parents.
+    let disposed = false
+    const pending = roots.items.filter(root => root.replyCount > 0
+      && !collapsed.current.has(root.id) && !visible.current.expanded.includes(root.id))
+    const loadNext = async () => {
+      while (!disposed && pending.length) {
+        const root = pending.shift()
+        if (!root) return
+        const { id } = root
+        try {
+          const page = await loadReplies(code, id)
+          if (disposed || collapsed.current.has(id) || visible.current.expanded.includes(id)) continue
+          setReplies(previous => ({ ...previous, [id]: page }))
+          setExpanded(previous => [...new Set([...previous, id])])
+        } catch {
+          if (!disposed) setError(t('comments.failed'))
+        }
+      }
+    }
+    void loadNext()
+    void loadNext()
+    return () => {
+      disposed = true
+    }
+  }, [code, roots, attempt])
   useEffect(() => {
     if (!summary || activity.length === 0)
       return
@@ -255,7 +287,7 @@ export default function Comments ({ code, onSummary }: {
     // Read the version first. Writes during these reads remain unseen for the next poll.
     const next = await comments.summary(code)
     const page = await comments.list(code)
-    const entries = await Promise.all(expanded.map(async id => [id, await comments.list(code, id)] as const))
+    const entries = await Promise.all(expanded.map(async id => [id, await loadReplies(code, id)] as const))
     setRoots(page)
     setReplies(Object.fromEntries(entries))
     setSummary(next)
@@ -272,6 +304,7 @@ export default function Comments ({ code, onSummary }: {
     if (!comment.rootId)
       setRoots(p => ({ ...p, items: unique([comment, ...p.items.filter(c => c.id !== comment.id)]).sort((a, b) => b.createdAt - a.createdAt) }))
     else {
+      collapsed.current.delete(comment.rootId)
       setReplies(p => ({ ...p, [comment.rootId!]: { ...(p[comment.rootId!] || emptyPage), items: unique([...(p[comment.rootId!]?.items || []), comment]).sort((a, b) => a.createdAt - b.createdAt) } }))
       setExpanded(p => [...new Set([...p, comment.rootId!])])
     }
@@ -279,7 +312,7 @@ export default function Comments ({ code, onSummary }: {
       if (comment.rootId) {
         const root = await comments.one(code, comment.rootId)
         setRoots(p => ({ ...p, items: p.items.map(c => c.id === root.id ? root : c) }))
-        const page = await comments.list(code, comment.rootId)
+        const page = await loadReplies(code, comment.rootId)
         setReplies(p => ({ ...p, [comment.rootId!]: { ...page, items: unique([...page.items, comment]).sort((a, b) => a.createdAt - b.createdAt) } }))
       }
       setSummary(await comments.summary(code))
@@ -287,12 +320,14 @@ export default function Comments ({ code, onSummary }: {
     })
   }
   const toggleReplies = (id: string) => run(async () => {
-    if (expanded.includes(id))
+    if (expanded.includes(id)) {
+      collapsed.current.add(id)
       setExpanded(p => p.filter(v => v !== id))
-    else {
-      const page = await comments.list(code, id)
+    } else {
+      const page = await loadReplies(code, id)
+      collapsed.current.delete(id)
       setReplies(p => ({ ...p, [id]: page }))
-      setExpanded(p => [...p, id])
+      setExpanded(p => [...new Set([...p, id])])
     }
   })
   const reactionSaved = (comment: Comment) => {
@@ -310,6 +345,9 @@ export default function Comments ({ code, onSummary }: {
     })
     return [...parts, comment.body.slice(offset)]
   }
+  const today = new Date().toDateString()
+  const time = new Intl.DateTimeFormat(intlLocale(locale), { timeStyle: 'short' })
+  const dateTime = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'medium', timeStyle: 'short' })
   const renderComment = (comment: Comment) => (
     <article key={comment.id} id={`comment-${comment.id}`} tabIndex={-1} className={styles.comment}>
       <div className={styles.commentHeader}>
@@ -317,8 +355,10 @@ export default function Comments ({ code, onSummary }: {
         <div className={styles.author}>
           <bdi>{comment.author?.name}</bdi>
           {comment.author?.host && <HostBadge label={t('comments.host')} />}
-          <time dateTime={new Date(comment.createdAt).toISOString()}>{new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'medium', timeStyle: 'short' }).format(comment.createdAt)}</time>
-          {comment.edited && <span>{t('comments.edited')}</span>}
+          <time dateTime={new Date(comment.createdAt).toISOString()} title={dateTime.format(comment.createdAt)}>
+            {(new Date(comment.createdAt).toDateString() === today ? time : dateTime).format(comment.createdAt)}
+          </time>
+          {comment.edited && <span className={styles.edited}>{t('comments.edited')}</span>}
         </div>
         <details
           className={styles.menu}
@@ -354,7 +394,7 @@ export default function Comments ({ code, onSummary }: {
         </details>
       </div>
       {comment.status === 'ACTIVE'
-        ? <>{comment.replyTo && <p className={styles.meta}>{t('comments.replyTo', { name: comment.replyTo.name })}</p>}<p className={styles.body} dir='auto'>{renderBody(comment)}</p></>
+        ? <>{comment.replyTo && comment.replyToId !== comment.rootId && <p className={styles.meta}>{t('comments.replyTo', { name: comment.replyTo.name })}</p>}<p className={styles.body} dir='auto'>{renderBody(comment)}</p></>
         : <p className={styles.meta}>{t(comment.status === 'HIDDEN' ? 'comments.hidden' : 'comments.deleted')}</p>}
       {((comment.status === 'ACTIVE' && editor?.comment.id !== comment.id)
         || (!comment.rootId && (comment.replyCount > 0 || expanded.includes(comment.id)))) && (
@@ -371,24 +411,24 @@ export default function Comments ({ code, onSummary }: {
                 >{t('comments.reply')}
                 </Button>
               )}
-              {!comment.rootId && (comment.replyCount > 0 || expanded.includes(comment.id)) && (
-                <button
-                  type='button'
-                  className={styles.repliesToggle}
-                  disabled={busy}
-                  aria-expanded={expanded.includes(comment.id)}
-                  aria-controls={`comment-replies-${comment.id}`}
-                  onClick={() => toggleReplies(comment.id)}
-                >
-                  <span>{t(expanded.includes(comment.id) ? 'comments.collapse' : 'comments.replies', { count: comment.replyCount })}</span>
-                  {expanded.includes(comment.id) ? <ChevronUpIcon aria-hidden='true' /> : <ChevronDownIcon aria-hidden='true' />}
-                  {activity.some(a => a.rootId === comment.id) && <span className={styles.badge}>{t('comments.newReply')}</span>}
-                </button>
-              )}
             </div>
           )}
           {comment.status === 'ACTIVE' && editor?.comment.id !== comment.id && (
             <CommentReactions code={code} comment={comment} viewerId={summary?.viewerId} onChanged={reactionSaved} />
+          )}
+          {!comment.rootId && (comment.replyCount > 5 || (comment.replyCount > 0 && collapsed.current.has(comment.id))) && (
+            <button
+              type='button'
+              className={styles.repliesToggle}
+              disabled={busy}
+              aria-expanded={expanded.includes(comment.id)}
+              aria-controls={`comment-replies-${comment.id}`}
+              onClick={() => toggleReplies(comment.id)}
+            >
+              <span>{t(expanded.includes(comment.id) ? 'comments.collapse' : 'comments.replies', { count: comment.replyCount })}</span>
+              {expanded.includes(comment.id) ? <ChevronUpIcon aria-hidden='true' /> : <ChevronDownIcon aria-hidden='true' />}
+              {activity.some(a => a.rootId === comment.id) && <span className={styles.badge}>{t('comments.newReply')}</span>}
+            </button>
           )}
         </div>
       )}
@@ -414,13 +454,12 @@ export default function Comments ({ code, onSummary }: {
   )
   return (
     <section ref={section} id='comments' className={styles.section} dir={localeMeta[locale].dir} aria-labelledby='comments-title'>
-      <h2 id='comments-title'>{t('comments.title')}{summary && <> <span>{summary.count}</span></>}</h2>
+      <h2 id='comments-title'>{t('comments.title')}{summary && <> <span>({summary.count})</span></>}</h2>
       {activity.some(a => a.mentioned) && (
         <div className={styles.newActivity}>
           {activity.filter(a => a.mentioned).map(a => <Button key={a.id} buttonType='ghost' disabled={busy} onClick={() => run(() => jump(a.id))}>{t('comments.mentioned')}</Button>)}
         </div>
       )}
-      <CommentComposer code={code} people={people} onSaved={saved} />
       {notice && <p role='status'>{notice}</p>}
       {error && <div role='alert'><p className={styles.error}>{error}</p><Button disabled={busy} onClick={() => setAttempt(a => a + 1)}>{t('comments.retry')}</Button></div>}
       <div aria-busy={initialListPending}>
@@ -455,6 +494,7 @@ export default function Comments ({ code, onSummary }: {
           </Button>
         )}
       </div>
+      <CommentComposer code={code} people={people} onSaved={saved} />
       <Dialog.Root
         open={!!removing}
         onOpenChange={(open) => {

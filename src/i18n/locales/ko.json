@@ -762,7 +762,7 @@
   "comments": {
     "title": "코멘트",
     "placeholder": "약속에 대해 이야기해 보세요",
-    "reply": "답글 달기",
+    "reply": "답글",
     "replyTo": "{name}님에게 답글",
     "replies": "답글 {count}개",
     "collapse": "답글 접기",

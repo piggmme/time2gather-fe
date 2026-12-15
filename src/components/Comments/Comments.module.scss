@@ -30,7 +30,7 @@
   textarea, .highlightText {
     display: block;
     width: 100%;
-    min-height: 72px;
+    min-height: 44px;
     max-height: 240px;
     box-sizing: border-box;
     resize: none;
@@ -70,7 +70,7 @@
   position: relative;
   min-width: 0;
   border: 1px solid $c-gray;
-  border-radius: $radius-sm;
+  border-radius: surfaces.$control-radius;
   background: $c-white;
   transition: border-color $transition-fast, box-shadow $transition-fast;
   &:hover { border-color: $c-gray-dark; }
@@ -87,6 +87,14 @@
   flex-wrap: wrap;
   padding-block: 0 $spacing-sm;
   padding-inline: $spacing-md $spacing-sm;
+}
+.inputWrap[data-compact='true'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  .textareaShell { flex: 1 1 150px; }
+  .composerFooter { padding: $spacing-xs; margin-inline-start: auto; max-width: 100%; }
+  .actions > button { padding-inline: $spacing-md; }
 }
 .counter {
   color: $c-gray-darkest;
@@ -129,16 +137,25 @@
   small { color: $c-gray-darkest; }
   p { padding: $spacing-sm; }
 }
-.thread { padding-block: $spacing-base; }
+.thread { padding-block-end: $spacing-md; }
+.thread + .thread { border-block-start: 1px solid surfaces.$section-line; padding-block-start: $spacing-md; }
+.comment > .body, .comment > .meta, .commentActions { margin-inline-start: 40px; }
+.comment > .body { margin-block: 0; }
+.comment .author .edited, .comment .author time { color: $c-gray-darkest; font-size: $font-size-xs; }
+.comment .author { padding-block: 2px; overflow-wrap: anywhere; }
+.commentActions { column-gap: 0; }
+.replyActions > button[data-reply-trigger] { justify-content: flex-start; padding-inline: 0 $spacing-sm; }
+.commentActions > .repliesToggle { padding-inline: $spacing-sm; font-size: $font-size-sm; }
+
 .comment { min-width: 0; scroll-margin-block-start: 90px; padding-block: $spacing-sm;
-  &:focus { outline: 2px solid $primary-color; outline-offset: 3px; border-radius: $radius-base; }
+  &:focus-visible { outline: 2px solid $primary-color; outline-offset: 3px; border-radius: $radius-base; }
 }
 .commentHeader { display: flex; align-items: flex-start; gap: $spacing-sm; }
 .commentActions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: $spacing-xs;
+  row-gap: $spacing-xs;
 }
 .replyActions {
   display: inline-flex;
@@ -184,7 +201,37 @@
   mark { color: $primary-color-hover; background: $primary-color-soft; border-radius: 3px; }
 }
 .meta { font-size: $font-size-sm; overflow-wrap: anywhere; margin-block: 4px; }
-.replies { margin-inline-start: 20px; padding-inline-start: 16px; border-inline-start: 1px solid surfaces.$section-line; }
+.replies {
+  margin-inline-start: 40px;
+  > .comment:has(> .body + .commentActions):not(:has([aria-pressed])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    > .commentHeader, > .meta { grid-column: 1 / -1; }
+    > .body { grid-column: 1; min-width: 0; align-self: center; }
+    > .commentActions { grid-column: 2; margin-inline-start: 0; align-self: start; }
+  }
+  > .comment {
+    position: relative;
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: -25px;
+      inset-block-start: -8px;
+      width: 17px;
+      height: 32px;
+      border-inline-start: 1px solid surfaces.$section-line;
+      border-block-end: 1px solid surfaces.$section-line;
+      border-end-start-radius: 10px;
+    }
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: -25px;
+      inset-block: 0 8px;
+      border-inline-start: 1px solid surfaces.$section-line;
+    }
+  }
+}
 .menu { position: relative; flex-shrink: 0;
   summary { cursor: pointer; list-style: none; min-width: 44px; display: flex; align-items: center; justify-content: center;
     &::-webkit-details-marker { display: none; }
@@ -225,7 +272,6 @@
 }
 
 @media (max-width: 699px) {
-  .replies { margin-inline-start: 12px; padding-inline-start: 12px; }
   .section textarea { font-size: 16px; }
 }
 

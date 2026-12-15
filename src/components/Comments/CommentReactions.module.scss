@@ -26,6 +26,8 @@
 }
 .emoji { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; font-size: 20px; line-height: 1; }
 .iconButton { @include controls.button(icon); background: transparent; border-color: transparent; position: relative; padding: 10px; > svg { width: 20px; height: 20px; } }
+.tools > .iconButton:first-child { justify-content: flex-start; padding-inline: $spacing-xs 0; }
+.tools > .iconButton:first-child .plus { inset-inline-start: 21px; inset-inline-end: auto; }
 .plus { font-size: 12px; position: absolute; inset-inline-end: 5px; inset-block-start: 2px; }
 .picker {
   display: grid;
