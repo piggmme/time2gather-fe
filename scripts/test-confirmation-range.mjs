@@ -83,6 +83,8 @@ try {
           }
           await page.evaluate(() => document.fonts.ready)
           const dialog = page.locator('[role=alertdialog], [role=dialog]').last()
+          // The mobile sheet starts 24px below its final position.
+          await dialog.evaluate(e => Promise.all(e.getAnimations().map(animation => animation.finished)).then(() => undefined))
           if (output && sample) await page.screenshot({ path: `${output}/${launcher.name()}-${locale}-${width}.png` })
           expect(await dialog.evaluate(e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().bottom <= innerHeight)).toBe(true)
           if (withLocation) {
