@@ -423,6 +423,8 @@
         "allHeadline": "ทั้ง {count} คน{availability}",
         "allHeadlineHighlight": "ว่างพร้อมกัน",
         "allDates": "วันที่ทั้ง {count} คนสะดวก",
+        "bothDates": "วันที่ทั้งสองคนสะดวก",
+        "bothTimes": "เวลาที่ทั้งสองคนสะดวก",
         "allTimes": "เวลาที่ทั้ง {count} คนสะดวก",
         "partial": "พบกันได้มากที่สุด {count} คน",
       "partialCount": "มีผู้ว่างสูงสุด {count} คนจาก {total} คน",

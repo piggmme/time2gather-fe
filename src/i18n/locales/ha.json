@@ -423,6 +423,8 @@
         "allHeadline": "Duka mutane {count} {availability}",
         "allHeadlineHighlight": "suna iya zuwa",
         "allDates": "Ranakun da suka dace da kowa ({count})",
+        "bothDates": "Ranakun da suka dace da su duka biyun",
+        "bothTimes": "Lokutan da suka dace da su duka biyun",
         "allTimes": "Lokutan da suka dace da kowa ({count})",
         "partial": "Mutane har {count} za su iya haɗuwa",
       "partialCount": "A mafi yawa mutane {count} daga cikin {total} ne za su iya halarta",

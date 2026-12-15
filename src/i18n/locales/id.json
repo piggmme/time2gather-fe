@@ -423,6 +423,8 @@
         "allHeadline": "Semua {count} peserta {availability}",
         "allHeadlineHighlight": "bisa hadir",
         "allDates": "Tanggal yang cocok untuk semua ({count} orang)",
+        "bothDates": "Tanggal yang cocok untuk keduanya",
+        "bothTimes": "Waktu yang cocok untuk keduanya",
         "allTimes": "Waktu yang cocok untuk semua ({count} orang)",
         "partial": "Maksimal {count} orang bisa bertemu",
       "partialCount": "Maksimal {count} dari {total} orang tersedia",

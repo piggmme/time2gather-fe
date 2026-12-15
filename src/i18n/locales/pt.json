@@ -423,6 +423,8 @@
         "allHeadline": "Os {count} participantes {availability}",
         "allHeadlineHighlight": "estão disponíveis",
         "allDates": "Datas que funcionam para todos ({count})",
+        "bothDates": "Datas que funcionam para ambos",
+        "bothTimes": "Horários que funcionam para ambos",
         "allTimes": "Horários que funcionam para todos ({count})",
         "partial": "Até {count} pessoas podem se encontrar",
       "partialCount": "Até {count} de {total} pessoas estão disponíveis",

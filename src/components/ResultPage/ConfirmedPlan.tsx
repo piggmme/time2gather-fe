@@ -16,11 +16,12 @@ import ZonedTime from '../Timezone/ZonedTime'
 import styles from './ConfirmedPlan.module.scss'
 
 export default function ConfirmedPlan ({
-  data, resultZone, availableCount, children, onMeetingUpdated,
+  data, resultZone, availableCount, commentShortcut, children, onMeetingUpdated,
 }: {
   data: get_meetings_$meetingCode_response['data']
   resultZone: string
   availableCount: number
+  commentShortcut?: ReactNode
   children: ReactNode
   onMeetingUpdated?: () => void
 }) {
@@ -96,6 +97,7 @@ export default function ConfirmedPlan ({
             {t('meeting.result.confirmedPlan.addTimeTitle')}
           </button>
         )}
+        {commentShortcut}
       </div>
       {isHost && (
         <form

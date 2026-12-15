@@ -423,6 +423,8 @@
         "allHeadline": "{count}人{availability}",
         "allHeadlineHighlight": "全員が参加できます",
         "allDates": "{count}人全員が参加できる日",
+        "bothDates": "2人とも参加できる日",
+        "bothTimes": "2人とも参加できる時間",
         "allTimes": "{count}人全員が参加できる時間",
         "partial": "最大{count}人が参加できます",
       "partialCount": "{total}人中、最大{count}人が参加できます",

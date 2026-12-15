@@ -423,6 +423,8 @@
         "allHeadline": "మొత్తం {count} మంది {availability}",
         "allHeadlineHighlight": "అందుబాటులో ఉన్నారు",
         "allDates": "అందరికీ అనుకూలమైన తేదీలు ({count} మంది)",
+        "bothDates": "ఇద్దరికీ అనుకూలమైన తేదీలు",
+        "bothTimes": "ఇద్దరికీ అనుకూలమైన సమయాలు",
         "allTimes": "అందరికీ అనుకూలమైన సమయాలు ({count} మంది)",
         "partial": "గరిష్ఠంగా {count} మంది కలుసుకోవచ్చు",
       "partialCount": "{total} మందిలో గరిష్ఠంగా {count} మంది అందుబాటులో ఉన్నారు",

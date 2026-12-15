@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react'
+import { type ReactNode, useId, useMemo, useState } from 'react'
 import { useStore } from '@nanostores/react'
 import { HiChevronDown, HiOutlineCalendar } from 'react-icons/hi'
 import { $me } from '../../stores/me'
@@ -13,7 +13,8 @@ import styles from './DecisionSummary.module.scss'
 
 type MeetingData = get_meetings_$meetingCode_response['data']
 
-export default function DecisionSummary ({ data, displayZone, onOpenAvailability }: {
+export default function DecisionSummary ({ data, displayZone, commentShortcut, onOpenAvailability }: {
+  commentShortcut?: ReactNode
   data: MeetingData
   displayZone: string
   onOpenAvailability: (userId: number) => void
@@ -36,8 +37,11 @@ export default function DecisionSummary ({ data, displayZone, onOpenAvailability
     else optionGroups.set(groupKey, [option])
   }
   const hasOptions = options.length > 0
+  const allKey = model.maxCount === 2
+    ? dateOnly ? 'bothDates' : 'bothTimes'
+    : dateOnly ? 'allDates' : 'allTimes'
   const title = model.state === 'all'
-    ? t(dateOnly ? 'meeting.result.decision.allDates' : 'meeting.result.decision.allTimes', { count: model.maxCount })
+    ? t(`meeting.result.decision.${allKey}`, { count: model.maxCount })
     : model.state === 'partial'
       ? t('meeting.result.decision.partialCount', { total: model.total, count: model.maxCount })
       : model.state === 'pending'
@@ -89,9 +93,10 @@ export default function DecisionSummary ({ data, displayZone, onOpenAvailability
     <section className={styles.Summary} data-decision-state={model.state} aria-labelledby={`${id}-title`}>
       <div className={styles.Header}>
         <div className={styles.Heading}>
+          <h2 id={`${id}-title`} className={styles.Title}>{title}</h2>
           <div className={styles.Headline}>
-            <h2 id={`${id}-title`} className={styles.Title}>{title}</h2>
             <span className={styles.Status}>{t('meeting.result.actions.inProgress')}</span>
+            {commentShortcut}
           </div>
           {model.state === 'partial' && (
             <p className={styles.Basis}>{t('meeting.result.decision.peopleHint')}</p>

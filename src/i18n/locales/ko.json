@@ -425,6 +425,8 @@
         "allHeadline": "{count}명 {availability}",
         "allHeadlineHighlight": "모두 가능해요",
         "allDates": "{count}명 모두 가능한 날짜",
+        "bothDates": "2명 모두 가능한 날짜",
+        "bothTimes": "2명 모두 가능한 시간",
         "allTimes": "{count}명 모두 가능한 시간",
         "partial": "최대 {count}명이 만날 수 있어요",
       "partialCount": "{total}명 중 최대 {count}명이 가능해요",

@@ -423,6 +423,8 @@
         "allHeadline": "सभी {count} लोग {availability}",
         "allHeadlineHighlight": "उपलब्ध हैं",
         "allDates": "सभी {count} लोगों के लिए अनुकूल तारीखें",
+        "bothDates": "दोनों के लिए अनुकूल तारीखें",
+        "bothTimes": "दोनों के लिए अनुकूल समय",
         "allTimes": "सभी {count} लोगों के लिए अनुकूल समय",
         "partial": "अधिकतम {count} लोग मिल सकते हैं",
       "partialCount": "{total} में से अधिकतम {count} लोग उपलब्ध हैं",

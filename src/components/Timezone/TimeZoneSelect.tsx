@@ -10,7 +10,7 @@ import { getTimeZoneOptions, searchTimeZones } from '../../utils/timezoneSearch'
 import styles from './Timezone.module.scss'
 
 export default function TimeZoneSelect ({
-  value, onChange, label, description, valueSuffix, field = false, compact = false,
+  value, onChange, label, description, valueSuffix, field = false, compact = false, hideTriggerLabel = false,
 }: {
   value: string
   onChange: (zone: string) => void
@@ -18,6 +18,7 @@ export default function TimeZoneSelect ({
   description?: string
   field?: boolean
   compact?: boolean
+  hideTriggerLabel?: boolean
   valueSuffix?: string
 }) {
   const { t, locale } = useTranslation()
@@ -85,7 +86,7 @@ export default function TimeZoneSelect ({
       title={`${value.replaceAll('_', ' ')} · ${selectedOption?.description ?? ''}`}
     >
       {!field && <ClockIcon aria-hidden='true' />}
-      {!field && <span className={compact ? styles.compactLabel : styles.triggerLabel}>{title}</span>}
+      {!field && !hideTriggerLabel && <span className={compact ? styles.compactLabel : styles.triggerLabel}>{title}</span>}
       <bdi className={styles.triggerValue}>{city}</bdi>
       {valueSuffix && <bdi className={styles.triggerOffset}>{valueSuffix}</bdi>}
       <ChevronDownIcon className={styles.chevron} aria-hidden='true' />

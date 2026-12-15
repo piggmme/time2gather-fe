@@ -423,6 +423,8 @@
         "allHeadline": "{count}人{availability}",
         "allHeadlineHighlight": "全部有空",
         "allDates": "全部{count}人都方便的日期",
+        "bothDates": "两人都方便的日期",
+        "bothTimes": "两人都方便的时间",
         "allTimes": "全部{count}人都方便的时间",
         "partial": "最多有{count}人可以参加",
       "partialCount": "{total} 人中最多有 {count} 人有空",

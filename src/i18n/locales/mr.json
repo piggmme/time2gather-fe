@@ -423,6 +423,8 @@
         "allHeadline": "सर्व {count} जण {availability}",
         "allHeadlineHighlight": "उपलब्ध आहेत",
         "allDates": "सर्वांसाठी सोयीच्या तारखा ({count} जण)",
+        "bothDates": "दोघांसाठी सोयीच्या तारखा",
+        "bothTimes": "दोघांसाठी सोयीच्या वेळा",
         "allTimes": "सर्वांसाठी सोयीच्या वेळा ({count} जण)",
         "partial": "जास्तीत जास्त {count} जण भेटू शकतात",
       "partialCount": "{total} पैकी जास्तीत जास्त {count} जण उपलब्ध आहेत",

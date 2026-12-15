@@ -423,6 +423,8 @@
         "allHeadline": "Les {count} participants {availability}",
         "allHeadlineHighlight": "sont disponibles",
         "allDates": "Dates qui conviennent à tout le monde ({count})",
+        "bothDates": "Dates qui conviennent aux deux participants",
+        "bothTimes": "Horaires qui conviennent aux deux participants",
         "allTimes": "Horaires qui conviennent à tout le monde ({count})",
         "partial": "Jusqu’à {count} personnes peuvent se retrouver",
       "partialCount": "Au maximum {count} personnes sur {total} sont disponibles",

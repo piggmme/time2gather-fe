@@ -423,6 +423,8 @@
         "allHeadline": "Alle {count} {availability}",
         "allHeadlineHighlight": "haben Zeit",
         "allDates": "Termine, an denen alle {count} Zeit haben",
+        "bothDates": "Termine für beide",
+        "bothTimes": "Uhrzeiten für beide",
         "allTimes": "Uhrzeiten, zu denen alle {count} Zeit haben",
         "partial": "Bis zu {count} Personen können teilnehmen",
       "partialCount": "Bis zu {count} von {total} Personen haben Zeit",

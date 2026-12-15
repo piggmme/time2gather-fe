@@ -423,6 +423,8 @@
         "allHeadline": "{count} kişinin hepsi {availability}",
         "allHeadlineHighlight": "uygun",
         "allDates": "Herkese uygun tarihler ({count} kişi)",
+        "bothDates": "İki kişiye de uygun tarihler",
+        "bothTimes": "İki kişiye de uygun saatler",
         "allTimes": "Herkese uygun saatler ({count} kişi)",
         "partial": "En fazla {count} kişi buluşabilir",
       "partialCount": "{total} kişiden en fazla {count} kişi uygun",

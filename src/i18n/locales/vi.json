@@ -423,6 +423,8 @@
         "allHeadline": "Cả {count} người {availability}",
         "allHeadlineHighlight": "đều rảnh",
         "allDates": "Ngày phù hợp với tất cả {count} người",
+        "bothDates": "Ngày phù hợp với cả hai",
+        "bothTimes": "Giờ phù hợp với cả hai",
         "allTimes": "Giờ phù hợp với tất cả {count} người",
         "partial": "Tối đa {count} người có thể gặp nhau",
       "partialCount": "Tối đa {count} trong số {total} người có thể tham gia",

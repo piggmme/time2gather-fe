@@ -423,6 +423,8 @@
         "allHeadline": "All {count} people {availability}",
         "allHeadlineHighlight": "fit come",
         "allDates": "Dates wey work for everybody ({count})",
+        "bothDates": "Dates wey work for the two of una",
+        "bothTimes": "Times wey work for the two of una",
         "allTimes": "Times wey work for everybody ({count})",
         "partial": "Up to {count} people fit meet",
       "partialCount": "Up to {count} out of {total} people fit make am",

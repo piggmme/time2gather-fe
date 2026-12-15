@@ -13,12 +13,14 @@
 
 .Summary { display: grid; gap: $spacing-base; min-width: 0; padding-block-start: $spacing-sm; }
 .Header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: $spacing-md; }
-.Heading { min-width: 0; }
+.Heading { min-width: 0; width: 100%; }
 .Headline {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: $spacing-xs $spacing-md;
+  align-items: center;
+  min-block-size: 44px;
+  margin-block-end: -$spacing-sm;
+  gap: 0 $spacing-md;
 }
 
 .Status {
@@ -47,7 +49,7 @@
   max-width: 100%;
   min-width: 0;
   color: var(--decision-ink);
-  font-size: $font-size-2xl;
+  font-size: $font-size-xl;
   font-weight: $font-weight-bold;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -88,7 +90,7 @@
   padding: 7px $spacing-md;
   border-block-end: 1px solid var(--result-group-border);
   background: color-mix(in srgb, var(--decision-accent) 7%, #{$c-white});
-  color: color-mix(in srgb, var(--decision-accent) 55%, var(--decision-ink));
+  color: var(--decision-ink);
   font-size: 14px;
   font-weight: $font-weight-bold;
   overflow-wrap: anywhere;

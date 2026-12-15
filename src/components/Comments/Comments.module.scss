@@ -198,13 +198,21 @@
 .newActivity { display: flex; flex-direction: column; gap: $spacing-sm; margin-block-end: $spacing-base; }
 .badge { color: $primary-color-hover; font-size: $font-size-sm; margin-inline-start: 6px; }
 .shortcut {
-  display: grid;
-  place-items: center;
-  inline-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-xs;
+  min-inline-size: 44px;
+  max-inline-size: 100%;
+  margin-inline-start: auto;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  overflow-wrap: anywhere;
   min-block-size: 44px;
   color: var(--comment-shortcut-ink);
   border-radius: surfaces.$control-radius;
 
+  svg { flex: none; }
   @media (hover: hover) {
     &:hover { background: var(--comment-shortcut-hover); }
   }

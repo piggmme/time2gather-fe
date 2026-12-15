@@ -95,8 +95,9 @@ export default function MeetingLiveView ({ initialData, shareLabels }: { initial
         onMeetingUpdated={requestRefresh}
         onTabChange={setActiveTab}
         commentShortcut={commentCount > 0 && (
-          <a className={commentStyles.shortcut} href='#comments' aria-label={t('comments.title')}>
-            <HiOutlineChatAlt2 size={20} aria-hidden='true' />
+          <a className={commentStyles.shortcut} href='#comments'>
+            <HiOutlineChatAlt2 size={18} aria-hidden='true' />
+            <span>{t('comments.title')} ({commentCount})</span>
           </a>
         )}
         comments={<Comments code={meetingData.meeting.code} onSummary={onCommentSummary} />}

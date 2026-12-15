@@ -121,11 +121,11 @@ export default function ResultContent ({
         <div className={styles.ResultHeader}>
           {meetingData.meeting.selectionType === 'TIME' && (
             <div className={styles.ResultTimezone}>
-              <TimeZoneSelect value={resultZone} onChange={setDisplayZone} label={t('timezone.display')} valueSuffix={zoneOffsets} />
+              <TimeZoneSelect value={resultZone} onChange={setDisplayZone} label={t('timezone.display')} hideTriggerLabel valueSuffix={zoneOffsets ? `(${zoneOffsets})` : undefined} />
               {!projection && displayZone !== resultZone && <p role='status'>{t('timezone.overlap')}</p>}
             </div>
           )}
-          <Tabs.List aria-label={t('meeting.result.tabs.summary')} trailing={activeTab === 'summary' ? commentShortcut : undefined}>
+          <Tabs.List aria-label={t('meeting.result.tabs.summary')} resultNavigation>
             <Tabs.Trigger value='summary'>
               {t(isConfirmed ? 'meeting.result.tabs.confirmed' : 'meeting.result.tabs.summary')}
             </Tabs.Trigger>
@@ -144,6 +144,7 @@ export default function ResultContent ({
         </div>
         <div className={styles.ResultPanels}>
           <SummaryContent
+            commentShortcut={commentShortcut}
             meetingData={meetingData}
             resultZone={resultZone}
             onMeetingUpdated={onMeetingUpdated}
@@ -184,6 +185,7 @@ export default function ResultContent ({
 
 // 요약 탭 컴포넌트
 function SummaryContent ({
+  commentShortcut,
   meetingData,
   resultZone,
   onMeetingUpdated,
@@ -191,6 +193,7 @@ function SummaryContent ({
 }: {
   meetingData: get_meetings_$meetingCode_response['data']
   resultZone: string
+  commentShortcut?: ReactNode
   onMeetingUpdated?: () => void
   onOpenAvailability: OpenAvailability
 }) {
@@ -215,13 +218,14 @@ function SummaryContent ({
     <Tabs.Content value='summary'>
       <div className={styles.AISummaryContainer}>
         {meetingData.meeting.confirmedDate && (
-          <ConfirmedPlan data={meetingData} resultZone={resultZone} availableCount={confirmedParticipants.length} onMeetingUpdated={onMeetingUpdated}>
+          <ConfirmedPlan commentShortcut={commentShortcut} data={meetingData} resultZone={resultZone} availableCount={confirmedParticipants.length} onMeetingUpdated={onMeetingUpdated}>
             <AttendanceGroups participants={meetingData.participants} selected={confirmedParticipants} />
           </ConfirmedPlan>
         )}
 
         {!meetingData.meeting.confirmedDate && (
           <DecisionSummary
+            commentShortcut={commentShortcut}
             data={meetingData}
             displayZone={resultZone}
             onOpenAvailability={onOpenAvailability}

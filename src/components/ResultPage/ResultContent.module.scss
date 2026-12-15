@@ -554,9 +554,9 @@
     pointer-events: none;
   }
 
-  .ResultLayout[data-voting-summary='true'] {
+  .ResultLayout[data-has-actions='true'][data-calendar-view='false'][data-voting-summary='true'] {
     .ResultActions { grid-row: 2 / span 2; padding-block-start: $spacing-sm; }
-    &::before { grid-row: 2; }
+    &::before { grid-row: 2; margin-block-start: $spacing-sm; }
   }
 
   .ResultLayout[data-calendar-view='true'] {

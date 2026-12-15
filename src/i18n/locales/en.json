@@ -422,8 +422,10 @@
       "decision": {
         "allHeadline": "All {count} {availability}",
         "allHeadlineHighlight": "can attend",
-        "allDates": "Dates that work for everyone ({count})",
-        "allTimes": "Times that work for everyone ({count})",
+        "allDates": {"one": "Dates for {count} participant", "other": "Dates for all {count}"},
+        "bothDates": "Dates for both participants",
+        "bothTimes": "Times for both participants",
+        "allTimes": {"one": "Times for {count} participant", "other": "Times for all {count}"},
         "partial": "Up to {count} can meet",
       "partialCount": "Up to {count} of {total} people are available",
       "peopleHint": "Select a schedule to see who is available.",

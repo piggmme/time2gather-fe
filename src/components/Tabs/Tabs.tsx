@@ -1,16 +1,16 @@
 import { Tabs as TabsRa } from 'radix-ui'
 import type { TabsProps, TabsListProps, TabsTriggerProps, TabsContentProps } from '@radix-ui/react-tabs'
 import { useRef, useEffect, useCallback, useState } from 'react'
-import type { ReactNode } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from '@radix-ui/react-icons'
 import { useTranslation } from '../../hooks/useTranslation'
 import styles from './Tabs.module.scss'
 
 const TabsRoot = (props: TabsProps) => <TabsRa.Root {...props} className={styles.Root} />
-const TabsList = ({ trailing, ...props }: TabsListProps & { trailing?: ReactNode }) => {
+const TabsList = ({ resultNavigation, ...props }: TabsListProps & { resultNavigation?: boolean }) => {
   const ref = useRef<HTMLDivElement>(null)
   const scrollButton = useRef<HTMLButtonElement>(null)
   const [overflow, setOverflow] = useState(false)
+  const [atEnd, setAtEnd] = useState(false)
   const { t, locale } = useTranslation()
   const rtl = ['ar', 'ar-EG', 'ur'].includes(locale)
   useEffect(() => {
@@ -20,15 +20,20 @@ const TabsList = ({ trailing, ...props }: TabsListProps & { trailing?: ReactNode
       // Measure the space tabs would have without the scroll button itself.
       const availableWidth = list.clientWidth + (scrollButton.current?.offsetWidth ?? 0)
       setOverflow(list.scrollWidth > availableWidth + 1)
+      setAtEnd(Math.abs(list.scrollLeft) >= list.scrollWidth - list.clientWidth - 2)
     }
     const observer = new ResizeObserver(update)
     observer.observe(list)
     for (const child of list.children) observer.observe(child)
     update()
-    return () => observer.disconnect()
+    list.addEventListener('scroll', update)
+    return () => {
+      observer.disconnect()
+      list.removeEventListener('scroll', update)
+    }
   }, [locale, props.children])
   return (
-    <div className={styles.ListFrame}>
+    <div className={styles.ListFrame} data-result={resultNavigation} data-fade={resultNavigation && overflow && !atEnd}>
       <TabsRa.List {...props} ref={ref} className={styles.List} />
       {overflow && (
         <button
@@ -49,7 +54,6 @@ const TabsList = ({ trailing, ...props }: TabsListProps & { trailing?: ReactNode
           {rtl ? <ChevronLeftIcon aria-hidden='true' /> : <ChevronRightIcon aria-hidden='true' />}
         </button>
       )}
-      {trailing && <div className={styles.Trailing}>{trailing}</div>}
     </div>
   )
 }

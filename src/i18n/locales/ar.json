@@ -439,6 +439,8 @@
         "allHeadline": "المشاركون الـ{count} {availability}",
         "allHeadlineHighlight": "متاحون جميعًا",
         "allDates": "التواريخ المناسبة للجميع ({count})",
+        "bothDates": "التواريخ المناسبة لكليهما",
+        "bothTimes": "الأوقات المناسبة لكليهما",
         "allTimes": "الأوقات المناسبة للجميع ({count})",
         "partial": "يمكن أن يجتمع {count} أشخاص كحد أقصى",
       "partialCount": "يمكن حضور {count} من أصل {total} كحد أقصى",

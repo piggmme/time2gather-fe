@@ -423,6 +423,8 @@
         "allHeadline": "Los {count} participantes {availability}",
         "allHeadlineHighlight": "están disponibles",
         "allDates": "Fechas que les vienen bien a todos ({count})",
+        "bothDates": "Fechas que les vienen bien a ambos",
+        "bothTimes": "Horas que les vienen bien a ambos",
         "allTimes": "Horas que les vienen bien a todos ({count})",
         "partial": "Pueden reunirse hasta {count} personas",
       "partialCount": "Hasta {count} de {total} personas están disponibles",

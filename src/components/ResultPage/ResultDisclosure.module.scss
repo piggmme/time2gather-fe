@@ -88,7 +88,7 @@
 .Chevron {
   width: 16px;
   height: 16px;
-  color: $primary-color;
+  color: $c-gray-darkest;
 
   details[open] > summary > & { transform: rotate(180deg); }
 }

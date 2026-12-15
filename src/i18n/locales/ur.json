@@ -423,6 +423,8 @@
         "allHeadline": "تمام {count} شرکاء {availability}",
         "allHeadlineHighlight": "دستیاب ہیں",
         "allDates": "سب کے لیے موزوں تاریخیں ({count} افراد)",
+        "bothDates": "دونوں کے لیے موزوں تاریخیں",
+        "bothTimes": "دونوں کے لیے موزوں اوقات",
         "allTimes": "سب کے لیے موزوں اوقات ({count} افراد)",
         "partial": "زیادہ سے زیادہ {count} افراد مل سکتے ہیں",
       "partialCount": "{total} میں سے زیادہ سے زیادہ {count} افراد دستیاب ہیں",
