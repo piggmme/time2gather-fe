@@ -1,136 +1,88 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { HiChevronDown, HiChevronUp } from 'react-icons/hi'
 import { useTranslation } from '../../hooks/useTranslation'
-import { formatDate, formatTime } from '../../utils/time'
-import type { ConfirmationDateGroup, DisplayedConfirmationSlot } from '../../utils/confirmationSlots'
-import selectStyles from '../Select/Select.module.scss'
+import { formatDate } from '../../utils/time'
+import { slotTime, type DisplayedConfirmationSlot } from '../../utils/confirmationSlots'
+import ZonedTime from '../Timezone/ZonedTime'
 import styles from './ConfirmationSchedule.module.scss'
 import dialogStyles from './CalendarExportDialog.module.scss'
-import Button from '../Button/Button'
 
 export default function ConfirmationSchedule ({
-  groups, selectedSlot, onSelect, timezone, selectionType, recommendations, showingRecommendations, onShowAllDates,
+  dates, selectedDate, onSelect, zone, displayZone, interval, expanded, onExpand, editing, onEdit, children,
 }: {
-  groups: ConfirmationDateGroup[]
-  selectedSlot?: DisplayedConfirmationSlot
-  onSelect: (slot: DisplayedConfirmationSlot) => void
-  timezone: string
-  selectionType: 'ALL_DAY' | 'TIME'
-  recommendations: DisplayedConfirmationSlot[]
-  showingRecommendations: boolean
-  onShowAllDates: (show: boolean) => void
+  dates: DisplayedConfirmationSlot[]
+  selectedDate: string
+  onSelect: (date: string) => void
+  zone: string
+  displayZone: string
+  interval: number
+  expanded: boolean
+  onExpand: () => void
+  editing: boolean
+  onEdit: () => void
+  children: ReactNode
 }) {
   const { t, locale } = useTranslation()
-  const dateId = useId()
-  const selectedDate = selectedSlot?.displayDate ?? groups[0]?.date
-  const group = groups.find(group => group.date === selectedDate)
-  const chronologicalGroups = [...groups].sort((a, b) => a.date.localeCompare(b.date))
-  const rootRef = useRef<HTMLDivElement>(null)
-  const previousView = useRef(showingRecommendations)
+  const editorId = useId()
+  const current = useRef<HTMLDivElement>(null)
+  const timed = dates[0]?.time !== 'ALL_DAY'
+  const visible = expanded ? dates : dates.slice(0, 3)
   useEffect(() => {
-    if (previousView.current !== showingRecommendations) {
-      rootRef.current?.querySelector<HTMLElement>(showingRecommendations ? 'input:checked, input' : 'select')?.focus()
-      previousView.current = showingRecommendations
-    }
-  }, [showingRecommendations])
+    current.current?.scrollIntoView({ block: 'nearest' })
+  }, [editing, selectedDate])
 
   return (
-    <div ref={rootRef} className={styles.schedule}>
-      {showingRecommendations
-        ? (
-            <>
-              <fieldset className={styles.times}>
-                <legend className={styles.label}>
-                  {t('meeting.confirmDialog.scheduleTitle')}
-                  {selectionType === 'TIME' && <bdi className={styles.zone}>{timezone}</bdi>}
-                </legend>
-                <div className={dialogStyles.slotList}>
-                  {recommendations.map(slot => (
-                    <label key={`${slot.date}/${slot.time}`} className={`${dialogStyles.slotItem} ${styles.recommendation}`}>
-                      <input
-                        type='radio'
-                        name='selectedSlot'
-                        value={`${slot.date}/${slot.time}`}
-                        checked={selectedSlot?.date === slot.date && selectedSlot?.time === slot.time}
-                        onChange={() => onSelect(slot)}
-                        className={dialogStyles.radioInput}
-                      />
-                      <span className={dialogStyles.slotInfo}>
-                        <bdi className={dialogStyles.slotDate}>{formatDate(slot.displayDate, locale)}</bdi>
-                        {selectionType === 'TIME' && <bdi className={styles.time}>{formatTime(slot.displayTime, locale, '')}</bdi>}
-                        <span className={styles.attendance}>{t('meeting.result.voteCount', { count: slot.count, percentage: slot.percentage })}</span>
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <Button type='button' buttonType='secondary' className={styles.browseButton} onClick={() => onShowAllDates(true)}>
-                {t('meeting.confirmDialog.allDates', { count: groups.length })}
-              </Button>
-            </>
-          )
-        : (
-            <>
-              {recommendations.length > 0 && (
-                <Button type='button' buttonType='ghost' className={styles.backButton} onClick={() => onShowAllDates(false)}>
-                  {t('meeting.confirmDialog.backToRecommendations')}
-                </Button>
-              )}
-              {selectionType === 'TIME' && groups.length === 1
-                ? <div className={styles.label}>{formatDate(selectedDate, locale)}</div>
-                : (
-                    <div className={styles.dateField}>
-                      <label className={styles.label} htmlFor={dateId}>{t('meeting.result.confirmedPlan.date')}</label>
-                      <select
-                        id={dateId}
-                        className={`${selectStyles.Trigger} ${styles.dateSelect}`}
-                        value={selectedDate}
-                        onChange={(event) => {
-                          const slots = groups.find(group => group.date === event.target.value)?.slots
-                          const best = slots?.reduce((best, slot) => slot.count > best.count ? slot : best)
-                          if (best) onSelect(best)
-                        }}
-                      >
-                        {chronologicalGroups.map(group => (
-                          <option key={group.date} value={group.date}>
-                            {formatDate(group.date, locale)}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+    <fieldset className={styles.times}>
+      <legend className={styles.label}>
+        {t('meeting.confirmDialog.scheduleTitle')}
+        {timed && <bdi className={styles.zone}>{displayZone}</bdi>}
+      </legend>
+      <div className={dialogStyles.slotList}>
+        {visible.map((slot) => {
+          const selected = selectedDate === slot.displayDate
+          const open = timed && selected && editing
+          const end = slotTime(slot.endSlotIndex + 1, interval)
+          return (
+            <div key={slot.displayDate} ref={selected ? current : undefined} className={styles.option}>
+              <label className={styles.choice}>
+                <input
+                  type='radio'
+                  name='selectedSlot'
+                  value={slot.displayDate}
+                  checked={selected}
+                  onChange={() => onSelect(slot.displayDate)}
+                  className={dialogStyles.radioInput}
+                />
+                <span className={dialogStyles.slotInfo}>
+                  <bdi className={dialogStyles.slotDate}>{formatDate(slot.displayDate, locale)}</bdi>
+                  {timed && !open && (
+                    <bdi className={styles.time}>
+                      <ZonedTime date={slot.date} time={slot.time + '–' + end} zone={zone} targetZone={displayZone} compact />
+                      {end <= slot.time && zone === displayZone && ' (+1)'}
+                    </bdi>
                   )}
-              {selectionType === 'TIME'
-                ? (
-                    <fieldset className={styles.times}>
-                      <legend className={styles.label}>
-                        {t('createMeeting.timeRangeStep.startTime')} <bdi className={styles.zone}>{timezone}</bdi>
-                      </legend>
-                      <div className={styles.timeGrid}>
-                        {group?.slots.map(slot => (
-                          <label
-                            key={`${slot.date}/${slot.time}`}
-                            className={styles.timeOption}
-                          >
-                            <input
-                              type='radio'
-                              name='selectedSlot'
-                              value={`${slot.date}/${slot.time}`}
-                              checked={selectedSlot?.date === slot.date && selectedSlot?.time === slot.time}
-                              onChange={() => onSelect(slot)}
-                            />
-                            <bdi className={styles.time}>{formatTime(slot.displayTime, locale, '')}</bdi>
-                            <span className={styles.attendance}>{t('meeting.result.voteCount', { count: slot.count, percentage: slot.percentage })}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
-                  )
-                : selectedSlot && (
-                  <p className={styles.dayAttendance}>
-                    {t('meeting.result.confirmedPlan.attendees')}: {t('meeting.result.voteCount', { count: selectedSlot.count, percentage: selectedSlot.percentage })}
-                  </p>
-                )}
-            </>
-          )}
-    </div>
+                  <span className={styles.attendance}>
+                    {timed && slot.endSlotIndex !== slot.startSlotIndex && t('createMeeting.timeRangeStep.startTime') + ' · '}
+                    {t('meeting.result.voteCount', { count: slot.count, percentage: slot.percentage })}
+                  </span>
+                </span>
+              </label>
+              {timed && selected && dates.length > 1 && (
+                <button type='button' data-edit-range className={styles.edit} onClick={onEdit} aria-expanded={open} aria-controls={editorId}>
+                  {t('meeting.confirmDialog.changeTime')}
+                  {open ? <HiChevronUp aria-hidden /> : <HiChevronDown aria-hidden />}
+                </button>
+              )}
+              {timed && selected && <div id={editorId} className={styles.editor} hidden={!open}>{open && children}</div>}
+            </div>
+          )
+        })}
+      </div>
+      {!expanded && dates.length > 3 && (
+        <button type='button' className={styles.more} data-more-dates onClick={onExpand}>
+          {t('meeting.result.showMoreOptions', { count: dates.length - 3 })} <HiChevronDown aria-hidden />
+        </button>
+      )}
+    </fieldset>
   )
 }

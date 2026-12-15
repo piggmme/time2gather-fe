@@ -286,6 +286,7 @@
       "close": "Kapat"
     },
     "confirmDialog": {
+      "changeTime": "Saati değiştir",
       "fullRange": "Tüm süre boyunca uygun",
       "partialRange": "Kısmen uygun",
       "title": "Toplantıyı Onaylayın",

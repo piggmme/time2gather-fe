@@ -283,6 +283,7 @@
       "close": "닫기"
     },
     "confirmDialog": {
+      "changeTime": "시간 변경",
       "fullRange": "전체 시간 가능",
       "partialRange": "일부 시간만 가능",
       "title": "약속 확정하기",

@@ -286,6 +286,7 @@
       "close": "बंद करा"
     },
     "confirmDialog": {
+      "changeTime": "वेळ बदला",
       "fullRange": "पूर्ण वेळ उपलब्ध",
       "partialRange": "काही वेळ उपलब्ध",
       "title": "मीटिंगची पुष्टी करा",

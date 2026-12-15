@@ -4,14 +4,15 @@ import { useTranslation } from '../../hooks/useTranslation'
 import { intlLocale } from '../../i18n/config'
 import { formatTime } from '../../utils/time'
 import { convertWallTime } from '../../utils/timezone'
-import { slotTime, type confirmationRanges } from '../../utils/confirmationSlots'
+import { slotTime, type DisplayedConfirmationSlot, type confirmationRanges } from '../../utils/confirmationSlots'
 import styles from './ConfirmationSchedule.module.scss'
 
 type Range = ReturnType<typeof confirmationRanges>[number]
 
 export default function ConfirmationRange ({
-  inputId, disabled, date, times, start, range, ranges, interval, zone, displayZone, schedule, total, onStart, onEnd,
+  inputId, disabled, startChoices, date, times, start, range, ranges, interval, zone, displayZone, schedule, total, onStart, onEnd,
 }: {
+  startChoices?: { slots: DisplayedConfirmationSlot[], onSelect: (slot: DisplayedConfirmationSlot) => void }
   inputId?: string
   disabled?: boolean
   date: string
@@ -60,8 +61,24 @@ export default function ConfirmationRange ({
           {t('createMeeting.timeRangeStep.startTime')}
           <span>
             <bdi>{clock(start)}</bdi><HiChevronDown aria-hidden />
-            <select disabled={disabled} id={inputId} value={start} onChange={e => onStart(Number(e.target.value))} aria-label={t('createMeeting.timeRangeStep.startTime')}>
-              {starts.map(index => <option key={index} value={index}>{clock(index)} · {votes(index)}</option>)}
+            <select
+              disabled={disabled}
+              id={inputId}
+              value={startChoices ? date + '/' + start : start}
+              onChange={(e) => {
+                if (!startChoices) return onStart(Number(e.target.value))
+                const slot = startChoices.slots.find(slot => slot.date + '/' + slot.startSlotIndex === e.target.value)
+                if (slot) startChoices.onSelect(slot)
+              }}
+              aria-label={t('createMeeting.timeRangeStep.startTime')}
+            >
+              {startChoices
+                ? startChoices.slots.map(slot => (
+                    <option key={slot.date + '/' + slot.time} value={slot.date + '/' + slot.startSlotIndex}>
+                      {formatTime(slot.displayTime, locale, '')} · {t('meeting.result.voteCount', { count: slot.count, percentage: slot.percentage })}
+                    </option>
+                  ))
+                : starts.map(index => <option key={index} value={index}>{clock(index)} · {votes(index)}</option>)}
             </select>
           </span>
         </label>

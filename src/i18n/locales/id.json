@@ -286,6 +286,7 @@
       "close": "Tutup"
     },
     "confirmDialog": {
+      "changeTime": "Ubah waktu",
       "fullRange": "Bisa sepanjang waktu",
       "partialRange": "Bisa sebagian waktu",
       "title": "Konfirmasi Rapat",

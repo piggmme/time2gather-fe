@@ -286,6 +286,7 @@
       "close": "Cerrar"
     },
     "confirmDialog": {
+      "changeTime": "Cambiar hora",
       "fullRange": "Disponibles todo el tiempo",
       "partialRange": "Disponibles en parte",
       "title": "Confirmar reunión",

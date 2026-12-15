@@ -290,6 +290,7 @@
       "close": "إغلاق"
     },
     "confirmDialog": {
+      "changeTime": "تغيير الوقت",
       "fullRange": "متاحون طوال المدة",
       "partialRange": "متاحون لبعض الوقت",
       "title": "تأكيد الاجتماع",

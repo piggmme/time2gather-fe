@@ -286,6 +286,7 @@
       "close": "閉じる"
     },
     "confirmDialog": {
+      "changeTime": "時間を変更",
       "fullRange": "全時間帯に参加可能",
       "partialRange": "一部の時間のみ参加可能",
       "title": "予定を確定",

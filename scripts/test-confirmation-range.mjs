@@ -25,9 +25,11 @@ const fixture = createNavigationFixture({
         date, time: times[0], startSlotIndex: 28, endSlotIndex: 28, count: 4, percentage: '100%', participants: people,
       }],
     }
-    if (code.includes('location')) {
-      data.meeting.availableDates['2027-01-05'] = times
-      data.schedule['2027-01-05'] = data.schedule[date]
+    if (code.includes('multi')) {
+      for (const day of ['05', '06', '07', '08']) {
+        data.meeting.availableDates['2027-01-' + day] = times
+        if (day !== '08') data.schedule['2027-01-' + day] = data.schedule[date]
+      }
     }
     if (code.includes('saved')) Object.assign(data.meeting, { confirmedDate: date, confirmedTime: '14:00', confirmedSlotIndex: 28, confirmedEndSlotIndex: 31 })
     return data
@@ -55,9 +57,20 @@ try {
           })
           page.on('pageerror', err => console.error(err.message))
           const withLocation = locale === 'ko' && width === 1280
-          await page.goto(`${origin}/meetings/range-time${withLocation ? '-location' : ''}?lang=${locale}`, { waitUntil: 'domcontentloaded' })
+          const multi = locale !== 'de' || width !== 1280
+          await page.goto(`${origin}/meetings/range-time${multi ? '-multi' : ''}${withLocation ? '-location' : ''}?lang=${locale}`, { waitUntil: 'domcontentloaded' })
           await page.locator('#meeting-confirm-action button').click({ timeout: 45000 })
           const end = page.getByLabel(messages.createMeeting.timeRangeStep.endTime, { exact: true })
+          const cards = page.locator('input[name=selectedSlot]')
+          const edit = page.locator('[data-edit-range]')
+          await expect(cards).toHaveCount(multi ? 3 : 1)
+          await expect(cards.first()).toBeChecked()
+          if (multi) {
+            await expect(end).toHaveCount(0)
+            await page.evaluate(() => document.fonts.ready)
+            if (output && sample) await page.screenshot({ path: `${output}/list-${launcher.name()}-${locale}-${width}.png`, animations: 'disabled' })
+            await edit.click()
+          }
           await expect(end).toHaveValue('28')
           await expect(end.locator('option')).toHaveCount(4)
           await end.selectOption('31')
@@ -70,16 +83,22 @@ try {
             expect((await end.locator('option').allTextContents()).join(' ')).not.toMatch(/\d+\/\d+/)
           }
           await checkPicker()
-          if (!withLocation) {
-            const cells = page.locator('label:has(input[name="selectedSlot"])')
-            await expect(cells).toHaveCount(5)
-            await expect(cells.nth(2)).toContainText('75%')
-            const fills = await cells.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor))
-            await expect(cells.locator('input:checked')).toHaveCount(1)
-            await expect(cells.first().locator('input')).toBeChecked()
-            expect(new Set(fills.slice(1)).size, 'Only the start time should be highlighted').toBe(1)
-            expect(fills[4]).not.toBe(fills[0])
-            expect(await cells.evaluateAll(nodes => nodes.some(node => [...node.querySelectorAll('bdi')].some(b => /✓|↳/.test(getComputedStyle(b, '::before').content))))).toBe(false)
+          if (multi) {
+            await edit.click()
+            await expect(end).toHaveCount(0)
+            await page.locator('[data-more-dates]').click()
+            await expect(cards).toHaveCount(5)
+            await cards.last().check()
+            await edit.click()
+            await expect(end).toHaveValue('28')
+            const start = page.getByLabel(messages.createMeeting.timeRangeStep.startTime, { exact: true })
+            await start.selectOption('2027-01-08/30')
+            await expect(end).toHaveValue('30')
+            await expect(end.locator('option')).toHaveCount(2)
+            await cards.first().check()
+            await edit.click()
+            await expect(end).toHaveValue('31')
+            await expect(page.locator('input[name=selectedSlot]:checked')).toHaveCount(1)
           }
           await page.evaluate(() => document.fonts.ready)
           const dialog = page.locator('[role=alertdialog], [role=dialog]').last()

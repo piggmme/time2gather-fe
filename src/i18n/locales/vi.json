@@ -286,6 +286,7 @@
       "close": "Đóng"
     },
     "confirmDialog": {
+      "changeTime": "Đổi giờ",
       "fullRange": "Rảnh toàn bộ thời gian",
       "partialRange": "Rảnh một phần",
       "title": "Xác nhận cuộc họp",

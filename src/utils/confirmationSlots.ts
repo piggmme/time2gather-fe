@@ -9,12 +9,13 @@ export type DisplayedConfirmationSlot = ConfirmationSlot & { displayDate: string
 export type ConfirmationDateGroup = { date: string, maxCount: number, slots: DisplayedConfirmationSlot[] }
 
 // Offer one exact start time per displayed date, without hiding other candidates.
-export function recommendConfirmationSlots (groups: ConfirmationDateGroup[]): DisplayedConfirmationSlot[] {
-  return groups.flatMap((group) => {
+export function recommendConfirmationSlots (groups: ConfirmationDateGroup[], includeAll = false): DisplayedConfirmationSlot[] {
+  const ranked = groups.flatMap((group) => {
     const best = group.slots.reduce<DisplayedConfirmationSlot | undefined>((best, slot) =>
       !best || slot.count > best.count || (slot.count === best.count && slot.displayTime < best.displayTime) ? slot : best, undefined)
-    return best && best.count > 0 ? [best] : []
-  }).sort((a, b) => b.count - a.count || a.displayDate.localeCompare(b.displayDate) || a.displayTime.localeCompare(b.displayTime)).slice(0, 3)
+    return best && (includeAll || best.count > 0) ? [best] : []
+  }).sort((a, b) => b.count - a.count || a.displayDate.localeCompare(b.displayDate) || a.displayTime.localeCompare(b.displayTime))
+  return includeAll ? ranked : ranked.slice(0, 3)
 }
 
 // Group by the date the host sees, while keeping the original keys for writes.

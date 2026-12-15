@@ -286,6 +286,7 @@
       "close": "বন্ধ"
     },
     "confirmDialog": {
+      "changeTime": "সময় বদলান",
       "fullRange": "পুরো সময় ফাঁকা",
       "partialRange": "কিছু সময় ফাঁকা",
       "title": "মিটিং নিশ্চিত করুন",

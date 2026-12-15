@@ -286,6 +286,7 @@
       "close": "Close"
     },
     "confirmDialog": {
+      "changeTime": "Change time",
       "fullRange": "Fit stay from start to end",
       "partialRange": "Fit stay for part",
       "title": "Confirm meeting",

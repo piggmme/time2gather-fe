@@ -286,6 +286,7 @@
       "close": "بند"
     },
     "confirmDialog": {
+      "changeTime": "وقت بدلیں",
       "fullRange": "پورے وقت دستیاب",
       "partialRange": "کچھ وقت دستیاب",
       "title": "میٹنگ کی تصدیق کریں۔",

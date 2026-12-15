@@ -286,6 +286,7 @@
       "close": "ปิด"
     },
     "confirmDialog": {
+      "changeTime": "เปลี่ยนเวลา",
       "fullRange": "ว่างตลอดช่วง",
       "partialRange": "ว่างบางช่วง",
       "title": "ยืนยันการประชุม",

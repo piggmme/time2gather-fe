@@ -286,6 +286,7 @@
       "close": "Fermer"
     },
     "confirmDialog": {
+      "changeTime": "Modifier l’heure",
       "fullRange": "Disponibles tout le créneau",
       "partialRange": "Disponibles en partie",
       "title": "Confirmer la réunion",
