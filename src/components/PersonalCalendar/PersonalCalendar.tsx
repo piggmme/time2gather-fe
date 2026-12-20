@@ -7,7 +7,7 @@ import { requestICloud, type ICloudResult, type ICloudResume } from '../../servi
 import { useTranslation } from '../../hooks/useTranslation'
 import { inspectWallTime } from '../../utils/timezone'
 import {
-  getGoogleCalendarEvents, listGoogleCalendars, loadCalendarOAuth, requestCalendarAccess,
+  CalendarAccessExpired, getGoogleCalendarEvents, listGoogleCalendars, loadCalendarOAuth, requestCalendarAccess,
   type PersonalEvent, type CalendarEventSlots, type CalendarAccess, type GoogleCalendar,
 } from '../../services/googleCalendar'
 import { LuCalendarPlus } from 'react-icons/lu'
@@ -113,8 +113,8 @@ export function usePersonalCalendar (clientId: string | undefined, availableDate
   }, [icloudKeepAvailable, userId, start, end, zone])
 
   useEffect(() => {
-    if (enabled && clientId) prepare()
-  }, [enabled, clientId])
+    if (open && enabled && clientId) prepare()
+  }, [open, enabled, clientId])
 
   useEffect(() => {
     if (!access) return
@@ -144,8 +144,14 @@ export function usePersonalCalendar (clientId: string | undefined, availableDate
     const controller = new AbortController()
     void getGoogleCalendarEvents(access.token, importedIds, start, end, controller.signal).then((data) => {
       if (!controller.signal.aborted) setResponse({ start, end, ...data })
-    }, () => {
-      if (!controller.signal.aborted) setResponse({ start, end, events: [], incomplete: true })
+    }, (error) => {
+      if (controller.signal.aborted) return
+      if (error instanceof CalendarAccessExpired) {
+        clear()
+        setError(true)
+        return
+      }
+      setResponse({ start, end, events: [], incomplete: true })
     })
     return () => controller.abort()
   }, [access, importedIds, start, end])

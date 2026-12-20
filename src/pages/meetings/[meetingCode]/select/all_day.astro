@@ -8,6 +8,7 @@ import AnonymousDatesSelectPage from '../../../../components/SelectPage/Anonymou
 
 const locale = getLocaleFromAstroRequest(Astro.cookies, Astro.request.headers, Astro.url.searchParams.get('lang')) || defaultLocale
 const calendarClientId = (process.env.GOOGLE_CALENDAR_CLIENT_ID ?? import.meta.env.GOOGLE_CALENDAR_CLIENT_ID)?.trim()
+  || (Astro.url.searchParams.get('googleCalendar') === '1' ? process.env.GOOGLE_CALENDAR_PREVIEW_CLIENT_ID?.trim() : undefined)
 const icloudEnabled = process.env.ICLOUD_CALENDAR_ENABLED === 'true'
 
 const meetingCode = Astro.params.meetingCode as string

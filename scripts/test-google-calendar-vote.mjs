@@ -36,6 +36,7 @@ try {
       const queries = []
       let writes = 0
       let failWork = false
+      let expired = false
       const checkErrors = locale === 'ko' && width === 1280
       const copy = JSON.parse(await fs.readFile(`src/i18n/locales/${locale}.json`, 'utf8')).personalCalendar
       page.on('pageerror', error => errors.push(error.message))
@@ -61,10 +62,22 @@ try {
           })
         }
         const id = url.pathname.split('/').at(-2)
+        if (page.url().includes('/select/all_day')) {
+          assert.equal(url.searchParams.get('timeMin'), '2026-11-14T15:00:00.000Z')
+          assert.equal(url.searchParams.get('timeMax'), '2026-11-16T15:00:00.000Z')
+          return route.fulfill({
+            json: {
+              timeZone: 'Asia/Seoul', items: [
+                { id: 'day', start: { date: '2026-11-15' }, end: { date: '2026-11-16' } },
+              ],
+            },
+          })
+        }
         queries.push(id)
         assert.equal(url.searchParams.get('timeMin'), '2026-11-15T00:00:00.000Z')
         assert.equal(url.searchParams.get('timeMax'), '2026-11-16T02:00:00.000Z')
         assert.equal(url.searchParams.get('singleEvents'), 'true')
+        if (expired) return route.fulfill({ status: 401, json: {} })
         if (id === 'work' && failWork) return route.fulfill({ status: 403, json: {} })
         const event = id === 'primary'
           ? { id: 'personal', summary: 'Dentist', start: { dateTime: '2026-11-15T00:40:00Z' }, end: { dateTime: '2026-11-15T01:00:00Z' } }
@@ -82,9 +95,33 @@ try {
         }
         return route.fetch({ url: route.request().url().replace(base.origin, 'http://127.0.0.1:18481') }).then(response => route.fulfill({ response }))
       })
-      await page.goto(`${base.origin}/meetings/nav-time/select/time?lang=${locale}`)
+      if (process.env.GOOGLE_CALENDAR_PREVIEW_CLIENT_ID) {
+        for (const route of ['nav-day/select/all_day', 'nav-time/select/time']) {
+          const url = `${base.origin}/meetings/${route}?lang=${locale}`
+          await page.goto(url)
+          await expect(page.locator('[data-personal-calendar] button[aria-haspopup="dialog"]')).toBeVisible()
+          await expect(page.getByRole('button', { name: copy.connect, includeHidden: true })).toHaveCount(0)
+          await page.goto(`${url}&googleCalendar=1`)
+          const trigger = page.locator('[data-personal-calendar] button[aria-controls]')
+          await expect(trigger).toBeVisible()
+          if (route.includes('all_day')) {
+            await trigger.click()
+            const connectDay = page.getByRole('button', { name: copy.connect, exact: true })
+            await connectDay.click()
+            if (checkErrors) {
+              await expect(page.getByText(copy.error, { exact: true })).toBeVisible()
+              await connectDay.click()
+            }
+            await page.getByRole('button', { name: copy.apply, exact: true }).click()
+            await expect(page.locator('button[data-calendar-busy]')).toHaveCount(1)
+          }
+        }
+      } else {
+        await page.goto(`${base.origin}/meetings/nav-time/select/time?lang=${locale}`)
+      }
       const openImport = page.locator('[data-personal-calendar] button[aria-expanded=false]')
       await expect(openImport).toBeVisible()
+      await expect(page.locator('script[src="https://accounts.google.com/gsi/client"]')).toHaveCount(0)
       await openImport.click()
       const connect = page.getByRole('button', { name: copy.connect, exact: true })
       await connect.click({ timeout: 8000 })
@@ -154,6 +191,12 @@ try {
         await apply.click()
         await expect(busy).toHaveCount(0)
         await expect(page.getByText(copy.noConflicts, { exact: true })).toHaveCount(0)
+        expired = true
+        await apply.click()
+        await expect(connect).toBeEnabled()
+        await expect(page.getByText(copy.error, { exact: true })).toBeVisible()
+        await connect.click()
+        await expect(apply).toBeEnabled()
       }
       await page.getByRole('button', { name: copy.disconnect, exact: true }).click()
       await expect(busy).toHaveCount(0)

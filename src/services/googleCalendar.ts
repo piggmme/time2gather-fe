@@ -85,6 +85,8 @@ export function requestCalendarAccess (clientId: string): Promise<CalendarAccess
   })
 }
 
+export class CalendarAccessExpired extends Error {}
+
 async function calendarRequest<T> (path: string, token: string, signal: AbortSignal): Promise<T> {
   const headers = new Headers({ Authorization: `Bearer ${token}` })
   const response = await fetch(`https://www.googleapis.com/calendar/v3/${path}`, {
@@ -95,6 +97,7 @@ async function calendarRequest<T> (path: string, token: string, signal: AbortSig
     redirect: 'error',
     referrerPolicy: 'no-referrer',
   })
+  if (response.status === 401) throw new CalendarAccessExpired()
   if (!response.ok) throw new Error('Calendar request failed')
   return response.json()
 }
@@ -169,7 +172,7 @@ export async function getGoogleCalendarEvents (token: string, ids: string[], sta
         query.set('pageToken', page.nextPageToken)
       } while (!signal.aborted)
     } catch (error) {
-      if (signal.aborted) throw error
+      if (signal.aborted || error instanceof CalendarAccessExpired) throw error
       incomplete = true
     }
   }
