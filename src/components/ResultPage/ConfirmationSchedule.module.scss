@@ -58,7 +58,16 @@
   min-width: 0;
   padding-block-end: 12px;
   .range { margin: 0; }
-  .fields span { background: $c-white; }
+  .fields span {
+    background: $c-white;
+    border-radius: $radius-sm;
+    min-height: 44px;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  .fields i { line-height: 44px; }
   .fields bdi { min-width: 0; overflow-wrap: anywhere; }
 }
 .time { font-size: $font-size-sm; font-weight: $font-weight-semibold; line-height: 1.5; }

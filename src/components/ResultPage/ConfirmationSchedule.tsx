@@ -61,8 +61,7 @@ export default function ConfirmationSchedule ({
                       {end <= slot.time && zone === displayZone && ' (+1)'}
                     </bdi>
                   )}
-                  <span className={styles.attendance}>
-                    {timed && slot.endSlotIndex !== slot.startSlotIndex && t('createMeeting.timeRangeStep.startTime') + ' · '}
+                  <span className={styles.attendance} aria-live='polite'>
                     {t('meeting.result.voteCount', { count: slot.count, percentage: slot.percentage })}
                   </span>
                 </span>

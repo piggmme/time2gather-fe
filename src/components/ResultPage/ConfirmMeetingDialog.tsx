@@ -52,7 +52,7 @@ export default function ConfirmMeetingDialog ({
   const [displayZone] = useDisplayTimeZone(timezone)
   const [selectedDate, setSelectedDate] = useState<string>()
   const [editing, setEditing] = useState(false)
-  const [edits, setEdits] = useState<Record<string, { date: string, time: string, end: number }>>({})
+  const [edit, setEdit] = useState<{ date: string, time: string, end: number }>()
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null)
   const [step, setStep] = useState<'schedule' | 'location'>('schedule')
   const [showAllDates, setShowAllDates] = useState(false)
@@ -63,13 +63,7 @@ export default function ConfirmMeetingDialog ({
     [availableDates, schedule, totalParticipants, selectionType, intervalMinutes])
 
   const grouped = useMemo(() => groupConfirmationSlots(choices, timezone, displayZone), [choices, timezone, displayZone])
-  const dates = useMemo(() => recommendConfirmationSlots(grouped.groups, true).map((best) => {
-    const edit = edits[best.displayDate]
-    if (!edit) return best
-    const group = grouped.groups.find(group => group.date === best.displayDate)
-    const slot = group?.slots.find(slot => slot.date === edit.date && slot.time === edit.time)
-    return slot ? { ...slot, endSlotIndex: edit.end } : best
-  }), [grouped.groups, edits])
+  const dates = useMemo(() => recommendConfirmationSlots(grouped.groups, true), [grouped.groups])
   const singleDay = selectionType === 'TIME' && dates.length === 1
 
   const sortedLocations = useMemo(() => {
@@ -83,7 +77,7 @@ export default function ConfirmMeetingDialog ({
   useEffect(() => {
     if (!isOpen) return
 
-    setEdits({})
+    setEdit(undefined)
     setSelectedDate(undefined)
     setEditing(false)
     setStep('schedule')
@@ -102,15 +96,25 @@ export default function ConfirmMeetingDialog ({
   }, [step])
 
   const requiresLocation = locationVote?.enabled === true
-  const selectedSlot = dates.find(slot => slot.displayDate === selectedDate) ?? dates[0]
-  const displayedSlot = selectedSlot
-  const group = grouped.groups.find(group => group.date === selectedSlot?.displayDate)
+  const recommended = dates.find(slot => slot.displayDate === selectedDate) ?? dates[0]
+  const group = grouped.groups.find(group => group.date === recommended?.displayDate)
+  const editedStart = edit && group?.slots.find(slot => slot.date === edit.date && slot.time === edit.time)
+  const selectedSlot = editedStart ?? recommended
   const ranges = selectedSlot && selectionType === 'TIME'
     ? confirmationRanges(selectedSlot.date, selectedSlot.startSlotIndex, availableDates[selectedSlot.date], schedule, intervalMinutes)
     : []
-  const range = ranges.find(r => r.endSlotIndex === selectedSlot?.endSlotIndex)
+  const range = ranges.find(r => r.endSlotIndex === (editedStart && edit ? edit.end : selectedSlot?.endSlotIndex))
+  const count = range?.full.length ?? 0
+  const displayedSlot = range && range.endSlotIndex !== selectedSlot.startSlotIndex
+    ? {
+        ...selectedSlot,
+        endSlotIndex: range.endSlotIndex,
+        count,
+        percentage: totalParticipants ? `${Math.round(count / totalParticipants * 100)}%` : '0%',
+      }
+    : selectedSlot
   const updateTime = (date: string, time: string, end: number) => {
-    setEdits(prev => ({ ...prev, [selectedSlot.displayDate]: { date, time, end } }))
+    setEdit({ date, time, end })
   }
   const valid = !!selectedSlot && (selectionType === 'ALL_DAY' || !!range)
   const canConfirm = valid && (!requiresLocation || sortedLocations.some(location => String(location.id) === selectedLocationId))
@@ -209,16 +213,17 @@ export default function ConfirmMeetingDialog ({
           {step === 'schedule'
             ? (
                 <ConfirmationSchedule
-                  dates={dates}
+                  dates={dates.map(slot => slot === recommended ? displayedSlot : slot)}
                   selectedDate={selectedSlot.displayDate}
                   onSelect={(date) => {
+                    setEdit(undefined)
                     setSelectedDate(date)
                     setEditing(false)
                   }}
                   zone={timezone}
                   displayZone={grouped.timezone}
                   interval={intervalMinutes}
-                  expanded={showAllDates || dates.indexOf(selectedSlot) >= 3}
+                  expanded={showAllDates || dates.indexOf(recommended) >= 3}
                   onExpand={() => setShowAllDates(true)}
                   editing={singleDay || editing}
                   onEdit={() => setEditing(!editing)}
