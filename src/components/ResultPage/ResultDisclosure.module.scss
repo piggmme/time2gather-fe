@@ -2,8 +2,11 @@
 @use '../../styles/variables.scss' as *;
 
 .Group {
-  border-radius: surfaces.$control-radius;
-  background: surfaces.$control-bg;
+  --result-group-border: #{surfaces.$section-line};
+
+  border: 1px solid var(--result-group-border);
+  border-radius: 10px;
+  background: $c-white;
   overflow: clip;
 
   .Row { border-radius: 0; }
