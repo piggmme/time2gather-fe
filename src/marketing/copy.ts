@@ -1,4 +1,6 @@
 import type { MarketingLocale } from './config'
+import { faqId, marketingLocales } from './config'
+import calendarPrivacy from '../i18n/calendarPrivacy.json'
 
 type Item = { title: string, body: string }
 type LinkLabels = {
@@ -596,3 +598,8 @@ const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
 
 const generated = import.meta.glob('./locales/*.json', { eager: true, import: 'default' }) as Record<string, MarketingCopy>
 export const marketingCopy = { ...existingMarketingCopy, ...Object.fromEntries(Object.entries(generated).map(([path, copy]) => [path.split('/').pop()!.replace('.json', ''), copy])) } as Record<MarketingLocale, MarketingCopy>
+
+for (const locale of marketingLocales) {
+  const calendar = marketingCopy[locale].faqs.find((_, index) => faqId(index) === 'faq-calendar')
+  if (calendar) calendar.body += ` ${calendarPrivacy[locale].notice}`
+}

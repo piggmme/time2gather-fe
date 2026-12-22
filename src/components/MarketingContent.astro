@@ -1,6 +1,7 @@
 ---
 import type { MarketingLocale, MarketingPage } from '../marketing/config'
 import { faqId, localizedAppPath, localizedPath } from '../marketing/config'
+import calendarPrivacy from '../i18n/calendarPrivacy.json'
 import { marketingCopy } from '../marketing/copy'
 import MarketingLayout from '../layouts/MarketingLayout.astro'
 import AvailabilityDemo from './AvailabilityDemo'
@@ -62,9 +63,18 @@ const pageCopy = page === 'home' ? null : copy[page]
                 </div>
               )
             : (
-                <div class='document-sections'>{'sections' in (pageCopy || {}) && pageCopy?.sections.map(item => <section><h2>{item.title}</h2><p>{item.body}</p></section>)}</div>
+                <div class='document-sections'>
+                  {page === 'privacy' && (
+                    <section id='google-calendar'>
+                      <h2>Google Calendar</h2>
+                      <p>{calendarPrivacy[locale].notice} {calendarPrivacy[locale].details}</p>
+                    </section>
+                  )}
+                  {'sections' in (pageCopy || {}) && pageCopy?.sections.map(item => <section><h2>{item.title}</h2><p>{item.body}</p></section>)}
+                </div>
               )}
-          {(page === 'privacy' || page === 'terms') && <p class='updated'>{copy.updated}</p>}
+          {page === 'privacy' && <p class='updated'><time datetime='2026-12-22'>{new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date('2026-12-22'))}</time></p>}
+          {page === 'terms' && <p class='updated'>{copy.updated}</p>}
         </main>
       )}
 </MarketingLayout>

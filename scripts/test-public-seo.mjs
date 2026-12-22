@@ -53,3 +53,16 @@ test('published posts connect to their localized blog and canonical page', () =>
     assert.equal(nodes.find(node => node['@id'] === url.href + '#page').mainEntity['@id'], article['@id'])
   }
 })
+
+test('Google Calendar disclosures are localized on the homepage and privacy page', () => {
+  const notices = new Set()
+  for (const locale of locales) {
+    const privacy = html('/' + locale + '/privacy/')
+    assert(privacy.includes('id="google-calendar"'), locale)
+    assert(privacy.includes('2026-12-22'), locale)
+    const answer = graph(html('/' + locale + '/')).find(node => node['@type'] === 'FAQPage').mainEntity.find(q => q.url.endsWith('#faq-calendar')).acceptedAnswer.text
+    assert(answer.includes('Google Calendar'), locale)
+    notices.add(answer)
+  }
+  assert.equal(notices.size, locales.length)
+})

@@ -179,3 +179,9 @@
 }
 
 .privacy { color: $c-gray-darkest; }
+
+.panel p a {
+  color: $primary-color-hover;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

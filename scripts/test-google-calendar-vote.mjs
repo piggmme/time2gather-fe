@@ -123,6 +123,7 @@ try {
       await expect(openImport).toBeVisible()
       await expect(page.locator('script[src="https://accounts.google.com/gsi/client"]')).toHaveCount(0)
       await openImport.click()
+      await expect(page.locator('[data-personal-calendar] a[href="/' + locale + '/privacy/#google-calendar"]')).toBeVisible()
       const connect = page.getByRole('button', { name: copy.connect, exact: true })
       await connect.click({ timeout: 8000 })
       if (checkErrors) {

@@ -4,6 +4,7 @@ import {
 import { useStore } from '@nanostores/react'
 import { $me } from '../../stores/me'
 import { requestICloud, type ICloudResult, type ICloudResume } from '../../services/icloudCalendar'
+import calendarPrivacy from '../../i18n/calendarPrivacy.json'
 import { useTranslation } from '../../hooks/useTranslation'
 import { inspectWallTime } from '../../utils/timezone'
 import {
@@ -199,7 +200,8 @@ export function usePersonalCalendar (clientId: string | undefined, availableDate
 }
 
 export default function PersonalCalendar ({ calendar }: { calendar: ReturnType<typeof usePersonalCalendar> }) {
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
+  const privacy = calendarPrivacy[locale]
   const { open, setOpen } = calendar
   const panelId = useId()
   const trigger = useRef<HTMLButtonElement>(null)
@@ -244,6 +246,7 @@ export default function PersonalCalendar ({ calendar }: { calendar: ReturnType<t
         )}
         {calendar.googleEnabled && selected === 'google' && (
           <>
+            {!calendar.connected && <p>{privacy.notice} <a href={`/${locale}/privacy/#google-calendar`} target='_blank' rel='noreferrer'>{privacy.label}</a></p>}
             {!calendar.connected
               ? (
                   <Button type='button' disabled={(!calendar.ready && !calendar.loadFailed) || calendar.authorizing} onClick={calendar.connect}>

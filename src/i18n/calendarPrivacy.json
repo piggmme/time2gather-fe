@@ -1,0 +1,112 @@
+{
+  "en": {
+    "notice": "Optionally connect Google Calendar to see conflicts privately while voting. Access is read-only.",
+    "label": "Privacy",
+    "details": "With your permission, your browser reads calendar names and IDs, then checks titles, times, availability and your response to events in the selected calendars during the poll period. It uses HTTPS and keeps the token and data in page memory. They are not sent to Time2Gather servers, other participants or advertisers. Disconnect or reload to clear them. You can revoke access in your Google Account."
+  },
+  "ko": {
+    "notice": "투표할 때 Google Calendar를 연결하면 겹치는 일정을 나만 볼 수 있어요. 읽기 권한만 요청해요.",
+    "label": "개인정보 처리 안내",
+    "details": "동의하면 브라우저에서 캘린더 이름과 ID를 읽고 선택한 캘린더에서 투표 기간의 일정 제목, 시간, 바쁨 여부와 내 응답을 확인합니다. HTTPS로 통신하며 토큰과 데이터를 페이지 메모리에만 보관합니다. Time2Gather 서버, 다른 참여자나 광고주에게 보내지 않습니다. 연결을 해제하거나 새로고침하면 지워집니다. Google 계정에서 접근 권한을 철회할 수 있습니다."
+  },
+  "ja": {
+    "notice": "投票時に任意で Google Calendar を接続すると、重なる予定を自分だけが確認できます。読み取り専用です。",
+    "label": "プライバシー",
+    "details": "同意すると、ブラウザはカレンダー名と ID を読み取り、選んだカレンダーの投票対象期間の予定名、時間、空き状況と自分の出欠回答を確認します。通信には HTTPS を使い、トークンとデータはページのメモリだけに保持します。Time2Gather のサーバー、他の参加者、広告主には送りません。接続の解除か再読み込みで消去されます。Google アカウントから権限を取り消せます。"
+  },
+  "zh-CN": {
+    "notice": "投票时可选择以只读方式连接 Google Calendar，只有你能看到冲突的日程。",
+    "label": "隐私说明",
+    "details": "经你同意，浏览器会读取日历名称和 ID，并查看所选日历在投票时段内的活动标题、时间、忙闲状态及你的回复。通信采用 HTTPS，令牌和数据仅保存在页面内存中，不会发送给 Time2Gather 服务器、其他参与者或广告商。断开连接或刷新页面即可清除。你可以在 Google 账号中撤销授权。"
+  },
+  "de": {
+    "notice": "Du kannst Google Calendar beim Abstimmen mit Lesezugriff verbinden. Nur du siehst Überschneidungen.",
+    "label": "Datenschutz",
+    "details": "Mit deiner Zustimmung liest dein Browser Kalendernamen und IDs sowie Titel, Zeiten, Verfügbarkeit und deine Antworten für Termine der gewählten Kalender im Abstimmungszeitraum. Die Übertragung erfolgt über HTTPS. Token und Daten bleiben im Arbeitsspeicher der Seite und gehen weder an Time2Gather-Server noch an andere Teilnehmende oder Werbetreibende. Trenne die Verbindung oder lade die Seite neu, um sie zu löschen. Im Google-Konto kannst du den Zugriff widerrufen."
+  },
+  "fr": {
+    "notice": "Vous pouvez connecter Google Calendar en lecture seule lors du vote. Vous seul voyez les conflits.",
+    "label": "Confidentialité",
+    "details": "Avec votre accord, le navigateur lit les noms et identifiants des agendas puis, pour les agendas choisis et la période du vote, les titres, horaires, disponibilités et vos réponses aux invitations. Les échanges utilisent HTTPS. Le jeton et les données restent en mémoire dans la page et ne sont transmis ni aux serveurs de Time2Gather, ni aux autres participants, ni aux annonceurs. Déconnectez l’agenda ou rechargez la page pour les effacer. Vous pouvez retirer l’accès dans votre compte Google."
+  },
+  "es": {
+    "notice": "Al votar puedes conectar Google Calendar en modo de solo lectura. Solo tú verás los conflictos.",
+    "label": "Privacidad",
+    "details": "Con tu permiso, el navegador lee los nombres e identificadores de los calendarios y consulta los títulos, horarios, disponibilidad y tus respuestas a los eventos del periodo de la votación en los calendarios elegidos. Usa HTTPS y guarda el token y los datos solo en la memoria de la página. No los envía a los servidores de Time2Gather, otros participantes ni anunciantes. Desconecta el calendario o recarga la página para borrarlos. Puedes revocar el acceso en tu cuenta de Google."
+  },
+  "pt": {
+    "notice": "Ao votar, você pode conectar o Google Calendar apenas para leitura. Só você vê os conflitos.",
+    "label": "Privacidade",
+    "details": "Com sua permissão, o navegador lê nomes e IDs das agendas e consulta títulos, horários, disponibilidade e suas respostas aos eventos das agendas escolhidas no período da votação. Usa HTTPS e mantém o token e os dados apenas na memória da página. Não os envia aos servidores do Time2Gather, a outros participantes ou a anunciantes. Desconecte a agenda ou recarregue a página para apagá-los. Você pode revogar o acesso na sua Conta do Google."
+  },
+  "ru": {
+    "notice": "При голосовании можно подключить Google Calendar только для чтения. Совпадения видны только вам.",
+    "label": "Конфиденциальность",
+    "details": "С вашего согласия браузер читает названия и идентификаторы календарей, а для выбранных календарей за период опроса — названия и время событий, статус занятости и ваши ответы на приглашения. Данные передаются по HTTPS. Токен и данные остаются в памяти страницы и не отправляются на серверы Time2Gather, другим участникам или рекламодателям. Отключите календарь или обновите страницу, чтобы удалить их. Доступ можно отозвать в аккаунте Google."
+  },
+  "tr": {
+    "notice": "Oylama sırasında Google Calendar’ı salt okunur olarak bağlayabilirsiniz. Çakışmaları yalnızca siz görürsünüz.",
+    "label": "Gizlilik",
+    "details": "İzninizle tarayıcı, takvim adlarını ve kimliklerini okur. Seçtiğiniz takvimlerde oylama dönemindeki etkinliklerin başlıklarını, saatlerini, uygunluk durumunu ve yanıtlarınızı kontrol eder. HTTPS kullanır. Erişim belirteci ve veriler yalnızca sayfa belleğinde kalır. Time2Gather sunucularına, diğer katılımcılara veya reklamverenlere gönderilmez. Silmek için bağlantıyı kesin veya sayfayı yenileyin. Erişimi Google Hesabınızdan iptal edebilirsiniz."
+  },
+  "id": {
+    "notice": "Saat memilih, Anda dapat menghubungkan Google Calendar dengan akses baca saja. Hanya Anda yang melihat jadwal bentrok.",
+    "label": "Privasi",
+    "details": "Dengan izin Anda, browser membaca nama dan ID kalender, lalu memeriksa judul, waktu, status ketersediaan dan tanggapan Anda untuk acara pada kalender yang dipilih selama periode jajak pendapat. Browser menggunakan HTTPS dan menyimpan token serta data hanya di memori halaman. Data dan token tidak dikirim ke server Time2Gather, peserta lain, atau pengiklan. Putuskan koneksi atau muat ulang halaman untuk menghapusnya. Anda dapat mencabut akses di Akun Google."
+  },
+  "vi": {
+    "notice": "Khi bỏ phiếu, bạn có thể kết nối Google Calendar ở chế độ chỉ đọc. Chỉ bạn thấy lịch trùng.",
+    "label": "Quyền riêng tư",
+    "details": "Khi bạn cho phép, trình duyệt đọc tên và mã lịch, rồi kiểm tra tiêu đề, thời gian, trạng thái bận và phản hồi của bạn cho các sự kiện thuộc lịch đã chọn trong khoảng thời gian bình chọn. Trình duyệt dùng HTTPS và chỉ giữ mã truy cập và dữ liệu trong bộ nhớ của trang. Không gửi chúng đến máy chủ Time2Gather, người tham gia khác hay nhà quảng cáo. Ngắt kết nối hoặc tải lại trang để xóa. Bạn có thể thu hồi quyền trong Tài khoản Google."
+  },
+  "ar": {
+    "notice": "يمكنك ربط Google Calendar للقراءة فقط عند التصويت. لن يرى تعارض المواعيد سواك.",
+    "label": "الخصوصية",
+    "details": "بإذنك، يقرأ المتصفح أسماء التقاويم ومعرّفاتها ثم يتحقق من عناوين الأحداث وأوقاتها وحالة التفرغ وردودك في التقاويم المختارة خلال فترة التصويت. يستخدم HTTPS ويحتفظ بالرمز والبيانات في ذاكرة الصفحة فقط. لا يرسلها إلى خوادم Time2Gather أو المشاركين الآخرين أو المعلنين. افصل الارتباط أو أعد تحميل الصفحة لمسحها. يمكنك إلغاء الإذن من حساب Google."
+  },
+  "ar-EG": {
+    "notice": "ممكن تربط Google Calendar للقراءة بس وقت التصويت. إنت بس اللي هتشوف المواعيد المتعارضة.",
+    "label": "الخصوصية",
+    "details": "بموافقتك، المتصفح بيقرأ أسماء التقويمات ومعرّفاتها وبيراجع عناوين الأحداث وأوقاتها وحالة انشغالك وردودك في التقويمات اللي اخترتها خلال فترة التصويت. الاتصال بيتم عبر HTTPS والرمز والبيانات بيفضلوا في ذاكرة الصفحة بس. مش بيتبعتوا لخوادم Time2Gather أو باقي المشاركين أو المعلنين. افصل التقويم أو حمّل الصفحة من جديد عشان تمسحهم. تقدر تلغي الإذن من حساب Google."
+  },
+  "hi": {
+    "notice": "वोट देते समय आप Google Calendar को सिर्फ़ पढ़ने की अनुमति देकर जोड़ सकते हैं। एक ही समय के कार्यक्रम सिर्फ़ आपको दिखेंगे।",
+    "label": "निजता",
+    "details": "आपकी अनुमति से ब्राउज़र कैलेंडर के नाम और आईडी पढ़ता है। चुने गए कैलेंडर में मतदान की तारीखों के लिए कार्यक्रमों के शीर्षक, समय, व्यस्तता और आपके जवाब देखता है। HTTPS का इस्तेमाल होता है। टोकन और डेटा सिर्फ़ पेज की मेमोरी में रहते हैं। इन्हें Time2Gather के सर्वर, अन्य प्रतिभागियों या विज्ञापनदाताओं को नहीं भेजा जाता। इन्हें मिटाने के लिए कनेक्शन हटाएँ या पेज फिर से लोड करें। अपने Google खाते से अनुमति वापस ले सकते हैं।"
+  },
+  "bn": {
+    "notice": "ভোট দেওয়ার সময় চাইলে Google Calendar শুধু পড়ার অনুমতি দিয়ে যুক্ত করতে পারেন। একই সময়ে থাকা ইভেন্ট শুধু আপনিই দেখবেন।",
+    "label": "গোপনীয়তা",
+    "details": "আপনার অনুমতি নিয়ে ব্রাউজার ক্যালেন্ডারের নাম ও আইডি পড়ে। নির্বাচিত ক্যালেন্ডারে ভোটের সময়সীমার মধ্যে ইভেন্টের শিরোনাম, সময়, ব্যস্ততা ও আপনার উত্তর দেখে। HTTPS ব্যবহার করা হয়। টোকেন ও তথ্য শুধু পেজের মেমরিতে থাকে। এগুলো Time2Gather সার্ভার, অন্য অংশগ্রহণকারী বা বিজ্ঞাপনদাতার কাছে যায় না। মুছতে সংযোগ বিচ্ছিন্ন করুন বা পেজ আবার লোড করুন। Google অ্যাকাউন্ট থেকে অনুমতি প্রত্যাহার করতে পারেন।"
+  },
+  "mr": {
+    "notice": "मत देताना तुम्ही Google Calendar फक्त वाचण्याच्या परवानगीसह जोडू शकता. एकाच वेळचे कार्यक्रम फक्त तुम्हाला दिसतात.",
+    "label": "गोपनीयता",
+    "details": "तुमच्या संमतीने ब्राउझर कॅलेंडरची नावे व आयडी वाचतो. निवडलेल्या कॅलेंडरमध्ये मतदानाच्या कालावधीतील कार्यक्रमांची शीर्षके, वेळा, उपलब्धता आणि तुमची उत्तरे तपासतो. HTTPS वापरले जाते. टोकन व डेटा फक्त पेजच्या मेमरीत राहतात. ते Time2Gather सर्व्हर, इतर सहभागी किंवा जाहिरातदारांना पाठवले जात नाहीत. ते हटवण्यासाठी जोडणी तोडा किंवा पेज पुन्हा लोड करा. Google खात्यातून परवानगी मागे घेता येते."
+  },
+  "te": {
+    "notice": "ఓటు వేసేటప్పుడు కావాలంటే Google Calendar చదవడానికి మాత్రమే అనుమతించి కనెక్ట్ చేయవచ్చు. సమయం కలిసే ఈవెంట్‌లు మీకు మాత్రమే కనిపిస్తాయి.",
+    "label": "గోప్యత",
+    "details": "మీ అనుమతితో బ్రౌజర్ క్యాలెండర్ పేర్లు, ఐడీలను చదువుతుంది. ఎంచుకున్న క్యాలెండర్లలో ఓటింగ్ తేదీలకు సంబంధించిన ఈవెంట్ శీర్షికలు, సమయాలు, ఖాళీ సమయం, మీ స్పందనలను తనిఖీ చేస్తుంది. HTTPS ఉపయోగిస్తుంది. టోకెన్, డేటా పేజీ మెమరీలో మాత్రమే ఉంటాయి. అవి Time2Gather సర్వర్లకు, ఇతర సభ్యులకు లేదా ప్రకటనదారులకు పంపబడవు. వాటిని తొలగించడానికి కనెక్షన్ తీసివేయండి లేదా పేజీని మళ్లీ లోడ్ చేయండి. Google ఖాతాలో అనుమతిని రద్దు చేయవచ్చు."
+  },
+  "ur": {
+    "notice": "ووٹ دیتے وقت آپ چاہیں تو Google Calendar صرف پڑھنے کی اجازت دے کر جوڑ سکتے ہیں۔ متصادم اوقات صرف آپ کو دکھائی دیں گے۔",
+    "label": "رازداری",
+    "details": "آپ کی اجازت سے براؤزر کیلنڈروں کے نام اور آئی ڈی پڑھتا ہے۔ منتخب کیلنڈروں میں ووٹنگ کی تاریخوں پر ایونٹ کے عنوانات، اوقات، مصروفیت اور آپ کے جوابات دیکھتا ہے۔ HTTPS استعمال ہوتا ہے۔ ٹوکن اور ڈیٹا صرف صفحے کی میموری میں رہتے ہیں۔ یہ Time2Gather کے سرورز، دوسرے شرکا یا مشتہرین کو نہیں بھیجے جاتے۔ انہیں مٹانے کے لیے کنکشن ختم کریں یا صفحہ دوبارہ لوڈ کریں۔ آپ Google اکاؤنٹ سے اجازت واپس لے سکتے ہیں۔"
+  },
+  "th": {
+    "notice": "ขณะโหวต คุณเลือกเชื่อมต่อ Google Calendar แบบอ่านอย่างเดียวได้ มีเพียงคุณที่เห็นเวลาที่ชนกัน",
+    "label": "ความเป็นส่วนตัว",
+    "details": "เมื่อได้รับอนุญาต เบราว์เซอร์จะอ่านชื่อและรหัสปฏิทิน แล้วตรวจสอบชื่อกิจกรรม เวลา สถานะว่างและการตอบรับของคุณในปฏิทินที่เลือกเฉพาะช่วงที่โหวต ใช้ HTTPS และเก็บโทเค็นกับข้อมูลไว้ในหน่วยความจำของหน้าเท่านั้น ไม่ส่งไปยังเซิร์ฟเวอร์ Time2Gather ผู้ร่วมโหวตคนอื่นหรือผู้โฆษณา ตัดการเชื่อมต่อหรือโหลดหน้าใหม่เพื่อล้างข้อมูล คุณถอนสิทธิ์ได้ในบัญชี Google"
+  },
+  "ha": {
+    "notice": "Idan kana so, haɗa Google Calendar don karantawa kawai yayin zaɓe. Kai kaɗai za ka ga lokutan da suka yi karo.",
+    "label": "Sirri",
+    "details": "Da izininka, burauza tana karanta sunaye da lambobin kalanda. Tana duba taken taro, lokaci, ko kana da dama da amsoshinka a kalandar da ka zaɓa a lokacin da ake zaɓe a kai. Tana amfani da HTTPS. Lambar izini da bayanai suna cikin ƙwaƙwalwar shafin kawai. Ba a aika su zuwa sabobin Time2Gather, sauran mahalarta ko masu talla ba. Cire haɗin ko sake loda shafin don share su. Kana iya soke izinin a asusun Google."
+  },
+  "pcm": {
+    "notice": "If you like, connect Google Calendar for read-only access as you dey vote. Na only you go see times wey clash.",
+    "label": "Privacy",
+    "details": "If you agree, your browser go read calendar names and IDs. E go check event titles, times, when you busy and how you reply for the calendars wey you choose within the poll dates. E dey use HTTPS. The token and data dey only for the page memory. Dem no go reach Time2Gather servers, other people wey dey vote or advertisers. Disconnect or reload the page to clear dem. You fit remove access for your Google Account."
+  }
+}
