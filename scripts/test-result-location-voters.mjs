@@ -74,14 +74,14 @@ async function captureResult (page, panel, pathname) {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await page.mouse.move(0, 0)
   await page.evaluate(() => document.fonts.ready)
-  const content = await panel.boundingBox()
+  const content = await page.locator('[data-has-actions]').boundingBox()
   const tabs = await page.getByRole('tablist').boundingBox()
   const x = Math.max(0, Math.floor(content.x - 16))
   const y = Math.max(0, Math.floor(tabs.y - 8))
   const right = Math.min(page.viewportSize().width, Math.ceil(content.x + content.width + 16))
   const actions = await page.locator('[class*="ResultActions"]').boundingBox()
-  const bottom = Math.ceil((page.viewportSize().width < 900 ? actions.y + actions.height : content.y + content.height) + 16)
-  await page.screenshot({ path: pathname, clip: { x, y, width: right - x, height: bottom - y } })
+  const bottom = Math.ceil((page.viewportSize().width < 900 ? actions.y + actions.height : (await panel.boundingBox()).y + (await panel.boundingBox()).height) + 16)
+  await page.screenshot({ path: pathname, fullPage: true, clip: { x, y, width: right - x, height: bottom - y } })
 }
 
 let browser
@@ -128,7 +128,9 @@ try {
 
         const trigger = first.locator('summary')
         const placeList = first.locator('..')
-        await expect(placeList).toHaveCSS('border-radius', '10px')
+        await expect(placeList).toHaveCSS('border-radius', '12px')
+        await expect(placeList).toHaveCSS('border-width', '0px')
+        await expect(placeList).toHaveCSS('background-color', 'rgb(247, 248, 250)')
         const scheduleToggle = panel.locator('[data-decision-option] summary')
         const dateLabel = panel.locator('h3 > time').first()
         const dateGroup = dateLabel.locator('../..')
@@ -142,8 +144,17 @@ try {
         if (tab === 'summary') {
           await expect(panel.getByText(messages.meeting.result.actions.inProgress, { exact: true })).toBeVisible()
           await expect(panel.getByText(messages.meeting.result.decision.basis, { exact: true })).toHaveCount(0)
-          await expect(panel.getByRole('list', { name: messages.meeting.result.bestTimesTitle, exact: true })).toHaveCSS('border-block-start-width', '1px')
+          await expect(panel.getByRole('list', { name: messages.meeting.result.bestTimesTitle, exact: true })).toHaveCSS('border-block-start-width', '0px')
           const actions = page.locator('[class*="ResultActions"]')
+          if (width >= 900) {
+            const layout = page.locator('[data-has-actions]')
+            const header = page.locator('[class*="ResultHeader"]')
+            expect((await header.boundingBox()).width).toBeCloseTo((await layout.boundingBox()).width, 0)
+            await expect(header.locator('[data-result="true"]')).toHaveCSS('margin-block-end', '0px')
+            expect(await layout.evaluate(el => getComputedStyle(el, '::before').marginBlockStart)).toBe('0px')
+          }
+          await expect(actions.locator('button[class*="IconButton"]').first()).toHaveCSS('background-color', 'rgb(247, 248, 250)')
+          await expect(scheduleToggle.locator('span').last()).toContainText('%')
           const vote = actions.getByRole('link', { name: messages.meeting.result.buttons.enterAvailability, exact: true })
           await expect(vote).toBeVisible()
           const voteBox = await vote.boundingBox()
@@ -152,7 +163,7 @@ try {
           else expect(voteBox.y).toBeLessThan(panelBox.y + panelBox.height)
           await expect(dateLabel).toHaveAttribute('datetime', /^2026-12-0[89]$/)
           await expect(dateLabel).toHaveCSS('border-top-width', '0px')
-          await expect(dateGroup).toHaveCSS('border-radius', '10px')
+          await expect(dateGroup).toHaveCSS('border-radius', '12px')
           await expect(dateGroup).toHaveCSS('background-color', await placeList.evaluate(list => getComputedStyle(list).backgroundColor))
           const scheduleHeight = (await scheduleToggle.boundingBox()).height
           expect(scheduleHeight).toBeGreaterThanOrEqual(44)
@@ -175,7 +186,9 @@ try {
           expect(layout).toEqual({ columns: width <= 480 ? 1 : 2, rowGap: '8px' })
           if (capture) {
             fs.mkdirSync(output, { recursive: true })
+            await scheduleToggle.click()
             await captureResult(page, panel, `${output}/${locale}-${width}-collapsed.png`)
+            await scheduleToggle.click()
           }
         }
 
@@ -298,8 +311,8 @@ try {
   const dateLabelBox = await dateHeading.boundingBox()
   const timeLabelBox = await timeSummary.locator('bdi').boundingBox()
   expect(Math.abs(timeLabelBox.x - dateLabelBox.x)).toBeLessThan(1)
-  await expect(dateHeading.locator('..')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-  await expect(dateHeading.locator('..')).toHaveCSS('border-block-end-width', '1px')
+  await expect(dateHeading.locator('..')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(dateHeading.locator('..')).toHaveCSS('border-block-end-width', '0px')
   await timeSummary.press('Enter')
   await expect(timeOptions.first().getByText('Alex Kim', { exact: true })).toBeVisible()
   await expect(timeOptions.last().getByText('Alex Kim', { exact: true })).toBeHidden()
@@ -342,7 +355,7 @@ try {
     const status = page.getByRole('tabpanel').getByText(korean.meeting.result.actions.inProgress, { exact: true })
     await expect(status).toBeVisible()
     const dateOptions = page.getByRole('list', { name: korean.meeting.result.bestSlotsTitle, exact: true })
-    await expect(dateOptions).toHaveCSS('border-radius', '10px')
+    await expect(dateOptions).toHaveCSS('border-radius', '12px')
     const dateToggle = dateOptions.locator('summary').last()
     await dateToggle.tap()
     const dateDetails = dateToggle.locator('..')

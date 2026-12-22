@@ -68,7 +68,7 @@
 }
 
 .Summary .Candidates {
-  @include surfaces.section-start($spacing-base);
+  min-width: 0;
 }
 
 .YearGroups {
@@ -87,9 +87,7 @@
 
 .DateHeading {
   margin: 0;
-  padding: 7px $spacing-md;
-  border-block-end: 1px solid var(--result-group-border);
-  background: color-mix(in srgb, var(--decision-accent) 7%, #{$c-white});
+  padding: $spacing-md $spacing-md $spacing-xs;
   color: var(--decision-ink);
   font-size: 14px;
   font-weight: $font-weight-bold;

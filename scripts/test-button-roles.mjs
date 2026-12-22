@@ -130,7 +130,14 @@ async function verifyRoles (page, scenario) {
   }
   if (['result', 'calendar', 'comments'].includes(scenario)) {
     await outline(page.locator('a[class*="_PrimaryButton_"]').first())
-    await outline(page.locator('button[class*="_IconButton_"]').first(), blue)
+    const utilities = page.locator('button[class*="_IconButton_"]')
+    await expect(utilities.first()).toBeVisible()
+    for (const utility of await utilities.all()) {
+      await expect(utility).toHaveCSS('background-color', 'rgb(247, 248, 250)')
+      await expect(utility).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
+      await expect(utility).toHaveCSS('border-top-style', 'solid')
+      await expect(utility).toHaveCSS('color', 'rgb(51, 65, 85)')
+    }
   }
   if (scenario === 'result') {
     const titleAction = page.locator('#meeting-confirm-action button')

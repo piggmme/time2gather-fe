@@ -2,11 +2,8 @@
 @use '../../styles/variables.scss' as *;
 
 .Group {
-  --result-group-border: #{surfaces.$section-line};
-
-  border: 1px solid var(--result-group-border);
-  border-radius: 10px;
-  background: $c-white;
+  border-radius: surfaces.$control-radius;
+  background: surfaces.$control-bg;
   overflow: clip;
 
   .Row { border-radius: 0; }
@@ -40,6 +37,7 @@
   align-items: center;
   column-gap: $spacing-sm;
   min-height: 48px;
+  line-height: 1.25;
   padding: $spacing-sm $spacing-md;
   border-radius: $radius-sm;
   overflow-wrap: anywhere;

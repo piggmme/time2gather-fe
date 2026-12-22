@@ -78,6 +78,12 @@ export default function DecisionSummary ({ data, displayZone, commentShortcut, o
                   </span>
                 )
               : <time className={disclosureStyles.Primary} dateTime={option.date}>{formatDate(option.date, locale, undefined, false)}</time>}
+            <span className={disclosureStyles.Secondary}>
+              {t('meeting.result.voteCount', {
+                count: option.count,
+                percentage: model.total ? `${Math.round(option.count / model.total * 100)}%` : '0%',
+              })}
+            </span>
             <HiChevronDown className={disclosureStyles.Chevron} aria-hidden='true' />
           </summary>
           {model.state === 'partial' && <p className={styles.Count}>{t('meeting.result.someAvailable', { count: option.count, total: model.total })}</p>}

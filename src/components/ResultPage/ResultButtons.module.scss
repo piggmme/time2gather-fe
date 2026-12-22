@@ -124,6 +124,12 @@
 
 .IconButton {
   @include controls.button(utility);
+  .ActionPanel .IconButtonGroup & {
+    background: surfaces.$control-bg;
+    border-color: transparent;
+    color: controls.$ink;
+    &:hover { background: surfaces.$control-hover-bg; }
+  }
   min-width: 0;
   flex: 1;
   display: flex;
