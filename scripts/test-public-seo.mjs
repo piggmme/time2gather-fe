@@ -59,7 +59,10 @@ test('Google Calendar disclosures are localized on the homepage and privacy page
   for (const locale of locales) {
     const privacy = html('/' + locale + '/privacy/')
     assert(privacy.includes('id="google-calendar"'), locale)
-    assert(privacy.includes('2026-12-22'), locale)
+    for (const id of ['google-sharing', 'google-protection']) {
+      assert(privacy.includes(`id="${id}"`), locale + ' ' + id)
+    }
+    assert(privacy.includes('2026-12-24'), locale)
     const answer = graph(html('/' + locale + '/')).find(node => node['@type'] === 'FAQPage').mainEntity.find(q => q.url.endsWith('#faq-calendar')).acceptedAnswer.text
     assert(answer.includes('Google Calendar'), locale)
     notices.add(answer)

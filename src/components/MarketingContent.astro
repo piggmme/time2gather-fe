@@ -68,12 +68,14 @@ const pageCopy = page === 'home' ? null : copy[page]
                     <section id='google-calendar'>
                       <h2>Google Calendar</h2>
                       <p>{calendarPrivacy[locale].notice} {calendarPrivacy[locale].details}</p>
+                      <p id='google-sharing'><strong>{calendarPrivacy[locale].sharingTitle}</strong><br />{calendarPrivacy[locale].sharing}</p>
+                      <p id='google-protection'><strong>{calendarPrivacy[locale].protectionTitle}</strong><br />{calendarPrivacy[locale].protection}</p>
                     </section>
                   )}
                   {'sections' in (pageCopy || {}) && pageCopy?.sections.map(item => <section><h2>{item.title}</h2><p>{item.body}</p></section>)}
                 </div>
               )}
-          {page === 'privacy' && <p class='updated'><time datetime='2026-12-22'>{new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date('2026-12-22'))}</time></p>}
+          {page === 'privacy' && <p class='updated'><time datetime='2026-12-24'>{new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date('2026-12-24'))}</time></p>}
           {page === 'terms' && <p class='updated'>{copy.updated}</p>}
         </main>
       )}
