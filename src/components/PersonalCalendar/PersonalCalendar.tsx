@@ -1,5 +1,5 @@
 import {
-  useEffect, useId, useMemo, useRef, useState,
+  useEffect, useMemo, useRef, useState,
 } from 'react'
 import { useStore } from '@nanostores/react'
 import { $me } from '../../stores/me'
@@ -12,7 +12,9 @@ import {
   type PersonalEvent, type CalendarEventSlots, type CalendarAccess, type GoogleCalendar,
 } from '../../services/googleCalendar'
 import { LuCalendarPlus } from 'react-icons/lu'
-import { ChevronDownIcon } from '@radix-ui/react-icons'
+import { Dialog } from 'radix-ui'
+import { localeMeta } from '../../i18n/config'
+import { CheckIcon, ChevronDownIcon } from '@radix-ui/react-icons'
 import Button from '../Button/Button'
 import ICloudCalendar from './ICloudCalendar'
 import styles from './PersonalCalendar.module.scss'
@@ -41,6 +43,7 @@ export function usePersonalCalendar (clientId: string | undefined, availableDate
   const [icloud, setICloud] = useState<{ userId: number, saved: boolean, result?: ICloudResult & { start: number, end: number } }>()
   const resumeRequest = useRef<AbortController>(null)
   const sessionICloud = icloud?.userId === userId ? icloud : undefined
+  const selected = provider ?? (sessionICloud?.result || sessionICloud?.saved || !clientId ? 'icloud' : 'google')
   const [ready, setReady] = useState(false)
   const [loadFailed, setLoadFailed] = useState(false)
   const [authorizing, setAuthorizing] = useState(false)
@@ -114,8 +117,8 @@ export function usePersonalCalendar (clientId: string | undefined, availableDate
   }, [icloudKeepAvailable, userId, start, end, zone])
 
   useEffect(() => {
-    if (open && enabled && clientId) prepare()
-  }, [open, enabled, clientId])
+    if (open && enabled && clientId && selected === 'google') prepare()
+  }, [open, enabled, clientId, selected])
 
   useEffect(() => {
     if (!access) return
@@ -192,7 +195,7 @@ export function usePersonalCalendar (clientId: string | undefined, availableDate
   }
 
   return {
-    icloudEnabled, googleEnabled: Boolean(clientId), provider, setProvider, icloudImported: Boolean(sessionICloud?.result), icloudSaved: Boolean(sessionICloud?.saved),
+    icloudEnabled, googleEnabled: Boolean(clientId), provider: selected, setProvider, icloudImported: Boolean(sessionICloud?.result), icloudSaved: Boolean(sessionICloud?.saved),
     icloudKeepAvailable, importICloud, clearICloud, start, end, zone,
     enabled, open, setOpen, ready, loadFailed, authorizing, connected: Boolean(access), calendars, selectedIds, importedIds, error,
     result, eventSlots, connect, clear, toggle, importEvents,
@@ -203,87 +206,101 @@ export default function PersonalCalendar ({ calendar }: { calendar: ReturnType<t
   const { t, locale } = useTranslation()
   const privacy = calendarPrivacy[locale]
   const { open, setOpen } = calendar
-  const panelId = useId()
-  const trigger = useRef<HTMLButtonElement>(null)
-  const iCloudTrigger = useRef<HTMLButtonElement>(null)
-  const [iCloudOpen, setICloudOpen] = useState(false)
-  const returnFocus = useRef<'menu' | 'trigger'>('menu')
+  const selected = calendar.provider
+  const applying = useRef(false)
+  useEffect(() => {
+    if (!open || selected !== 'google' || !calendar.connected) applying.current = false
+    if (applying.current && calendar.result) {
+      applying.current = false
+      if (!calendar.result.incomplete && calendar.eventSlots) setOpen(false)
+    }
+  }, [open, selected, calendar.connected, calendar.result, calendar.eventSlots, setOpen])
+
   if (!calendar.enabled) return null
-  const selected = calendar.provider ?? (calendar.icloudImported || calendar.icloudSaved || !calendar.googleEnabled ? 'icloud' : 'google')
-  const openICloud = () => {
-    returnFocus.current = calendar.googleEnabled ? 'menu' : 'trigger'
-    calendar.setProvider('icloud')
-    setICloudOpen(true)
-  }
-  const importICloud = (result: ICloudResult) => {
-    returnFocus.current = 'trigger'
-    calendar.importICloud(result)
-    setICloudOpen(false)
-  }
-  const focusAfterICloud = () => {
-    (returnFocus.current === 'menu' ? iCloudTrigger.current : trigger.current)?.focus()
-  }
+  const visibleResult = calendar.icloudImported === (selected === 'icloud') ? calendar.result : undefined
   const pending = (!calendar.ready && !calendar.loadFailed) || calendar.authorizing || Boolean(calendar.connected
     && (!calendar.calendars || (calendar.importedIds.length && !calendar.result)))
   return (
-    <section className={styles.calendar} data-personal-calendar aria-label={t('personalCalendar.import')}>
-      <div className={styles.heading}>
-        <button ref={trigger} type='button' className={calendar.result ? `${styles.importTrigger} ${styles.imported}` : styles.importTrigger} aria-expanded={calendar.googleEnabled ? open : iCloudOpen} aria-controls={calendar.googleEnabled ? panelId : undefined} aria-haspopup={calendar.googleEnabled ? undefined : 'dialog'} onClick={() => calendar.googleEnabled ? setOpen(!open) : openICloud()}>
-          <LuCalendarPlus aria-hidden='true' />
-          <span>{t(calendar.result || calendar.icloudSaved ? 'personalCalendar.manage' : 'personalCalendar.import')}</span>
-          <ChevronDownIcon className={styles.chevron} aria-hidden='true' />
-        </button>
-      </div>
-      {iCloudOpen && (
-        <ICloudCalendar start={calendar.start} end={calendar.end} timezone={calendar.zone} onImport={importICloud} onCancel={() => setICloudOpen(false)} onClear={calendar.clearICloud} imported={calendar.icloudImported} saved={calendar.icloudSaved} canRemember={calendar.icloudKeepAvailable} onReturnFocus={focusAfterICloud} />
-      )}
-      <div id={panelId} hidden={!open} className={styles.panel}>
-        {calendar.icloudEnabled && calendar.googleEnabled && (
-          <div className={styles.heading}>
-            <Button type='button' aria-pressed={selected === 'google'} onClick={() => calendar.setProvider('google')}>Google Calendar</Button>
-            <button ref={iCloudTrigger} type='button' className={styles.providerLink} aria-haspopup='dialog' onClick={openICloud}>iCloud Calendar</button>
-          </div>
-        )}
-        {calendar.googleEnabled && selected === 'google' && (
-          <>
-            {!calendar.connected && <p>{privacy.notice} <a href={`/${locale}/privacy/#google-calendar`} target='_blank' rel='noreferrer'>{privacy.label}</a></p>}
-            {!calendar.connected
-              ? (
-                  <Button type='button' disabled={(!calendar.ready && !calendar.loadFailed) || calendar.authorizing} onClick={calendar.connect}>
-                    {t('personalCalendar.connect')}
-                  </Button>
-                )
-              : (
-                  <>
-                    <strong>Google Calendar</strong>
-                    {calendar.calendars?.length
-                      ? (
-                          <div className={styles.calendars}>
-                            {calendar.calendars.map(item => (
-                              <label key={item.id} className={styles.option}>
-                                <input type='checkbox' checked={calendar.selectedIds.includes(item.id)} onChange={() => calendar.toggle(item.id)} />
-                                <bdi>{item.summaryOverride || item.summary || item.id}</bdi>
-                              </label>
-                            ))}
-                          </div>
-                        )
-                      : calendar.calendars && <p>{t('personalCalendar.empty')}</p>}
-                    <div className={styles.heading}>
-                      <Button type='button' buttonType='primary' disabled={!calendar.selectedIds.length || pending} onClick={calendar.importEvents}>
-                        {t('personalCalendar.apply')}
-                      </Button>
-                      <Button type='button' buttonType='ghost' onClick={calendar.clear}>{t('personalCalendar.disconnect')}</Button>
-                    </div>
-                  </>
-                )}
-          </>
-        )}
-        <div role='status'>
-          {selected === 'google' && pending && <p>{t('common.loading')}</p>}
-          {((selected === 'google' && (calendar.error || calendar.loadFailed)) || calendar.result?.incomplete) && <p>{t('personalCalendar.error')}</p>}
-          {calendar.result && !calendar.eventSlots && !calendar.result.incomplete && <p>{t('personalCalendar.noConflicts')}</p>}
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <section className={styles.calendar} data-personal-calendar aria-label={t('personalCalendar.import')}>
+        <div className={styles.heading}>
+          <Dialog.Trigger asChild>
+            <button type='button' className={calendar.result ? `${styles.importTrigger} ${styles.imported}` : styles.importTrigger}>
+              <LuCalendarPlus aria-hidden='true' />
+              <span>{t(calendar.result || calendar.icloudSaved ? 'personalCalendar.manage' : 'personalCalendar.import')}</span>
+              <ChevronDownIcon className={styles.chevron} aria-hidden='true' />
+            </button>
+          </Dialog.Trigger>
         </div>
-      </div>
-    </section>
+      </section>
+      <Dialog.Portal>
+        <Dialog.Overlay className={styles.overlay} />
+        <Dialog.Content className={styles.dialog} dir={localeMeta[locale].dir} aria-describedby={undefined}>
+          <div className={styles.title}>
+            <Dialog.Title>{t('personalCalendar.import')}</Dialog.Title>
+            <Dialog.Close asChild><Button type='button' buttonType='ghost'>{t('common.close')}</Button></Dialog.Close>
+          </div>
+          {calendar.icloudEnabled && calendar.googleEnabled && (
+            <div className={styles.providers}>
+              {(['google', 'icloud'] as const).map((provider) => {
+                const name = provider === 'google' ? 'Google' : 'iCloud'
+                return (
+                  <button key={provider} type='button' aria-label={`${name} Calendar`} aria-pressed={selected === provider} onClick={() => calendar.setProvider(provider)}>
+                    {selected === provider && <CheckIcon aria-hidden='true' />}
+                    {name}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+          {selected === 'icloud'
+            ? <ICloudCalendar start={calendar.start} end={calendar.end} timezone={calendar.zone} onImport={calendar.importICloud} onClear={calendar.clearICloud} imported={calendar.icloudImported} saved={calendar.icloudSaved} canRemember={calendar.icloudKeepAvailable} />
+            : !calendar.connected
+                ? (
+                    <div className={styles.google}>
+                      <p>{'importNotice' in privacy ? privacy.importNotice : privacy.notice}</p>
+                      <a href={`/${locale}/privacy/#google-calendar`} target='_blank' rel='noreferrer'>{privacy.label} <span aria-hidden='true'>↗</span></a>
+                      <Button type='button' buttonType='primary' disabled={pending} onClick={calendar.connect}>{t('personalCalendar.connect')}</Button>
+                    </div>
+                  )
+                : (
+                    <>
+                      <h4>{t('icloud.choose')}</h4>
+                      {calendar.calendars?.length
+                        ? (
+                            <div className={styles.calendars}>
+                              {calendar.calendars.map(item => (
+                                <label key={item.id} className={styles.option}>
+                                  <input type='checkbox' checked={calendar.selectedIds.includes(item.id)} onChange={() => calendar.toggle(item.id)} />
+                                  <bdi>{item.summaryOverride || item.summary || item.id}</bdi>
+                                </label>
+                              ))}
+                            </div>
+                          )
+                        : calendar.calendars && <p>{t('personalCalendar.empty')}</p>}
+                      <div className={styles.actions}>
+                        <Button type='button' buttonType='ghost' onClick={calendar.clear}>{t('personalCalendar.disconnect')}</Button>
+                        <Button
+                          type='button'
+                          buttonType='primary'
+                          disabled={!calendar.selectedIds.length || pending}
+                          onClick={() => {
+                            applying.current = true
+                            calendar.importEvents()
+                          }}
+                        >
+                          {t('personalCalendar.apply')}
+                        </Button>
+                      </div>
+                    </>
+                  )}
+          <div role='status'>
+            {selected === 'google' && pending && <p>{t('common.loading')}</p>}
+            {((selected === 'google' && (calendar.error || calendar.loadFailed)) || visibleResult?.incomplete) && <p>{t('personalCalendar.error')}</p>}
+            {visibleResult && !calendar.eventSlots && !visibleResult.incomplete && <p>{t('personalCalendar.noConflicts')}</p>}
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }

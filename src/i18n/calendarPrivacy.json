@@ -5,6 +5,7 @@
     "details": "With your permission, your browser reads calendar names and IDs, then checks titles, times, availability and your response to events in the selected calendars during the poll period. It uses HTTPS and keeps the token and data in page memory. They are not sent to Time2Gather servers, other participants or advertisers. Disconnect or reload to clear them. You can revoke access in your Google Account."
   },
   "ko": {
+    "importNotice": "선택한 캘린더의 일정을 읽기만 해요.\n투표 시간과 겹치는 일정은 나에게만 보여요.",
     "notice": "투표할 때 Google Calendar를 연결하면 겹치는 일정을 나만 볼 수 있어요. 읽기 권한만 요청해요.",
     "label": "개인정보 처리 안내",
     "details": "동의하면 브라우저에서 캘린더 이름과 ID를 읽고 선택한 캘린더에서 투표 기간의 일정 제목, 시간, 바쁨 여부와 내 응답을 확인합니다. HTTPS로 통신하며 토큰과 데이터를 페이지 메모리에만 보관합니다. Time2Gather 서버, 다른 참여자나 광고주에게 보내지 않습니다. 연결을 해제하거나 새로고침하면 지워집니다. Google 계정에서 접근 권한을 철회할 수 있습니다."

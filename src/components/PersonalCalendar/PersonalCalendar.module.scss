@@ -1,34 +1,11 @@
 @use '../../styles/surfaces.scss' as surfaces;
 @use '../../styles/variables.scss' as *;
 
-.calendar {
-  p {
-    margin: 6px 0 0;
-    font-size: $font-size-sm;
-  }
-}
-
-.heading,
-.calendars {
+.heading {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
 }
 
-.heading { justify-content: flex-start; }
-
-.panel {
-  margin-block-start: 12px;
-
-  > button {
-    width: auto;
-    min-height: 44px;
-  }
-}
-
-.heading button,
-.panel > button {
+.heading button {
   width: auto;
   max-width: 100%;
   min-height: 44px;
@@ -59,7 +36,10 @@
 }
 
 .calendars {
-  max-block-size: 132px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-block-size: 220px;
+  .option + .option { border-block-start: 1px solid surfaces.$section-line; }
   overflow-y: auto;
 }
 
@@ -75,19 +55,59 @@
   input { flex-shrink: 0; }
 }
 
-.providerLink {
-  @include surfaces.compact-picker-trigger;
-  color: $c-gray-darkest;
+.providers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-sm;
+  margin-block-end: $spacing-base;
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 46px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: $font-weight-action;
+    color: $c-gray-darkest;
+    background: #f7f8fa;
+    border: 1px solid surfaces.$section-line;
+    border-radius: 12px;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      background: $c-blue-soft;
+      border-color: $primary-color;
+      color: $primary-color-hover;
+    }
+  }
 }
 
-.icloudOverlay {
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  border-block-start: 1px solid surfaces.$section-line;
+  padding-block-start: $spacing-base;
+
+  button { width: auto; padding-inline: $spacing-md; }
+  button:last-child { flex-grow: 1; }
+}
+
+.google {
+  p { white-space: pre-line; }
+  > button { margin-block-start: $spacing-base; }
+}
+
+.overlay {
   position: fixed;
   inset: 0;
   z-index: calc($z-modal + 1);
   background: rgba(15, 23, 42, 0.40);
 }
 
-.icloud {
+.dialog {
   position: fixed;
   inset-inline: 0;
   inset-block-start: 50%;
@@ -106,7 +126,13 @@
   box-shadow: $shadow-modal;
   z-index: calc($z-modal + 2);
 
-  h4 { margin-block: $spacing-sm; }
+  font-size: 14px;
+  line-height: 22px;
+  word-break: var(--text-word-break, normal);
+  p { margin: 0; text-wrap: pretty; }
+  h4 { margin-block: $spacing-sm; font-size: 15px; }
+  .google > button, .icloudForm > button, .actions button { font-size: 15px; min-height: 48px; }
+  [role='status']:not(:empty) { margin-block-start: $spacing-sm; }
   [role='alert'] { color: #a22323; }
 
   @media (max-width: 699px) {
@@ -119,24 +145,25 @@
   }
 }
 
-.icloudHeading {
+.title {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: $spacing-sm;
   border-block-end: 1px solid surfaces.$section-line;
-  margin-block-end: $spacing-sm;
+  margin-block-end: $spacing-base;
+  padding-block-end: $spacing-sm;
 
   h2 { font-size: $font-size-lg; margin: 0; }
-  button { width: auto; min-height: 44px; padding-inline: $spacing-sm; }
+  button { flex-shrink: 0; width: auto; min-height: 44px; padding-inline: $spacing-sm; }
 }
 
 .icloudForm {
   display: grid;
   gap: $spacing-sm;
 
-  p { margin: 0; font-size: $font-size-sm; }
-  a { color: $primary-color-hover; width: fit-content; padding-block: 4px; }
+  grid-template-columns: minmax(0, 1fr);
+
   label { font-size: $font-size-sm; }
   label:not(.remember):has(input) { display: grid; gap: 4px; }
 
@@ -160,14 +187,16 @@
 }
 
 .passwordField {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
+  input { flex: 1 1 190px; min-width: 0; }
   align-items: center;
   gap: $spacing-sm;
 
   button {
     min-height: 44px;
-    max-inline-size: 8rem;
+    margin-inline-start: auto;
+    max-inline-size: 100%;
     border: 0;
     border-radius: $radius-md;
     padding: 6px 8px;
@@ -180,7 +209,10 @@
 
 .privacy { color: $c-gray-darkest; }
 
-.panel p a {
+.dialog a {
+  display: block;
+  width: fit-content;
+  padding-block: 4px;
   color: $primary-color-hover;
   text-decoration: underline;
   text-underline-offset: 0.15em;
