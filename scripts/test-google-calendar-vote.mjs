@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
-import { chromium, expect } from '@playwright/test'
+import { chromium, expect, webkit } from '@playwright/test'
 import { createNavigationFixture } from './navigation-fixture.mjs'
 
 // Build with API_URL=http://127.0.0.1:18481/api PUBLIC_API_URL=/api npm run build.
@@ -9,9 +9,10 @@ import { createNavigationFixture } from './navigation-fixture.mjs'
 
 const base = new URL(process.env.CALENDAR_VOTE_URL ?? 'http://127.0.0.1:14330')
 assert.ok(['localhost', '127.0.0.1'].includes(base.hostname))
-const output = 'artifacts/google-calendar-import'
+const browserType = process.env.CALENDAR_VOTE_BROWSER === 'webkit' ? webkit : chromium
+const output = browserType === webkit ? 'artifacts/webkit-calendar-import' : 'artifacts/google-calendar-import'
 await fs.mkdir(output, { recursive: true })
-const browser = await chromium.launch()
+const browser = await browserType.launch()
 const fixture = createNavigationFixture({
   transformMeeting: (data) => {
     const guest = { userId: 2, username: 'Morgan', profileImageUrl: '' }
@@ -37,6 +38,7 @@ try {
       let writes = 0
       let failWork = false
       let expired = false
+      let empty = false
       const checkErrors = locale === 'ko' && width === 1280
       const copy = JSON.parse(await fs.readFile(`src/i18n/locales/${locale}.json`, 'utf8')).personalCalendar
       page.on('pageerror', error => errors.push(error.message))
@@ -62,6 +64,7 @@ try {
           })
         }
         const id = url.pathname.split('/').at(-2)
+        if (empty) return route.fulfill({ json: { timeZone: 'Asia/Seoul', items: [] } })
         if (page.url().includes('/select/all_day')) {
           assert.equal(url.searchParams.get('timeMin'), '2026-11-14T15:00:00.000Z')
           assert.equal(url.searchParams.get('timeMax'), '2026-11-16T15:00:00.000Z')
@@ -115,6 +118,17 @@ try {
             }
             await page.getByRole('button', { name: copy.apply, exact: true }).click()
             await expect(page.locator('button[data-calendar-busy]')).toHaveCount(1)
+            await expect(page.getByRole('dialog')).toBeHidden()
+            await trigger.click()
+            await page.getByRole('checkbox', { name: 'Work', exact: true }).check()
+            empty = true
+            await page.getByRole('button', { name: copy.apply, exact: true }).click()
+            await expect(page.getByRole('dialog')).toBeHidden()
+            await expect(trigger).toBeFocused()
+            await expect(page.getByText(copy.noConflicts, { exact: true })).toBeVisible()
+            await expect(page.locator('button[data-calendar-busy]')).toHaveCount(0)
+            if (['ko', 'de', 'ar', 'en'].includes(locale)) await page.screenshot({ path: `${output}/${locale}-${width}-empty-day.png` })
+            empty = false
           }
         }
       } else {
@@ -220,6 +234,15 @@ try {
       }
       await page.keyboard.press('Escape')
       await expect(details).toBeHidden()
+      await openImport.click()
+      empty = true
+      await apply.click()
+      await expect(dialog).toBeHidden()
+      await expect(openImport).toBeFocused()
+      await expect(busy).toHaveCount(0)
+      await expect(page.getByText(copy.noConflicts, { exact: true })).toBeVisible()
+      if (['ko', 'de', 'ar', 'en'].includes(locale)) await page.screenshot({ path: `${output}/${locale}-${width}-empty-time.png` })
+      empty = false
       await openImport.click()
       if (checkErrors) {
         failWork = true

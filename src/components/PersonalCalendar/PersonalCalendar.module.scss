@@ -1,6 +1,20 @@
 @use '../../styles/surfaces.scss' as surfaces;
 @use '../../styles/variables.scss' as *;
 
+.noConflicts {
+  display: flex;
+  gap: 6px;
+  flex-basis: 100%;
+  min-width: 0;
+  margin: 4px 0 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: $c-gray-darkest;
+  overflow-wrap: anywhere;
+
+  svg { flex-shrink: 0; margin-block-start: 3px; color: $primary-color-hover; }
+}
+
 .heading {
   display: flex;
 }

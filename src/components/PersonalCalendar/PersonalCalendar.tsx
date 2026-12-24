@@ -212,9 +212,9 @@ export default function PersonalCalendar ({ calendar }: { calendar: ReturnType<t
     if (!open || selected !== 'google' || !calendar.connected) applying.current = false
     if (applying.current && calendar.result) {
       applying.current = false
-      if (!calendar.result.incomplete && calendar.eventSlots) setOpen(false)
+      if (!calendar.result.incomplete) setOpen(false)
     }
-  }, [open, selected, calendar.connected, calendar.result, calendar.eventSlots, setOpen])
+  }, [open, selected, calendar.connected, calendar.result, setOpen])
 
   if (!calendar.enabled) return null
   const visibleResult = calendar.icloudImported === (selected === 'icloud') ? calendar.result : undefined
@@ -233,6 +233,12 @@ export default function PersonalCalendar ({ calendar }: { calendar: ReturnType<t
           </Dialog.Trigger>
         </div>
       </section>
+      {!open && calendar.result && !calendar.result.incomplete && !calendar.eventSlots && (
+        <p className={styles.noConflicts} role='status'>
+          <CheckIcon aria-hidden='true' />
+          {t('personalCalendar.noConflicts')}
+        </p>
+      )}
       <Dialog.Portal>
         <Dialog.Overlay className={styles.overlay} />
         <Dialog.Content className={styles.dialog} dir={localeMeta[locale].dir} aria-describedby={undefined}>
@@ -297,7 +303,6 @@ export default function PersonalCalendar ({ calendar }: { calendar: ReturnType<t
           <div role='status'>
             {selected === 'google' && pending && <p>{t('common.loading')}</p>}
             {((selected === 'google' && (calendar.error || calendar.loadFailed)) || visibleResult?.incomplete) && <p>{t('personalCalendar.error')}</p>}
-            {visibleResult && !calendar.eventSlots && !visibleResult.incomplete && <p>{t('personalCalendar.noConflicts')}</p>}
           </div>
         </Dialog.Content>
       </Dialog.Portal>
