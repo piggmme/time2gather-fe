@@ -1,4 +1,8 @@
 {
+  "growth": {
+    "next": "Crear otra encuesta de fechas",
+    "week": "Seleccionar 7 días a partir de mañana"
+  },
   "icloud": {
     "remember": "Mantener la conexión",
     "rememberHelp": "Importa eventos automáticamente en tu próxima visita. La contraseña específica de la app se guarda cifrada y se elimina al desconectar el calendario.",

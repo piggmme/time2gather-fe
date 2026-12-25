@@ -103,7 +103,7 @@ button.meetingTypeButton {
 
 .monthlyContainer {
   max-width: 100%; // 너비 제한 해제 (Grid 컴포넌트 자체 너비 사용)
-  margin: $spacing-lg auto 0;
+  margin: $spacing-lg auto 16px;
   background: transparent;
   padding: 0;
   border-radius: 0;
@@ -111,7 +111,7 @@ button.meetingTypeButton {
   border: 0;
   
   @media (max-width: 699px) {
-    margin: $spacing-lg 0 0;
+    margin: $spacing-lg 0 16px;
     padding: 0;
     background: transparent; // 모바일에서는 플랫하게
     box-shadow: none;

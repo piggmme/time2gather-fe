@@ -1,4 +1,8 @@
 {
+  "growth": {
+    "next": "Create new poll to pick meeting time",
+    "week": "Choose 7 days from tomorrow"
+  },
   "icloud": {
     "remember": "Keep di connection",
     "rememberHelp": "We go bring your calendar events automatically next time wey you come. We go encrypt and keep di password wey you make for dis app, and delete am when you disconnect di calendar.",

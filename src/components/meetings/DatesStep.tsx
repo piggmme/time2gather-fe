@@ -1,4 +1,7 @@
 import CreateFlowActions from './CreateFlowActions'
+import dayjs from 'dayjs'
+import SelectedDates from './SelectedDates'
+import { trackAnalyticsEvent } from '../../utils/analytics'
 import Monthly from '../Monthly/Monthly'
 import styles from './CreateMeeting.module.scss'
 import { navigate, navigateBack } from '../../utils/navigation'
@@ -12,7 +15,7 @@ export default function DatesStep () {
   const [selectedDates, setSelectedDates] = useSelectedDates()
   const title = useSearchParam('title')
   const meetingTypeParam = useSearchParam('meetingType') as post_meetings_body['selectionType'] || 'ALL_DAY'
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
 
   return (
     <>
@@ -20,6 +23,21 @@ export default function DatesStep () {
       <div className={styles.monthlyContainer}>
         <Monthly dates={selectedDates} setDates={setSelectedDates} />
       </div>
+      {selectedDates.length === 0
+        ? (
+            <Button
+              type='button'
+              data-next-week
+              onClick={() => {
+                const today = dayjs()
+                setSelectedDates(Array.from({ length: 7 }, (_, index) => today.add(index + 1, 'day')))
+                trackAnalyticsEvent('meeting_week_selected')
+              }}
+            >
+              {t('growth.week')}
+            </Button>
+          )
+        : <SelectedDates dates={selectedDates} locale={locale} />}
       <CreateFlowActions>
         <Button
           buttonType='ghost'

@@ -1,4 +1,8 @@
 {
+  "growth": {
+    "next": "Tạo bình chọn lịch mới",
+    "week": "Chọn 7 ngày kể từ ngày mai"
+  },
   "icloud": {
     "remember": "Duy trì kết nối",
     "rememberHelp": "Tự động nhập sự kiện ở lần truy cập sau. Mật khẩu dành riêng cho ứng dụng được mã hóa khi lưu và sẽ bị xóa khi bạn ngắt kết nối lịch.",

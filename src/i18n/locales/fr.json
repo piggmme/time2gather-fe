@@ -1,4 +1,8 @@
 {
+  "growth": {
+    "next": "Créer un nouveau sondage de dates",
+    "week": "Sélectionner 7 jours à partir de demain"
+  },
   "icloud": {
     "remember": "Rester connecté",
     "rememberHelp": "Vos événements seront importés automatiquement lors de votre prochaine visite. Le mot de passe pour application est chiffré et conservé jusqu’à la déconnexion du calendrier.",

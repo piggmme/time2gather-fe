@@ -1,4 +1,8 @@
 {
+  "growth": {
+    "next": "Create a new scheduling poll",
+    "week": "Select 7 days starting tomorrow"
+  },
   "icloud": {
     "remember": "Stay connected",
     "rememberHelp": "Automatically import events on your next visit. We encrypt and store the app-specific password and delete it when you disconnect.",

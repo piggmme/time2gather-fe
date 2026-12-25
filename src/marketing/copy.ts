@@ -45,7 +45,7 @@ export type MarketingCopy = {
 
 const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
   'ko': {
-    metaTitle: '약속 잡기와 일정 투표 | Time2Gather',
+    metaTitle: '무료 날짜 투표로 약속 잡기와 일정 조율 | Time2Gather',
     metaDescription: '가능한 날짜와 시간을 투표로 모으는 무료 약속 잡기 사이트. 회원가입 없이 링크로 공유하고 일정을 정하세요.',
     nav: {
       home: '홈', about: '소개', contact: '문의', privacy: '개인정보', terms: '이용약관', language: '언어',
@@ -119,7 +119,7 @@ const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
     footer: '모두가 가능한 시간을 더 쉽게 찾으세요.',
   },
   'en': {
-    metaTitle: 'Time2Gather - Find a time that works for everyone',
+    metaTitle: 'Free scheduling poll for group meetings | Time2Gather',
     metaDescription: 'A free group scheduling poll for dates, times, and locations. Participants can vote without creating an account.',
     nav: {
       home: 'Home', about: 'About', contact: 'Contact', privacy: 'Privacy', terms: 'Terms', language: 'Language',
@@ -192,7 +192,7 @@ const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
     footer: 'Find a time that works for everyone.',
   },
   'es': {
-    metaTitle: 'Time2Gather - Encuentra un horario para todos',
+    metaTitle: 'Encuesta gratuita para elegir fecha y hora | Time2Gather',
     metaDescription: 'Encuesta gratuita para coordinar fechas, horas y lugares. Los participantes pueden votar sin crear una cuenta.',
     nav: {
       home: 'Inicio', about: 'Quiénes somos', contact: 'Contacto', privacy: 'Privacidad', terms: 'Términos', language: 'Idioma',
@@ -223,7 +223,7 @@ const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
     updated: 'Última actualización: 14 de octubre de 2026', footer: 'Encuentra un horario que funcione para todos.',
   },
   'pt': {
-    metaTitle: 'Time2Gather - Encontre um horário para todos',
+    metaTitle: 'Enquete gratuita para escolher datas e horários | Time2Gather',
     metaDescription: 'Enquete gratuita para organizar datas, horários e locais. Participantes votam sem criar conta.',
     nav: {
       home: 'Início', about: 'Sobre', contact: 'Contato', privacy: 'Privacidade', terms: 'Termos', language: 'Idioma',
@@ -254,7 +254,7 @@ const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
     updated: 'Última atualização: 14 de outubro de 2026', footer: 'Encontre um horário que funcione para todos.',
   },
   'fr': {
-    metaTitle: 'Time2Gather - Trouvez un créneau pour tout le monde',
+    metaTitle: 'Sondage gratuit pour trouver une date de réunion | Time2Gather',
     metaDescription: 'Sondage gratuit pour choisir dates, horaires et lieux. Les participants votent sans créer de compte.',
     nav: {
       home: 'Accueil', about: 'À propos', contact: 'Contact', privacy: 'Confidentialité', terms: 'Conditions', language: 'Langue',
@@ -285,7 +285,7 @@ const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
     updated: 'Dernière mise à jour : 14 octobre 2026', footer: 'Trouvez un créneau qui convient à tout le monde.',
   },
   'de': {
-    metaTitle: 'Time2Gather - Findet einen Termin für alle',
+    metaTitle: 'Kostenlose Terminabstimmung für Gruppen | Time2Gather',
     metaDescription: 'Kostenlose Gruppenabstimmung für Datum, Uhrzeit und Ort. Teilnehmende stimmen ohne Konto ab.',
     nav: {
       home: 'Start', about: 'Über uns', contact: 'Kontakt', privacy: 'Datenschutz', terms: 'Bedingungen', language: 'Sprache',
@@ -316,7 +316,7 @@ const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
     updated: 'Zuletzt aktualisiert: 14. Oktober 2026', footer: 'Findet einen Termin, der für alle passt.',
   },
   'ja': {
-    metaTitle: 'Time2Gather - みんなの都合が合う時間を見つけよう',
+    metaTitle: '無料の日程調整ツール・みんなの空き時間を投票で確認 | Time2Gather',
     metaDescription: '日付・時間・場所を投票で決める無料の日程調整サービス。参加者はアカウントなしで回答できます。',
     nav: {
       home: 'ホーム', about: 'サービス紹介', contact: 'お問い合わせ', privacy: 'プライバシー', terms: '利用規約', language: '言語',
@@ -347,7 +347,7 @@ const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
     updated: '最終更新日：2026年10月14日', footer: 'みんなに合う時間を、もっと簡単に。',
   },
   'zh-CN': {
-    metaTitle: 'Time2Gather - 找到适合所有人的时间',
+    metaTitle: '免费多人日程投票，找出大家都有空的时间 | Time2Gather',
     metaDescription: '免费的多人日程投票工具，可选择日期、时间和地点。参与者无需注册即可投票。',
     nav: {
       home: '首页', about: '关于', contact: '联系', privacy: '隐私', terms: '条款', language: '语言',
@@ -378,7 +378,7 @@ const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
     updated: '最后更新：2026年10月14日', footer: '轻松找到适合所有人的时间。',
   },
   'hi': {
-    metaTitle: 'Time2Gather - सबके लिए सही समय खोजें',
+    metaTitle: 'मीटिंग की तारीख और समय तय करने के लिए मुफ़्त पोल | Time2Gather',
     metaDescription: 'तारीख, समय और स्थान चुनने के लिए मुफ़्त समूह शेड्यूलिंग पोल। प्रतिभागी बिना अकाउंट वोट कर सकते हैं।',
     nav: {
       home: 'होम', about: 'हमारे बारे में', contact: 'संपर्क', privacy: 'गोपनीयता', terms: 'शर्तें', language: 'भाषा',
@@ -409,7 +409,7 @@ const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
     updated: 'अंतिम अपडेट: 14 अक्टूबर 2026', footer: 'ऐसा समय खोजें जो सबके लिए सही हो।',
   },
   'ar': {
-    metaTitle: 'Time2Gather - اعثر على وقت يناسب الجميع',
+    metaTitle: 'تصويت مجاني لاختيار موعد اجتماع المجموعة | Time2Gather',
     metaDescription: 'استطلاع مجاني لتنسيق التاريخ والوقت والمكان. يمكن للمشاركين التصويت دون إنشاء حساب.',
     nav: {
       home: 'الرئيسية', about: 'من نحن', contact: 'تواصل معنا', privacy: 'الخصوصية', terms: 'الشروط', language: 'اللغة',
@@ -440,7 +440,7 @@ const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
     updated: 'آخر تحديث: 14 أكتوبر 2026', footer: 'اعثر على وقت يناسب الجميع.',
   },
   'id': {
-    metaTitle: 'Time2Gather - Temukan waktu yang cocok untuk semua',
+    metaTitle: 'Polling jadwal gratis untuk menentukan waktu pertemuan | Time2Gather',
     metaDescription: 'Polling jadwal gratis untuk memilih tanggal, waktu, dan lokasi. Peserta dapat memilih tanpa membuat akun.',
     nav: {
       home: 'Beranda', about: 'Tentang', contact: 'Kontak', privacy: 'Privasi', terms: 'Ketentuan', language: 'Bahasa',
@@ -471,7 +471,7 @@ const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
     updated: 'Terakhir diperbarui: 14 Oktober 2026', footer: 'Temukan waktu yang cocok untuk semua.',
   },
   'tr': {
-    metaTitle: 'Time2Gather - Herkese uyan zamanı bulun',
+    metaTitle: 'Toplantı tarihi ve saati için ücretsiz anket | Time2Gather',
     metaDescription: 'Tarih, saat ve yer seçmek için ücretsiz grup planlama anketi. Katılımcılar hesap açmadan oy verebilir.',
     nav: {
       home: 'Ana sayfa', about: 'Hakkımızda', contact: 'İletişim', privacy: 'Gizlilik', terms: 'Koşullar', language: 'Dil',
@@ -502,7 +502,7 @@ const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
     updated: 'Son güncelleme: 14 Ekim 2026', footer: 'Herkese uyan zamanı bulun.',
   },
   'vi': {
-    metaTitle: 'Time2Gather - Tìm thời gian phù hợp cho mọi người',
+    metaTitle: 'Vote lịch rảnh miễn phí – Chọn giờ họp nhóm | Time2Gather',
     metaDescription: 'Bình chọn lịch miễn phí cho ngày, giờ và địa điểm. Người tham gia không cần tạo tài khoản.',
     nav: {
       home: 'Trang chủ', about: 'Giới thiệu', contact: 'Liên hệ', privacy: 'Quyền riêng tư', terms: 'Điều khoản', language: 'Ngôn ngữ',
@@ -533,7 +533,7 @@ const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
     updated: 'Cập nhật lần cuối: 14 tháng 10 năm 2026', footer: 'Tìm thời gian phù hợp cho mọi người.',
   },
   'th': {
-    metaTitle: 'Time2Gather - หาเวลาที่เหมาะกับทุกคน',
+    metaTitle: 'โหวตวันและเวลานัดหมายกลุ่มฟรี | Time2Gather',
     metaDescription: 'โพลจัดตารางฟรีสำหรับวัน เวลา และสถานที่ ผู้เข้าร่วมโหวตได้โดยไม่ต้องสร้างบัญชี',
     nav: {
       home: 'หน้าแรก', about: 'เกี่ยวกับเรา', contact: 'ติดต่อ', privacy: 'ความเป็นส่วนตัว', terms: 'ข้อกำหนด', language: 'ภาษา',
@@ -564,7 +564,7 @@ const existingMarketingCopy: Partial<Record<MarketingLocale, MarketingCopy>> = {
     updated: 'อัปเดตล่าสุด: 14 ตุลาคม 2026', footer: 'หาเวลาที่เหมาะกับทุกคนได้ง่ายขึ้น',
   },
   'ru': {
-    metaTitle: 'Time2Gather - Найдите время, удобное всем',
+    metaTitle: 'Бесплатный опрос для выбора даты и времени встречи | Time2Gather',
     metaDescription: 'Бесплатный опрос для выбора даты, времени и места. Участники голосуют без регистрации.',
     nav: {
       home: 'Главная', about: 'О сервисе', contact: 'Контакты', privacy: 'Конфиденциальность', terms: 'Условия', language: 'Язык',

@@ -1,4 +1,8 @@
 {
+  "growth": {
+    "next": "Yeni bir tarih anketi oluştur",
+    "week": "Yarından itibaren 7 gün seç"
+  },
   "icloud": {
     "remember": "Bağlantıyı koru",
     "rememberHelp": "Sonraki ziyaretinde etkinlikler otomatik olarak içe aktarılır. Uygulamaya özel parolayı şifreli olarak saklarız ve takvim bağlantısını kestiğinde sileriz.",

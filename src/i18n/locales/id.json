@@ -1,4 +1,8 @@
 {
+  "growth": {
+    "next": "Buat polling jadwal baru",
+    "week": "Pilih 7 hari mulai besok"
+  },
   "icloud": {
     "remember": "Tetap terhubung",
     "rememberHelp": "Impor acara secara otomatis pada kunjungan berikutnya. Kata sandi khusus app disimpan dalam bentuk terenkripsi dan dihapus saat kalender diputuskan.",

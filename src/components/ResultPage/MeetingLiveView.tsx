@@ -1,4 +1,5 @@
 import { meetingProfileChanged } from '../../services/meetingProfile'
+import Button from '../Button/Button'
 import Comments from '../Comments/Comments'
 import { useTranslation } from '../../hooks/useTranslation'
 import commentStyles from '../Comments/Comments.module.scss'
@@ -16,7 +17,7 @@ import { watchMeetingVersion } from '../../utils/meetingSignals'
 type MeetingData = get_meetings_$meetingCode_response['data']
 
 export default function MeetingLiveView ({ initialData, shareLabels }: { initialData: MeetingData, shareLabels: CreatorShareLabels | null }) {
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
   const [commentCount, setCommentCount] = useState(0)
   const [activeTab, setActiveTab] = useState('summary')
   const onCommentSummary = useCallback((count: number) => setCommentCount(count), [])
@@ -103,6 +104,11 @@ export default function MeetingLiveView ({ initialData, shareLabels }: { initial
         comments={<Comments code={meetingData.meeting.code} onSummary={onCommentSummary} />}
         actions={<ResultButtons data={meetingData} shareLabels={shareLabels} onMeetingUpdated={requestRefresh} summaryTab={activeTab === 'summary'} />}
       />
+      <div className={styles.NextPoll}>
+        <Button as='a' data-next-poll href={`/meetings/create?lang=${locale}&meetingType=${meetingData.meeting.selectionType}&from=result`}>
+          {t('growth.next')}
+        </Button>
+      </div>
     </div>
   )
 }

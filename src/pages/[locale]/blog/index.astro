@@ -2,7 +2,7 @@
 import BlogLayout from '../../../layouts/BlogLayout.astro'
 import { blogLanguageLinks, blogPath, formatPublicationDate, getBlogTopics } from '../../../marketing/blog'
 import { blogCopy } from '../../../marketing/blogCopy'
-import { marketingLocales } from '../../../marketing/config'
+import { localizedAppPath, marketingLocales } from '../../../marketing/config'
 
 export const prerender = true
 
@@ -28,6 +28,9 @@ const copy = blogCopy[locale]
 ---
 
 <BlogLayout {locale} title={copy.title} description={copy.description} path={blogPath(locale)} {languageLinks}>
+  <div class='blog-actions'>
+    <a href={localizedAppPath(locale, '/meetings/create?from=blog')}>{copy.createPoll}</a>
+  </div>
   <ul class='blog-list' aria-label={copy.title}>
     {posts.map(({ slug, publishedOn, title, description }) => (
       <li>

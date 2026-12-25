@@ -5,10 +5,11 @@ const productionHosts = new Set(['time2gather.org', 'www.time2gather.org'])
 const storagePrefix = 'time2gather:analytics-'
 const creationSteps = new Set(['meetingType', 'title', 'dates', 'timeRange', 'location'])
 
-type AnalyticsEvent = 'meeting_create_started' | 'meeting_created' | 'meeting_share_action'
+type AnalyticsEvent = 'meeting_week_selected' | 'meeting_create_started' | 'meeting_created' | 'meeting_share_action'
   | 'meeting_response_saved' | 'meeting_confirmed'
   | 'meeting_code_submitted' | 'meeting_code_opened' | 'meeting_code_response_saved'
 type Parameters = {
+  entry_point?: 'result' | 'blog'
   selection_type?: 'ALL_DAY' | 'TIME'
   actor_role?: 'host' | 'participant'
   response_action?: 'first' | 'update'
@@ -67,7 +68,10 @@ export function analyticsPage (href: string) {
   let path = '/other'
   let title = 'Time2Gather'
   if (parts.length === 0) path = '/'
-  else if ((supportedLocales as readonly string[]).includes(parts[0]) && parts.length <= 2
+  else if ((supportedLocales as readonly string[]).includes(parts[0]) && parts[1] === 'blog' && parts.length <= 3) {
+    path = `/${parts[0]}/blog/${parts[2] ? '_article/' : ''}`
+    title = 'Blog | Time2Gather'
+  } else if ((supportedLocales as readonly string[]).includes(parts[0]) && parts.length <= 2
     && (!parts[1] || ['about', 'contact', 'privacy', 'terms'].includes(parts[1]))) {
     path = `/${parts.join('/')}/`
   } else if (['about', 'contact', 'privacy', 'terms', 'my', '404'].includes(parts[0]) && parts.length === 1) {
@@ -153,6 +157,7 @@ function configure () {
 }
 
 const parameterValues = {
+  entry_point: ['result', 'blog'],
   selection_type: ['ALL_DAY', 'TIME'], actor_role: ['host', 'participant'],
   response_action: ['first', 'update'], response_type: ['available', 'unavailable'],
   share_method: ['native', 'clipboard'], meeting_state: ['voting', 'confirmed'],
@@ -246,7 +251,10 @@ function pageView () {
     if (url.pathname.replace(/\/$/, '') === '/meetings/create') {
       if (!state.creating && (!url.searchParams.has('step') || url.searchParams.get('step') === 'meetingType')) {
         state.creating = true
-        trackAnalyticsEvent('meeting_create_started')
+        const from = url.searchParams.get('from')
+        const viaBlog = context().page_referrer.includes('/blog/')
+        const entry = from === 'result' ? 'result' : from === 'blog' || viaBlog ? 'blog' : undefined
+        trackAnalyticsEvent('meeting_create_started', { entry_point: entry })
       }
     } else state.creating = false
   } catch {
