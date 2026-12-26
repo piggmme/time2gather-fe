@@ -1,6 +1,7 @@
 ---
 import type { MarketingLocale, MarketingPage } from '../marketing/config'
-import { faqId, localizedAppPath, localizedPath } from '../marketing/config'
+import filmCopy from '../marketing/film.json'
+import { localeMeta, faqId, localizedAppPath, localizedPath } from '../marketing/config'
 import calendarPrivacy from '../i18n/calendarPrivacy.json'
 import { marketingCopy } from '../marketing/copy'
 import MarketingLayout from '../layouts/MarketingLayout.astro'
@@ -9,6 +10,7 @@ import { getAvailabilityDemo } from '../marketing/availabilityDemo'
 
 interface Props { locale: MarketingLocale, page: MarketingPage }
 const { locale, page } = Astro.props
+const film = filmCopy[locale]
 const copy = marketingCopy[locale]
 const pageCopy = page === 'home' ? null : copy[page]
 ---
@@ -33,6 +35,20 @@ const pageCopy = page === 'home' ? null : copy[page]
           <section class='section steps' aria-labelledby='steps-title'>
             <h2 id='steps-title'>{copy.stepsTitle}</h2>
             <div class='step-grid'>{copy.steps.map(item => <article><h3>{item.title}</h3><p>{item.body}</p></article>)}</div>
+          </section>
+
+          <section id='film' class='section film' aria-labelledby='film-title'>
+            <h2 id='film-title'>{film.title}</h2>
+            <div class='film-frame'>
+              <button type='button' aria-label={film.play + ' · 0:50'}>
+                <img loading='lazy' width='1280' height='720' src='/film/meet-v1.webp' alt='' />
+                <svg viewBox='0 0 48 48' aria-hidden='true'><path fill='white' d='M18 13v22l18-11z' /></svg>
+                <bdi dir='ltr'>0:50</bdi>
+              </button>
+              <video hidden controls playsinline preload='none' aria-label={film.title} data-src='/film/meet-v1.mp4'>
+                <track kind='subtitles' srclang={locale} label={localeMeta[locale].label} data-src={`/film/${locale}.vtt`} default={locale !== 'en'} />
+              </video>
+            </div>
           </section>
 
           <section id='faq' class='section faq' aria-labelledby='faq-title'>
@@ -82,6 +98,25 @@ const pageCopy = page === 'home' ? null : copy[page]
 </MarketingLayout>
 
 <script>
+  import { trackAnalyticsEvent } from '../utils/analytics'
+
+  const play = document.querySelector<HTMLButtonElement>('#film button')
+  const video = document.querySelector<HTMLVideoElement>('#film video')
+  const track = video?.querySelector('track')
+  if (play && video && track) {
+    play.addEventListener('click', () => {
+      play.hidden = true
+      video.hidden = false
+      track.src = track.dataset.src!
+      video.src = video.dataset.src!
+      video.focus()
+      // Native controls stay available if the browser blocks playback.
+      void video.play().catch(() => video.focus())
+    }, { once: true })
+    video.addEventListener('playing', () => trackAnalyticsEvent('home_film_start'), { once: true })
+    video.addEventListener('ended', () => trackAnalyticsEvent('home_film_complete'), { once: true })
+  }
+
   function revealQuestion () {
     const question = document.getElementById(location.hash.slice(1))
     if (question instanceof HTMLDetailsElement && question.closest('.faq-questions')) {
@@ -111,6 +146,16 @@ const pageCopy = page === 'home' ? null : copy[page]
   .primary { color: #fff; background: #3182f6; }
   .primary:hover { background: #1b64da; }
 
+  .film-frame { position: relative; max-width: 760px; aspect-ratio: 16 / 9; margin-inline: auto; }
+  .film-frame button, .film-frame video, .film-frame img { width: 100%; height: 100%; border-radius: 12px; }
+  .film-frame button, .film-frame video { position: absolute; inset: 0; padding: 0; border: 0; background: black; }
+  .film-frame button { cursor: pointer; }
+  .film-frame button:focus-visible { outline: 3px solid #164fae; outline-offset: 4px; }
+  .film-frame img { display: block; }
+  .film-frame svg, .film-frame bdi { position: absolute; background: rgb(0 0 0 / 76%); }
+  .film-frame svg { inset: 0; margin: auto; width: clamp(48px, 10%, 68px); border-radius: 50%; }
+  .film-frame button:hover svg { background: black; }
+  .film-frame bdi { inset-inline-end: 12px; bottom: 12px; padding: 3px 7px; border-radius: 6px; color: white; font-size: 14px; }
   .section { @include surfaces.section-boundary(32px, 32px); }
   .section > h2 { max-width: 680px; margin: 0 auto 32px; font-size: clamp(28px, 4vw, 40px); line-height: 1.25; text-align: center; letter-spacing: -0.035em; text-wrap: balance; word-break: var(--text-word-break, normal); }
   .step-grid h3, .faq h3 { margin: 28px 0 8px; font-size: 20px; letter-spacing: -0.02em; }
