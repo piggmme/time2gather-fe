@@ -42,6 +42,8 @@ export default defineConfig({
           && !pathname.startsWith('/meetings/')
           && pathname !== '/meetings'
           && !pathname.startsWith('/admin')
+          && pathname !== '/meetup-studio'
+          && pathname !== '/meetup'
           && pathname !== '/my'
           && pathname !== '/404'
       },

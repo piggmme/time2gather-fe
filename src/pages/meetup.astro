@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { getLocaleFromAstroRequest, getTranslations, defaultLocale } from '../i18n'
+import PublishedEvent from '../components/MeetupStudio/Publication'
+
+const locale = getLocaleFromAstroRequest(Astro.cookies, Astro.request.headers, Astro.url.searchParams.get('lang')) || defaultLocale
+const t = getTranslations(locale)
+---
+<Layout title={t('studio.title')} description={t('studio.title')} schemaType='WebPage'>
+  <main>
+    <PublishedEvent client:only='react' />
+  </main>
+</Layout>
+<style>
+  main { margin: auto; max-width: 1024px; padding: 24px 0 80px; width: 100%; }
+</style>

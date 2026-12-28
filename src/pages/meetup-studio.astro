@@ -1,0 +1,18 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { getLocaleFromAstroRequest, getTranslations, defaultLocale } from '../i18n'
+import MeetupStudio from '../components/MeetupStudio/MeetupStudio'
+
+const locale = getLocaleFromAstroRequest(Astro.cookies, Astro.request.headers, Astro.url.searchParams.get('lang')) || defaultLocale
+const t = getTranslations(locale)
+---
+<Layout title={t('studio.title')} description={t('studio.title')} schemaType='WebPage'>
+  <main>
+    <h1 data-i18n='studio.title'>{t('studio.title')}</h1>
+    <MeetupStudio client:only='react' />
+  </main>
+</Layout>
+<style>
+  main { margin: auto; max-width: 1024px; padding: 24px 0 80px; width: 100%; }
+  h1 { margin-bottom: 24px; overflow-wrap: anywhere; }
+</style>

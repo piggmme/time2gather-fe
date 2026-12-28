@@ -13,6 +13,7 @@ const description = t('meta.pages.my.description');
 <Layout title={title} description={description} schemaType='WebPage'>
   <main>
     <h1 data-i18n='my.title'>{t('my.title')}</h1>
+    <a href='/meetup-studio' data-i18n='studio.title'>{t('studio.title')}</a>
     <MyMeetings client:only='react'>
       <p slot='fallback' class='loading' role='status' data-i18n='common.loading'>{t('common.loading')}</p>
     </MyMeetings>
@@ -27,6 +28,7 @@ const description = t('meta.pages.my.description');
     margin: 0 auto;
     padding-bottom: 80px;
   }
+  a { display: inline-block; padding: 12px 0; color: $primary-color; margin-bottom: 16px; }
   h1 {
     margin-bottom: $spacing-lg;
   }

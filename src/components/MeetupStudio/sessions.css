@@ -1,0 +1,20 @@
+[data-program] { container-type: inline-size; color: #1a1a1a; line-height: 1.55; overflow-wrap: anywhere; }
+[data-program] section { display: flex; align-items: baseline; gap: 16px; padding-block: 22px; border-top: 1px solid #e4e4e7; }
+[data-program] section > div { min-width: 0; flex: 1; }
+[data-program] section > bdi { flex: 0 0 100px; color: #36485c; font: 600 15px/1.6 system-ui; font-variant-numeric: tabular-nums; }
+[data-program] h4 { margin: 0; font-size: 20px; line-height: 1.45; letter-spacing: -.02em; word-break: keep-all; }
+[data-program] [data-pause=true] { padding-block: 14px; }
+[data-program] [data-pause=true] h4 { font-size: 16px; font-weight: 500; color: #52525b; }
+[data-program] [data-speaker] { display: flex; align-items: center; gap: 12px; margin-block-start: 14px; }
+[data-program] [data-speaker] img, [data-program] [data-speaker] span { flex: none; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: #eff6ff; color: #164fae; font-weight: 650; margin: 0; }
+[data-program] [data-speaker] small, [data-program] [data-speaker] strong { display: block; font-size: 16px; }
+[data-program] [data-speaker] small { font-size: 14px; color: #52525b; }
+[data-program] [data-speaker] > div { min-width: 0; }
+[data-program] details { margin-top: 10px; }
+[data-program] summary { cursor: pointer; padding-block: 10px; color: #164fae; font-weight: 600; font-size: 16px; }
+[data-program] p, [data-program] li { font-size: 16px; white-space: pre-wrap; margin: 6px 0; }
+[data-program] ul { padding-inline-start: 20px; margin: 12px 0 0; list-style: disc; }
+@container (max-width: 410px) {
+  [data-program] section { display: block; }
+  [data-program] section > bdi { display: block; margin-bottom: 6px; }
+}
