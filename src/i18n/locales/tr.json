@@ -1,5 +1,11 @@
 {
   "studio": {
+    "linkButton": "Bağlantı düğmesi",
+    "linkText": "Düğme adı",
+    "addLink": "Harici bağlantı düğmesi ekle",
+    "linkHelp": "Herkese açık bir HTTPS adresi girin.",
+    "signIn": "Etkinlik girişi",
+    "loginOff": "Google ile giriş henüz kullanılamıyor. Sayfayı düzenleyip indirebilirsiniz.",
     "deadline": "Etkinlik bitince erişim kapanır ve silme başlar. Yayından sonra bitiş zamanı ve düzenleyen değiştirilemez.",
     "refuse": "Kayıt ve katılım yönetimi içindir. Reddedebilirsiniz ancak kayıt için iki onay da gerekir.",
     "collect": "Time2Gather’ın verilerimi toplamasını ve kullanmasını kabul ediyorum.",
@@ -48,7 +54,7 @@
     "section": "Bölüm ekle",
     "blockTitle": "Başlık",
     "blockBody": "İçerik",
-    "paymentLink": "Harici ödeme bağlantısı (isteğe bağlı)",
+    "paymentLink": "Ödeme bağlantısını onaydan sonra göster",
     "paymentHint": "Herkese açık bir HTTPS bağlantısı girin. Ödemeleri sağlayıcınızdan kontrol edin.",
     "pay": "Ödeme formunu aç",
     "preview": "Önizleme",

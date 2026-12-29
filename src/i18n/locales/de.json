@@ -1,5 +1,11 @@
 {
   "studio": {
+    "linkButton": "Link-Button",
+    "linkText": "Beschriftung",
+    "addLink": "Externen Link als Button hinzufügen",
+    "linkHelp": "Öffentliche HTTPS-Adresse eingeben.",
+    "signIn": "Meetup-Anmeldung",
+    "loginOff": "Die Google-Anmeldung ist noch nicht verfügbar. Bearbeiten und Herunterladen sind möglich.",
     "deadline": "Mit Veranstaltungsende wird der Zugriff gesperrt und die Löschung beginnt. Endzeit und Veranstalter stehen nach Veröffentlichung fest.",
     "refuse": "Die Angaben dienen der Anmeldung und Teilnahmeverwaltung. Sie können ablehnen, für die Anmeldung sind beide Einwilligungen erforderlich.",
     "collect": "Ich willige ein, dass Time2Gather meine Daten erhebt und nutzt.",
@@ -48,7 +54,7 @@
     "section": "Abschnitt hinzufügen",
     "blockTitle": "Überschrift",
     "blockBody": "Inhalt",
-    "paymentLink": "Externer Zahlungslink (optional)",
+    "paymentLink": "Zahlungslink nach Freigabe anzeigen",
     "paymentHint": "Öffentlichen HTTPS-Link eingeben. Zahlungen beim Anbieter prüfen.",
     "pay": "Zahlungsformular öffnen",
     "preview": "Vorschau",

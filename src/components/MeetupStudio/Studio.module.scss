@@ -162,3 +162,19 @@
 }
 .block { padding-top: 12px; border-top: 1px solid #e4e4e7; }
 .studio .previewBar [data-launch-editor] { color: white; background: #1d53cf; border-color: #1d53cf; }
+
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  padding-block: 0 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e5e8eb;
+  scroll-margin-top: 84px;
+  overflow-wrap: anywhere;
+  > span { color: #4e5968; font-size: 14px; line-height: 1.55; }
+  > div { max-width: 100%; }
+  &:target strong { color: #174ab0; }
+}

@@ -1,5 +1,11 @@
 {
   "studio": {
+    "linkButton": "Tombol tautan",
+    "linkText": "Nama tombol",
+    "addLink": "Tambah tombol tautan eksternal",
+    "linkHelp": "Masukkan URL HTTPS publik.",
+    "signIn": "Login acara",
+    "loginOff": "Login Google belum tersedia. Anda bisa mengedit dan mengunduh halaman.",
     "deadline": "Akses ditutup dan penghapusan dimulai saat acara berakhir. Waktu selesai dan penyelenggara tidak dapat diubah setelah terbit.",
     "refuse": "Untuk pendaftaran dan kehadiran. Anda boleh menolak, tetapi kedua persetujuan diperlukan untuk mendaftar.",
     "collect": "Saya setuju Time2Gather mengumpulkan dan menggunakan data saya.",
@@ -48,7 +54,7 @@
     "section": "Tambah bagian",
     "blockTitle": "Judul",
     "blockBody": "Isi",
-    "paymentLink": "Tautan pembayaran eksternal (opsional)",
+    "paymentLink": "Tampilkan tautan pembayaran setelah disetujui",
     "paymentHint": "Gunakan tautan HTTPS publik. Periksa pembayaran di layanan penyedia.",
     "pay": "Buka formulir pembayaran",
     "preview": "Pratinjau",

@@ -1,5 +1,11 @@
 {
   "studio": {
+    "linkButton": "Link button",
+    "linkText": "Button name",
+    "addLink": "Add button for outside link",
+    "linkHelp": "Enter HTTPS address wey everybody fit see.",
+    "signIn": "Sign in for meetup",
+    "loginOff": "Google sign-in never ready. You fit edit and download di page now.",
     "deadline": "Once di event end, access go stop and dem go start to delete data. You no fit change end time or host after you publish.",
     "refuse": "Na for registration and attendance. You fit refuse but you need agree to both to register.",
     "collect": "I agree make Time2Gather collect and use my data.",
@@ -48,7 +54,7 @@
     "section": "Add section",
     "blockTitle": "Heading",
     "blockBody": "Content",
-    "paymentLink": "Outside payment link (if you want)",
+    "paymentLink": "Show payment link after approval",
     "paymentHint": "Use public HTTPS link. Check payment for your provider site.",
     "pay": "Open payment form",
     "preview": "Preview",

@@ -1,3 +1,4 @@
+import { $meetupSignedIn } from '../../stores/meetupSession'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '../../hooks/useTranslation'
 import { loadGoogle } from '../Admin/googleIdentity'
@@ -10,6 +11,8 @@ import EventSite from './EventSite'
 import VisualEditor from './VisualEditor'
 import { emptyStyles } from './elementStyles'
 import StudioOptions, { defaults } from './StudioOptions'
+import EventWhen, { eventTime, fromTime } from './EventWhen'
+import ExternalLinks, { destination, type ExternalLink } from './ExternalLinks'
 import Workspace, { type Account } from './Workspace'
 import { eventId, request, type DraftPage } from './events'
 import styles from './Studio.module.scss'
@@ -32,14 +35,6 @@ const getResult = async (token: string, body?: object): Promise<Result> => {
   })
   if (!response.ok) throw new Error('Studio request failed')
   return response.json()
-}
-
-function paymentDestination (value: string) {
-  if (!/^https:\/\/[^/]/i.test(value) || /[\s\\]/.test(value)) return null
-  try {
-    const url = new URL(value)
-    return url.username || url.password ? null : url
-  } catch { return null }
 }
 
 function exportPage (element: HTMLElement, previewOnly = false) {
@@ -74,6 +69,7 @@ export type Example = {
 
 export default function MeetupStudio ({ example }: { example?: Example }) {
   const { t, locale } = useTranslation()
+  const [auth, setAuth] = useState<'loading' | 'ready' | 'off' | 'error'>('loading')
   const login = useRef<HTMLDivElement>(null)
   const preview = useRef<HTMLElement>(null)
   const generating = useRef(false)
@@ -109,10 +105,15 @@ export default function MeetupStudio ({ example }: { example?: Example }) {
   const [reading, setReading] = useState(false)
   const [poster, setPoster] = useState(example?.cover || '')
   const [art, setArt] = useState(true)
-  const [time, setTime] = useState(example?.time || '')
-  const [paymentUrl, setPaymentUrl] = useState(example?.paymentUrl || '')
-  const destination = paymentDestination(paymentUrl.trim())
-  const invalidLink = !!paymentUrl.trim() && !destination
+  const [when, setWhen] = useState(() => fromTime(example?.time || ''))
+  const time = eventTime(when)
+  const [links, setLinks] = useState<ExternalLink[]>(() => example?.paymentUrl
+    ? [{ id: 'example', label: t('studio.pay'), url: example.paymentUrl }]
+    : [])
+  const [paymentUrl, setPaymentUrl] = useState('')
+  const [privatePayment, setPrivatePayment] = useState(false)
+  const invalidPayment = !!paymentUrl.trim() && !destination(paymentUrl)
+  const invalidLink = invalidPayment || links.some(link => !link.label.trim() || !destination(link.url))
   const [organizer, setOrganizer] = useState(example?.organizer || '')
   const [venue, setVenue] = useState(example?.venue || '')
   const [retryAt, setRetryAt] = useState(0)
@@ -147,7 +148,10 @@ export default function MeetupStudio ({ example }: { example?: Example }) {
       if (!config.ok) throw new Error()
       const { clientId, events, aiEnabled } = await config.json()
       if (!clientId) {
-        if (active) setState('off')
+        if (active) {
+          setState('off')
+          setAuth('off')
+        }
         return
       }
       const google = await loadGoogle()
@@ -176,10 +180,11 @@ export default function MeetupStudio ({ example }: { example?: Example }) {
           } catch { if (active) setError(true) }
         },
       })
+      setAuth('ready')
       google.renderButton(login.current, { theme: 'outline', size: 'large', text: 'signin_with' })
     }
     init().catch(() => {
-      if (active) setError(true)
+      if (active) setAuth('error')
     })
     return () => {
       active = false
@@ -254,7 +259,9 @@ export default function MeetupStudio ({ example }: { example?: Example }) {
     setBlocks(page.blocks)
     setRows(page.rows)
     setElements(page.styles)
-    setTime(page.time)
+    setWhen(page.when || fromTime(page.time))
+    setLinks(page.links || [])
+    setPrivatePayment(!!page.paymentUrl)
     setVenue(page.venue)
     setOrganizer(page.organizer)
     setPaymentUrl(page.paymentUrl)
@@ -271,38 +278,70 @@ export default function MeetupStudio ({ example }: { example?: Example }) {
   const accent = guided && options.color ? options.color : draft.color
   const content = {
     organizer, background, design, blocks, rows, cover, title: draft.title, intro: draft.intro,
-    time, venue, accent, styles: elements,
+    time, venue, accent, links, styles: elements,
   }
-  const site = { ...content, destination: session ? null : destination }
+  const site = content
+  const authenticated = !!session && !expired
+  useEffect(() => {
+    $meetupSignedIn.set(authenticated)
+    return () => $meetupSignedIn.set(false)
+  }, [authenticated])
   return (
     <>
+      {!example && (
+        <div id='meetup-login' className={styles.account} tabIndex={-1}>
+          <strong>{authenticated ? <bdi>{session.account.email}</bdi> : t('studio.signIn')}</strong>
+          {auth === 'off' && <span data-login-off=''>{t('studio.loginOff')}</span>}
+          {auth === 'error' && <span role='alert'>{t('admin.login.unavailable')}</span>}
+          {auth === 'loading' && <span>{t('admin.login.checking')}</span>}
+          <div hidden={auth !== 'ready' || authenticated} ref={login} />
+          {authenticated && <Button data-log-out='' buttonType='secondary' onClick={() => location.reload()}>{t('admin.login.logout')}</Button>}
+        </div>
+      )}
       {session && (
         <Workspace
           session={session}
           consumeGeneration={consumeGeneration}
           expire={() => setExpired(true)}
           content={{
-            ...content, paymentUrl, options, manual, art,
+            ...content, when, paymentUrl, options, manual, art,
           }}
           restore={restore}
           blocked={busy || pendingPaste || rows.some(row => row.speakers?.some(person => person.loading))}
-          invalid={invalid || invalidLink}
+          invalid={invalid || invalidLink || (privatePayment && !paymentUrl.trim())}
           share={share}
           setShare={setShare}
         />
       )}
       <div className={styles.studio}>
         <div>
-          <div hidden={state !== 'guest' && !expired} ref={login} />
           <label>{t('studio.eventName')}<Input name='title' required disabled={busy} maxLength={120} value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} /></label>
           <fieldset disabled={busy}>
-            <label>{t('meeting.result.confirmedPlan.date')} · {t('meeting.result.confirmedPlan.time')}<Input name='eventTime' maxLength={180} value={time} onChange={e => setTime(e.target.value)} /></label>
+            <EventWhen value={when} change={setWhen} />
             <label>{t('meeting.result.confirmedPlan.location')}<Input name='eventVenue' maxLength={500} value={venue} onChange={e => setVenue(e.target.value)} /></label>
             <label>{t('studio.organizer')}<Input name='organizer' disabled={!!share} required={!!session} maxLength={100} value={organizer} onChange={e => setOrganizer(e.target.value)} /></label>
-            <label>{t('studio.paymentLink')}
-              <Input name='paymentUrl' type='url' dir='ltr' placeholder='https://' aria-invalid={invalidLink} aria-describedby='paymentHelp' value={paymentUrl} onChange={e => setPaymentUrl(e.target.value)} />
-            </label>
-            <small id='paymentHelp' role={invalidLink ? 'alert' : undefined}>{t(session ? 'studio.privatePay' : 'studio.paymentHint')}</small>
+            <ExternalLinks links={links} change={setLinks} />
+            {session && (
+              <>
+                <label>
+                  <input
+                    type='checkbox'
+                    data-private-payment=''
+                    checked={privatePayment}
+                    onChange={(e) => {
+                      setPrivatePayment(e.target.checked)
+                      if (!e.target.checked) setPaymentUrl('')
+                    }}
+                  /> {t('studio.paymentLink')}
+                </label>
+                {privatePayment && (
+                  <>
+                    <Input name='paymentUrl' type='url' dir='ltr' maxLength={2048} placeholder='https://' aria-label={t('studio.paymentLink')} aria-invalid={invalidPayment} aria-describedby='paymentHelp' value={paymentUrl} onChange={e => setPaymentUrl(e.target.value)} />
+                    <p id='paymentHelp' role={invalidPayment ? 'alert' : undefined}>{t('studio.privatePay')}</p>
+                  </>
+                )}
+              </>
+            )}
             {!guided && (<label>{t('studio.intro')}<textarea rows={4} value={draft.intro} onChange={e => setDraft({ ...draft, intro: e.target.value })} /></label>)}
             {!guided && (<label>{t('studio.color')} <input type='color' value={draft.color} onChange={e => setDraft({ ...draft, color: e.target.value })} /></label>)}
           </fieldset>
@@ -396,7 +435,8 @@ export default function MeetupStudio ({ example }: { example?: Example }) {
             setDraft({ ...draft, title: value.title, intro: value.intro })
             if (!share) setOrganizer(value.organizer)
             setVenue(value.venue)
-            setTime(value.time)
+            if (value.time !== time) setWhen(fromTime(value.time))
+            setLinks(value.links || [])
             setRows(value.rows)
             if (value.blocks !== blocks) arranged.current = true
             setBlocks(value.blocks)

@@ -1,5 +1,11 @@
 {
   "studio": {
+    "linkButton": "链接按钮",
+    "linkText": "按钮名称",
+    "addLink": "添加外部链接按钮",
+    "linkHelp": "请输入公开的 HTTPS 网址。",
+    "signIn": "活动登录",
+    "loginOff": "Google 登录暂未开放。你现在可以编辑和下载页面。",
     "deadline": "活动结束时将停止访问并开始删除。发布后无法更改结束时间和主办方。",
     "refuse": "用于报名和参与管理。你可以拒绝，但报名需要两项同意。",
     "collect": "我同意 Time2Gather 收集和使用我的个人信息。",
@@ -48,7 +54,7 @@
     "section": "添加版块",
     "blockTitle": "标题",
     "blockBody": "内容",
-    "paymentLink": "外部付款链接（可选）",
+    "paymentLink": "审核通过后显示付款链接",
     "paymentHint": "请输入公开的 HTTPS 链接。请在外部平台查看付款记录。",
     "pay": "打开付款表单",
     "preview": "预览",

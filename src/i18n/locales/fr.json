@@ -1,5 +1,11 @@
 {
   "studio": {
+    "linkButton": "Bouton de lien",
+    "linkText": "Libellé",
+    "addLink": "Ajouter un bouton de lien externe",
+    "linkHelp": "Saisissez une URL HTTPS publique.",
+    "signIn": "Connexion Meetup",
+    "loginOff": "La connexion Google sera bientôt disponible. Vous pouvez déjà modifier et télécharger la page.",
     "deadline": "L’accès cesse et la suppression commence à la fin de l’événement. L’heure de fin et l’organisateur sont fixes après publication.",
     "refuse": "Pour gérer les inscriptions et les présences. Vous pouvez refuser, mais les deux accords sont requis pour vous inscrire.",
     "collect": "J’accepte la collecte et l’utilisation de mes données par Time2Gather.",
@@ -48,7 +54,7 @@
     "section": "Ajouter une section",
     "blockTitle": "Titre",
     "blockBody": "Contenu",
-    "paymentLink": "Lien de paiement externe (facultatif)",
+    "paymentLink": "Afficher le lien de paiement après validation",
     "paymentHint": "Utilisez un lien HTTPS public. Vérifiez les paiements auprès du prestataire.",
     "pay": "Ouvrir le formulaire de paiement",
     "preview": "Aperçu",

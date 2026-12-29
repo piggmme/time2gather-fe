@@ -1,3 +1,4 @@
+import { $meetupSignedIn } from '../../stores/meetupSession'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '../../hooks/useTranslation'
 import { loadGoogle } from '../Admin/googleIdentity'
@@ -63,6 +64,10 @@ export default function PublishedEvent () {
   }, [path])
   const page = data?.page
   useEffect(() => {
+    $meetupSignedIn.set(!!token)
+    return () => $meetupSignedIn.set(false)
+  }, [token])
+  useEffect(() => {
     if (!page?.endsAt) return
     let timer: number
     const check = () => {
@@ -85,7 +90,7 @@ export default function PublishedEvent () {
   }, [page?.endsAt])
   return (
     <>
-      {page && <EventSite {...page} accent={page.accent || '#1d65d8'} preview={null} design={fromDraft(page.design)} destination={null} signup='#registration' />}
+      {page && <EventSite {...page} accent={page.accent || '#1d65d8'} preview={null} design={fromDraft(page.design)} signup='#registration' />}
       <section id='registration' className={styles.panel + ' ' + styles.register}>
         {page && data && (
           <>
@@ -95,6 +100,7 @@ export default function PublishedEvent () {
           </>
         )}
         <div hidden={!!token} ref={login} />
+        {token && <Button data-log-out='' buttonType='secondary' onClick={() => location.reload()}>{t('admin.login.logout')}</Button>}
         {error && <p role='alert'>{t(error)}</p>}
         {((!data && !error) || busy) && <p>{t('common.loading')}</p>}
         {mine && mine.state !== 'none' && (

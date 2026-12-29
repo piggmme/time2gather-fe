@@ -1,5 +1,11 @@
 {
   "studio": {
+    "linkButton": "Botão de link",
+    "linkText": "Texto do botão",
+    "addLink": "Adicionar botão de link externo",
+    "linkHelp": "Insira um URL HTTPS público.",
+    "signIn": "Login de eventos",
+    "loginOff": "O login com o Google ainda não está disponível. Você pode editar e baixar a página.",
     "deadline": "Ao fim do evento o acesso é bloqueado e a exclusão começa. Após publicar, o horário final e o organizador ficam fixos.",
     "refuse": "Para gerenciar inscrições e presença. Você pode recusar, mas a inscrição exige ambos os consentimentos.",
     "collect": "Aceito que o Time2Gather colete e use meus dados.",
@@ -48,7 +54,7 @@
     "section": "Adicionar seção",
     "blockTitle": "Título",
     "blockBody": "Conteúdo",
-    "paymentLink": "Link de pagamento externo (opcional)",
+    "paymentLink": "Mostrar link de pagamento após aprovação",
     "paymentHint": "Use um link HTTPS público. Confira os pagamentos com o provedor.",
     "pay": "Abrir formulário de pagamento",
     "preview": "Prévia",

@@ -17,6 +17,12 @@ function fields (page: Page) {
       limit: key === 'title' ? 120 : key === 'organizer' ? 100 : undefined,
     }
   }
+  for (const link of page.links || []) {
+    result['link-' + link.id] = {
+      value: link.label, limit: 80,
+      write: value => ({ ...page, links: page.links?.map(item => item === link ? { ...item, label: value } : item) }),
+    }
+  }
   for (const row of page.rows) {
     for (const [item, key] of [['session', 'title'], ['desc', 'description']] as const) {
       result[item + '-' + row.id] = {
@@ -94,7 +100,7 @@ export default function VisualEditor ({ initial, apply, cancel }: Props) {
     schedule: t('studio.program') + ' ▤', intro: t('studio.intro'), portrait: t('studio.portrait'),
     time: t('meeting.result.confirmedPlan.time'), venue: t('meeting.result.confirmedPlan.location'),
     timeRow: t('meeting.result.confirmedPlan.date') + ' ▤', venueRow: t('meeting.result.confirmedPlan.location') + ' ▤',
-    payment: t('studio.pay'), block: t('studio.blockTitle'), speaker: t('studio.speaker'), row: t('studio.session'),
+    payment: t('studio.register'), block: t('studio.blockTitle'), speaker: t('studio.speaker'), row: t('studio.session'),
   }
   function record (next: Page, key?: string) {
     setHistory(({ entries, index }) => {

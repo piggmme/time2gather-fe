@@ -5,6 +5,7 @@ const browser = await chromium.launch()
 try {
   const page = await browser.newPage()
   page.setDefaultTimeout(4000)
+  let enabled = false
   let loginCount = 0
   let saves = 0
   await page.addInitScript(() => {
@@ -27,7 +28,7 @@ try {
     const req = route.request()
     if (!req.url().startsWith(base + '/')) return route.abort()
     if (req.url().endsWith('/meetup-studio') && req.url().includes('/api/')) {
-      if (!req.headers().authorization) return route.fulfill({ json: { clientId: 'fixture', events: true, aiEnabled: true } })
+      if (!req.headers().authorization) return route.fulfill({ json: { clientId: enabled ? 'fixture' : '', events: enabled, aiEnabled: false } })
       loginCount++
       return route.fulfill({ json: { state: 'done', draft: { title: 'Past generation', intro: 'Welcome', color: '#ffffff', program: '' } } })
     }
@@ -40,9 +41,15 @@ try {
     return route.continue()
   })
   await page.goto(base + '/meetup-studio?lang=ko')
+  await page.locator('a[data-meetup-login]:visible').first().click()
+  await page.locator('#meetup-login [data-login-off]').waitFor()
+  assert.equal(await page.locator('#meetup-login').isVisible(), true)
+  enabled = true
+  await page.reload()
   const signIn = page.getByText('Google', { exact: true })
   await signIn.click()
   await page.locator('[data-publish]').waitFor()
+  await page.locator('#meetup-login [data-log-out]').waitFor()
   assert.equal(await page.locator('[name=endsAt]').count(), 1)
   const title = page.locator('input[name=title]')
   await title.fill('Unsent edits')
@@ -58,6 +65,7 @@ try {
     await page.goto(base + '/meetup-studio?lang=' + locale)
     await signIn.click()
     await page.locator('[data-publish]').waitFor()
+    await page.locator('#meetup-login [data-log-out]').waitFor()
     assert.equal(await page.locator('[name=endsAt]').count(), 1)
     for (const width of [320, 390, 1280]) {
       await page.setViewportSize({ width, height: 844 })
@@ -77,6 +85,8 @@ try {
     },
   }))
   await page.goto(base + '/meetup?event=' + id)
+  await page.locator('#registration').waitFor()
+  assert.equal(await page.locator('[data-meetup-login]:visible').getAttribute('href'), '#registration')
   const ink = selector => page.locator(selector).evaluate(el => getComputedStyle(el).color)
   assert.equal(await ink('[data-lead]'), await ink('[data-piece=title]'))
 } finally { await browser.close() }

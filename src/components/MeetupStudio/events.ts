@@ -1,3 +1,4 @@
+import type { When } from './EventWhen'
 import type { SiteProps } from './EventSite'
 import type { defaults } from './StudioOptions'
 
@@ -9,8 +10,14 @@ export type Settings = {
   automatic: boolean
   closed: boolean
 }
-export type Live = Omit<SiteProps, 'preview' | 'destination' | 'canvas'> & Settings & { paid?: boolean }
-export type DraftPage = Live & { paymentUrl: string, options: typeof defaults, manual: boolean, art: boolean }
+export type Live = Omit<SiteProps, 'preview' | 'canvas'> & Settings & { paid?: boolean }
+export type DraftPage = Live & {
+  when?: When
+  paymentUrl: string
+  options: typeof defaults
+  manual: boolean
+  art: boolean
+}
 export type Revision = { version: number, live: number }
 export type Publication = Revision & { page: Live, seats: number }
 export type State = 'pending' | 'approved' | 'waiting' | 'payment' | 'rejected' | 'cancelled'

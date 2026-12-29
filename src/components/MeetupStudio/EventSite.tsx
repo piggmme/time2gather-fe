@@ -1,4 +1,5 @@
 import type { CSSProperties, Ref } from 'react'
+import { destination, type ExternalLink } from './ExternalLinks'
 import type { Slot } from './Agenda'
 import { SessionList } from './Sessions'
 import { hasDarkTone, type Block, type Design } from './PageDesign'
@@ -49,12 +50,12 @@ export type SiteProps = {
   accent: string
   background: string
   cover: string
-  destination: URL | null
+  links?: ExternalLink[]
   rows: Slot[]
 }
 
 export default function EventSite ({
-  preview, styles, canvas, signup, design, blocks, title, organizer, intro, venue, time, accent, cover, background, destination, rows,
+  preview, styles, canvas, signup, design, blocks, title, organizer, intro, venue, time, accent, cover, background, links = [], rows,
 }: SiteProps) {
   const { t } = useTranslation()
   const {
@@ -123,12 +124,16 @@ export default function EventSite ({
             {time && <div data-piece='timeRow' className='fact'><small data-piece='timeLabel'>{t('meeting.result.confirmedPlan.date')}</small><bdi data-piece='time'>{time}</bdi></div>}
             {venue && <div data-piece='venueRow' className='fact'><small data-piece='venueLabel'>{t('meeting.result.confirmedPlan.location')}</small><bdi data-piece='venue'>{venue}</bdi></div>}
             {signup && <div className='ticket'><a data-payment='' data-piece='payment' href={signup}>{t('studio.register')} ↗</a></div>}
-            {destination && (
-              <div className='ticket'>
-                <a data-piece='payment' data-payment='' href={destination.href} target='_blank' rel='noopener noreferrer'>{t('studio.pay')} <span aria-hidden='true'>↗</span></a>
-                <bdi dir='ltr'>{destination.host}</bdi>
-              </div>
-            )}
+            {links.map((link) => {
+              const target = destination(link.url)
+              if (!target || !link.label.trim()) return null
+              return (
+                <div key={link.id} className='ticket'>
+                  <a data-piece={'link-' + link.id} data-payment='' data-external='' href={target.href} target='_blank' rel='noopener noreferrer'><bdi>{link.label.trim()}</bdi><span aria-hidden='true'>↗</span></a>
+                  <bdi dir='ltr'>{target.host}</bdi>
+                </div>
+              )
+            })}
           </div>
         </div>
         <div data-content=''>

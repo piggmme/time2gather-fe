@@ -198,6 +198,7 @@ const structuredData = { '@context': 'https://schema.org', '@graph': graph }
       <nav class='t2g-site-header__nav' aria-label={copy.nav.home}>
         <a href={localizedAppPath(locale, '/my')}>{t('common.myMeetings')}</a>
         <a href={localizedAppPath(locale, '/meetings/search')}>{t('common.enterInvitationCode')}</a>
+        <a data-meetup-login='' href={localizedAppPath(locale, '/meetup-studio') + '#meetup-login'}>{t('meeting.anonymous.dialog.loginButton')}</a>
         <a href={localizedPath(locale, 'contact')}>{copy.nav.contact}</a>
       </nav>
       <details class='language-menu'>
@@ -230,6 +231,7 @@ const structuredData = { '@context': 'https://schema.org', '@graph': graph }
           <a href={localizedAppPath(locale, '/meetings/create')}>{t('common.createMeeting')}</a>
           <a href={localizedAppPath(locale, '/my')}>{t('common.myMeetings')}</a>
           <a href={localizedAppPath(locale, '/meetings/search')}>{t('common.enterInvitationCode')}</a>
+          <a data-meetup-login='' href={localizedAppPath(locale, '/meetup-studio') + '#meetup-login'}>{t('meeting.anonymous.dialog.loginButton')}</a>
           <a class='t2g-site-header__contact' href={localizedPath(locale, 'contact')}>{copy.nav.contact}</a>
         </nav>
       </details>

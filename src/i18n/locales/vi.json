@@ -1,5 +1,11 @@
 {
   "studio": {
+    "linkButton": "Nút liên kết",
+    "linkText": "Tên nút",
+    "addLink": "Thêm nút liên kết ngoài",
+    "linkHelp": "Nhập địa chỉ HTTPS công khai.",
+    "signIn": "Đăng nhập sự kiện",
+    "loginOff": "Chưa thể đăng nhập bằng Google. Bạn có thể chỉnh sửa và tải trang xuống.",
     "deadline": "Khi sự kiện kết thúc, quyền truy cập bị khóa và dữ liệu bắt đầu được xóa. Không thể đổi giờ kết thúc và ban tổ chức sau khi đăng.",
     "refuse": "Để quản lý đăng ký và tham dự. Bạn có thể từ chối, nhưng cần cả hai sự đồng ý để đăng ký.",
     "collect": "Tôi đồng ý để Time2Gather thu thập và sử dụng dữ liệu của tôi.",
@@ -48,7 +54,7 @@
     "section": "Thêm phần",
     "blockTitle": "Tiêu đề",
     "blockBody": "Nội dung",
-    "paymentLink": "Liên kết thanh toán bên ngoài (tùy chọn)",
+    "paymentLink": "Hiện liên kết thanh toán sau khi duyệt",
     "paymentHint": "Nhập liên kết HTTPS công khai. Kiểm tra giao dịch tại nhà cung cấp.",
     "pay": "Mở biểu mẫu thanh toán",
     "preview": "Xem trước",

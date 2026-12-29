@@ -1,5 +1,11 @@
 {
   "studio": {
+    "linkButton": "Maɓallin hanyar haɗi",
+    "linkText": "Sunan maɓalli",
+    "addLink": "Ƙara maɓallin hanyar waje",
+    "linkHelp": "Shigar da adireshin HTTPS na jama’a.",
+    "signIn": "Shiga taro",
+    "loginOff": "Ba a fara shiga da Google ba tukuna. Za ka iya gyara shafin ka sauke shi.",
     "deadline": "Idan taro ya ƙare ana rufe damar shiga kuma a fara gogewa. Ba a sauya lokacin ƙarewa ko mai shiri bayan wallafawa.",
     "refuse": "Don rajista da halarta. Za ka iya ƙi amma sai ka amince da duka biyu don yin rajista.",
     "collect": "Na amince Time2Gather ya tattara ya yi amfani da bayanana.",
@@ -48,7 +54,7 @@
     "section": "Ƙara sashe",
     "blockTitle": "Take",
     "blockBody": "Bayani",
-    "paymentLink": "Hanyar biyan kuɗi ta waje (na zaɓi)",
+    "paymentLink": "Nuna hanyar biyan kuɗi bayan amincewa",
     "paymentHint": "Saka hanyar HTTPS ta jama’a. Duba kuɗi a wurin mai ba da sabis.",
     "pay": "Buɗe fom ɗin biyan kuɗi",
     "preview": "Samfoti",

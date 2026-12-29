@@ -1,0 +1,77 @@
+.when, .links, .legacy {
+  margin-block-end: 16px;
+  min-width: 0;
+  button[type=button]:not([data-add-link]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: #495464;
+    border: 0;
+    border-radius: 10px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+    &:disabled { opacity: .32; cursor: default; }
+    &:not(:disabled):hover, &[data-active=true] { color: #174ab0; background: #edf3ff; }
+    &:focus-visible { outline: 2px solid #2168dc; }
+    &[aria-pressed=true], &[aria-selected=true] { background: #1b61da; color: #fff; }
+  }
+  svg { width: 18px; height: 18px; flex: none; }
+}
+.when {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 8px;
+  > div > label { margin-bottom: 0; }
+  > span { grid-column: 1 / -1; }
+}
+.control {
+  position: relative;
+  direction: ltr;
+  input { padding: 0 44px 0 10px; width: 100%; }
+  button { position: absolute; right: 2px; top: 2px; width: 40px; gap: 1px; }
+  svg + svg { width: 13px; }
+}
+.calendar, .slots {
+  position: absolute;
+  z-index: 12;
+  inset-block-start: calc(100% + 6px);
+  background: white;
+  border: 1px solid #dce1eb;
+  border-radius: 16px;
+  box-shadow: 0 12px 36px #1e334c1a;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.calendar {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: min(100%, 338px); inset-inline-start: 0;
+  > div { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
+  > div button { width: 44px; }
+  > span { font-size: 12px; text-align: center; margin-block: 8px; color: #58677a; overflow: hidden; }
+  &:dir(rtl) svg { transform: scaleX(-1); }
+}
+.slots {
+  inset-inline-end: 0; width: max(44%, 124px); max-height: 242px; overflow-y: auto;
+  button { width: 100%; font-variant-numeric: tabular-nums; }
+}
+.links {
+  display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr);
+  [data-add-link] { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 10px; min-height: 46px; border: 1px dashed #bac6d8; background: #f8faff; color: #215ab4; }
+  > span { color: #566478; font-size: 13px; }
+}
+.link { padding-block: 8px; border-block-start: 1px solid #e4e7ed; min-width: 0; }
+.actions {
+  display: flex; align-items: center;
+  > strong { margin-inline: 6px auto; overflow-wrap: anywhere; }
+  > button { flex: none; width: 40px; }
+}
+.legacy { display: flex; align-items: center; button { width: 44px; } }
+@media(max-width: 370px) {
+  .when { grid-template-columns: minmax(0, 1fr); }
+  .calendar { top: calc(50% + 2px); }
+}

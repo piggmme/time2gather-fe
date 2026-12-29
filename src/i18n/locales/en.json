@@ -1,5 +1,11 @@
 {
   "studio": {
+    "linkButton": "Link button",
+    "linkText": "Button label",
+    "addLink": "Add external link button",
+    "linkHelp": "Enter a public HTTPS URL.",
+    "signIn": "Meetup sign-in",
+    "loginOff": "Google sign-in isn’t available yet. You can edit and download now.",
     "deadline": "Access ends and deletion starts when the event ends. The end time and host are fixed after publication.",
     "refuse": "These permissions are for registration and attendance. You can decline, but registration requires both.",
     "collect": "I agree to Time2Gather collecting and using my data.",
@@ -48,7 +54,7 @@
     "section": "Add section",
     "blockTitle": "Heading",
     "blockBody": "Content",
-    "paymentLink": "External payment link (optional)",
+    "paymentLink": "Show payment link after approval",
     "paymentHint": "Use a public HTTPS link. Check payments with your provider.",
     "pay": "Open payment form",
     "preview": "Preview",
