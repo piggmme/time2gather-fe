@@ -146,8 +146,7 @@
     "tooLarge": "Reduce the size or number of images."
   },
   "growth": {
-    "next": "Create a new scheduling poll",
-    "week": "Select 7 days starting tomorrow"
+    "next": "Create a new scheduling poll"
   },
   "icloud": {
     "remember": "Stay connected",

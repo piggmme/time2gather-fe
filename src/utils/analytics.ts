@@ -5,7 +5,7 @@ const productionHosts = new Set(['time2gather.org', 'www.time2gather.org'])
 const storagePrefix = 'time2gather:analytics-'
 const creationSteps = new Set(['meetingType', 'title', 'dates', 'timeRange', 'location'])
 
-type AnalyticsEvent = 'meeting_week_selected' | 'meeting_create_started' | 'meeting_created' | 'meeting_share_action'
+type AnalyticsEvent = 'meeting_create_started' | 'meeting_created' | 'meeting_share_action'
   | 'home_film_start' | 'home_film_complete'
   | 'meeting_response_saved' | 'meeting_confirmed'
   | 'meeting_code_submitted' | 'meeting_code_opened' | 'meeting_code_response_saved'

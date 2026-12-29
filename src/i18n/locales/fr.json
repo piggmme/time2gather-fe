@@ -146,8 +146,7 @@
     "tooLarge": "Réduisez la taille ou le nombre d’images."
   },
   "growth": {
-    "next": "Créer un nouveau sondage de dates",
-    "week": "Sélectionner 7 jours à partir de demain"
+    "next": "Créer un nouveau sondage de dates"
   },
   "icloud": {
     "remember": "Rester connecté",

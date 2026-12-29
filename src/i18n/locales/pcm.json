@@ -146,8 +146,7 @@
     "tooLarge": "Reduce di size or number of pictures."
   },
   "growth": {
-    "next": "Create new poll to pick meeting time",
-    "week": "Choose 7 days from tomorrow"
+    "next": "Create new poll to pick meeting time"
   },
   "icloud": {
     "remember": "Keep di connection",
