@@ -1,4 +1,17 @@
 {
+  "online": {
+    "copy": "Copy",
+    "where": "Where will you meet?",
+    "schedule": "Schedule only",
+    "places": "Vote on a place",
+    "meet": "Meet online",
+    "label": "Online",
+    "link": "Join link",
+    "hint": "You can add it later. Once the date is confirmed, anyone with the event page can see the link.",
+    "invalid": "Enter a valid link starting with https://.",
+    "join": "Join online",
+    "pending": "No link yet."
+  },
   "studio": {
     "linkButton": "Link button",
     "linkText": "Button label",

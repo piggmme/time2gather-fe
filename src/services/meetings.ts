@@ -24,6 +24,8 @@ export type post_meetings_body = {
   }
   selectionType: 'ALL_DAY' | 'TIME'
   intervalMinutes?: 30 | 60
+  online?: boolean
+  onlineUrl?: string
   locationVoteEnabled?: boolean
   locations?: string[]
 }
@@ -148,6 +150,8 @@ export type get_meetings_$meetingCode_response = success_response<{
       [date: string]: string[]
     }
     selectionType: 'ALL_DAY' | 'TIME'
+    online?: boolean
+    onlineUrl?: string | null
     confirmedDate?: string | null
     confirmedTime?: string | null
     confirmedSlotIndex?: number | null
@@ -404,6 +408,9 @@ export const meetings = {
     confirm: {
       put: put_meetings_$meetingCode_confirm,
       delete: delete_meetings_$meetingCode_confirm,
+    },
+    onlineLink: async (code: string, onlineUrl: string) => {
+      await api.put<success_response<null>>(`/v1/meetings/${code}/online-link`, { onlineUrl })
     },
     confirmedTime: {
       put: put_meetings_$meetingCode_confirmedTime,

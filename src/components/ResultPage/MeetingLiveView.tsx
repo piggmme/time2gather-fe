@@ -1,3 +1,5 @@
+import { useStore } from '@nanostores/react'
+import { $me } from '../../stores/me'
 import { meetingProfileChanged } from '../../services/meetingProfile'
 import Button from '../Button/Button'
 import Comments from '../Comments/Comments'
@@ -74,6 +76,14 @@ export default function MeetingLiveView ({ initialData, shareLabels }: { initial
   const requestRefresh = useCallback(() => {
     void refreshMeeting().catch(() => {})
   }, [refreshMeeting])
+
+  // The shared server-rendered snapshot never contains an unconfirmed link.
+  const viewer = useStore($me)
+  const privateLink = initialData.meeting.online && !initialData.meeting.confirmedDate
+    && viewer?.userId === initialData.meeting.host.id
+  useEffect(() => {
+    if (privateLink) requestRefresh()
+  }, [privateLink, requestRefresh])
 
   useEffect(() => {
     const changed = (event: Event) => {

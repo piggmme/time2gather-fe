@@ -1,3 +1,4 @@
+import OnlineLink from '../meetings/OnlineLink'
 import { confirmedAttendance } from '../../utils/confirmationSlots'
 import DecisionSummary from './DecisionSummary'
 import ConfirmedPlan from './ConfirmedPlan'
@@ -234,6 +235,7 @@ function SummaryContent ({
           />
         )}
 
+        {!confirmedDate && meetingData.meeting.online && <OnlineLink meeting={meetingData.meeting} refresh={onMeetingUpdated} />}
         {!confirmedDate && locationVote?.enabled && locationVote.locations.length > 0 && (
           <section className={styles.SummaryLocations}>
             <h2 className={styles.SummaryLocationTitle}>

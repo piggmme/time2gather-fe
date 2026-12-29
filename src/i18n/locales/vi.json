@@ -1,4 +1,17 @@
 {
+  "online": {
+    "copy": "Sao chép",
+    "where": "Gặp nhau ở đâu?",
+    "schedule": "Chỉ chọn thời gian",
+    "places": "Bình chọn địa điểm",
+    "meet": "Gặp trực tuyến",
+    "label": "Trực tuyến",
+    "link": "Liên kết tham gia",
+    "hint": "Bạn có thể thêm sau. Khi lịch đã chốt, ai mở được trang cuộc hẹn cũng thấy liên kết.",
+    "invalid": "Nhập liên kết hợp lệ bắt đầu bằng https://.",
+    "join": "Tham gia trực tuyến",
+    "pending": "Chưa có liên kết."
+  },
   "studio": {
     "linkButton": "Nút liên kết",
     "linkText": "Tên nút",

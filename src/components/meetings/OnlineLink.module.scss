@@ -1,0 +1,59 @@
+@use "../../styles/variables.scss" as *;
+
+.field, .section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $spacing-sm;
+  overflow-wrap: anywhere;
+  font-size: $font-size-sm;
+  line-height: 1.5;
+
+  input, button, a {
+    min-height: 44px;
+    height: auto;
+    white-space: normal;
+    max-width: 100%;
+  }
+}
+
+.field {
+  margin-block-start: $spacing-md;
+  label { font-weight: $font-weight-semibold; }
+  p { margin: 0; }
+  .error { color: $c-red; }
+}
+
+.section {
+  margin-block: $spacing-base;
+  text-align: center;
+  .field { text-align: start; margin: 0; }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  > input { min-width: 0; flex: 1 1 140px; }
+}
+
+.section .copy {
+  width: auto;
+  padding: $spacing-sm $spacing-md;
+  font-size: $font-size-sm;
+}
+
+.manual {
+  flex-basis: 100%;
+  min-width: 0;
+  display: grid;
+  gap: $spacing-sm;
+  text-align: start;
+}

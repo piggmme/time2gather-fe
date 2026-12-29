@@ -1,6 +1,6 @@
 ---
 import Layout from '../../../../layouts/Layout.astro'
-import { getLocaleFromAstroRequest, defaultLocale } from '../../../../i18n'
+import { getTranslations, getLocaleFromAstroRequest, defaultLocale } from '../../../../i18n'
 import { meetings } from '../../../../services/meetings'
 import type { get_meetings_$meetingCode_response } from '../../../../services/meetings'
 import { canKeepICloudConnection } from '../../../../server/icloudVault'
@@ -23,6 +23,7 @@ try {
 <Layout>
   <main>
     <h1>{data.meeting.title}</h1>
+    {data.meeting.online && <strong>{getTranslations(locale)('online.label')}</strong>}
     <AnonymousTimeSelectPage client:only='react' meetingCode={meetingCode} initialData={data} calendarClientId={calendarClientId} icloudEnabled={icloudEnabled} icloudKeepAvailable={icloudEnabled && canKeepICloudConnection()} />
   </main>
 </Layout>

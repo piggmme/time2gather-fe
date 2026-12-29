@@ -1,4 +1,17 @@
 {
+  "online": {
+    "copy": "Salin",
+    "where": "Di mana kalian akan bertemu?",
+    "schedule": "Tentukan jadwal saja",
+    "places": "Pilih tempat lewat voting",
+    "meet": "Bertemu secara daring",
+    "label": "Daring",
+    "link": "Tautan bergabung",
+    "hint": "Bisa ditambahkan nanti. Setelah jadwal dikonfirmasi, siapa pun yang membuka halaman acara bisa melihat tautannya.",
+    "invalid": "Masukkan tautan valid yang diawali https://.",
+    "join": "Gabung secara daring",
+    "pending": "Belum ada tautan."
+  },
   "studio": {
     "linkButton": "Tombol tautan",
     "linkText": "Nama tombol",

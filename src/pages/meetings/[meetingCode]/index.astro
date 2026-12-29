@@ -70,6 +70,7 @@ const ogImage = new URL(meetingShareImagePath(meetingCode, data.meeting), siteUr
       <div class='meeting-title-row'>
         <h1>{data.meeting.title}</h1>
       </div>
+      {data.meeting.online && <strong>{t('online.label')}</strong>}
       <p>{data.meeting.description}</p>
       <div class='meeting-meta-row'>
         <div class='host'>

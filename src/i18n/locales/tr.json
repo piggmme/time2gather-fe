@@ -1,4 +1,17 @@
 {
+  "online": {
+    "copy": "Kopyala",
+    "where": "Nerede buluşacaksınız?",
+    "schedule": "Yalnızca zamanı belirle",
+    "places": "Yer için oyla",
+    "meet": "Çevrim içi buluş",
+    "label": "Çevrim içi",
+    "link": "Katılım bağlantısı",
+    "hint": "Daha sonra ekleyebilirsiniz. Tarih kesinleşince etkinlik sayfasını açan herkes bağlantıyı görebilir.",
+    "invalid": "https:// ile başlayan geçerli bir bağlantı girin.",
+    "join": "Çevrim içi katıl",
+    "pending": "Henüz bağlantı yok."
+  },
   "studio": {
     "linkButton": "Bağlantı düğmesi",
     "linkText": "Düğme adı",

@@ -12,8 +12,11 @@ try {
     for (const width of [390, 1280, ...(['ko', 'de', 'ar'].includes(locale) ? [320] : [])]) {
       const context = await browser.newContext({ ignoreHTTPSErrors: true, locale, viewport: { width, height: 844 }, reducedMotion: 'reduce' })
       await context.route(/googletagmanager|google-analytics|firestore.googleapis|firebaseinstallations.googleapis/, route => route.abort())
-      await context.route(/\/api\//, route => {
-        if (route.request().method() !== 'GET') { writes.push(route.request().url()); return route.abort() }
+      await context.route(/\/api\//, (route) => {
+        if (route.request().method() !== 'GET') {
+          writes.push(route.request().url())
+          return route.abort()
+        }
         return route.fulfill({ json: { success: true, data: { userId: 1, username: '지우', provider: 'ANONYMOUS', role: 'USER' } } })
       })
       const page = await context.newPage()
@@ -28,10 +31,10 @@ try {
       await expect(page.locator('#meeting-host-name-help')).toHaveCount(0)
       assert.equal(await input.getAttribute('aria-describedby'), null)
       await input.fill('민수')
-      const toggle = page.locator('main input[type=checkbox]')
+      const toggle = page.locator('main input[value=places]')
       await toggle.check()
-      await expect(page.locator('main input').nth(2)).toBeVisible()
-      await toggle.uncheck()
+      await expect(page.getByPlaceholder(copy.locationPlaceholder).first()).toBeVisible()
+      await page.locator('main input[value=schedule]').check()
       await expect(page.locator('[data-create-flow-actions] button').last()).toBeEnabled()
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `${locale}/${width} overflow`)
       if (['ko', 'de', 'ar'].includes(locale)) {
@@ -46,5 +49,7 @@ try {
   }
   assert.deepEqual(errors, [])
   assert.deepEqual(writes, [])
-  fs.writeFileSync(`${output}/verification.json`, JSON.stringify({ passed: true, locales: locales.length, cases: results.length, errors, writes, results }, null, 2))
+  fs.writeFileSync(`${output}/verification.json`, JSON.stringify({
+    passed: true, locales: locales.length, cases: results.length, errors, writes, results,
+  }, null, 2))
 } finally { await browser.close() }

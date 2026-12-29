@@ -1,3 +1,4 @@
+import { OnlineField, parseOnlineLink } from './OnlineLink'
 import CreateFlowActions from './CreateFlowActions'
 import { trackAnalyticsEvent } from '../../utils/analytics'
 import { usePageState } from '../../hooks/usePageState'
@@ -24,7 +25,10 @@ const MAX_LOCATIONS = 5
 const MIN_LOCATIONS = 2
 
 export default function LocationStep () {
-  const [locationVoteEnabled, setLocationVoteEnabled] = usePageState('locationVoteEnabled', false)
+  const [mode, setMode] = usePageState<'schedule' | 'places' | 'online'>('meetingMode', 'schedule')
+  const [link, setLink] = useState('')
+  const locationVoteEnabled = mode === 'places'
+  const online = mode === 'online'
   const [locations, setLocations] = usePageState<string[]>('locations', ['', ''])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const timezone = useStore($creationTimeZone)
@@ -48,7 +52,7 @@ export default function LocationStep () {
 
   const validLocations = locations.filter(loc => loc.trim() !== '')
   const hasIdentity = hostName.trim().length > 0 && hostName.length <= 30
-  const canSubmit = hasIdentity && (!locationVoteEnabled || validLocations.length >= MIN_LOCATIONS)
+  const canSubmit = hasIdentity && (!online || !link.trim() || !!parseOnlineLink(link)) && (!locationVoteEnabled || validLocations.length >= MIN_LOCATIONS)
 
   const handleAddLocation = () => {
     if (locations.length < MAX_LOCATIONS) {
@@ -85,7 +89,7 @@ export default function LocationStep () {
   }
 
   const handleSubmit = async () => {
-    if (isSubmitting) return
+    if (isSubmitting || !canSubmit) return
     if (!isTimeZone(timezone)) {
       showCautionToast({ message: t('timezone.invalid') })
       return
@@ -127,6 +131,10 @@ export default function LocationStep () {
         body.locations = validLocations
       }
 
+      if (online) {
+        body.online = true
+        body.onlineUrl = parseOnlineLink(link)?.href
+      }
       const response = await meetings.post(body)
       if (response.success) {
         trackAnalyticsEvent('meeting_created', {
@@ -184,24 +192,24 @@ export default function LocationStep () {
       <section className={styles.formSection} aria-labelledby='location-section-title'>
         <div className={styles.sectionHeader}>
           <div className={styles.sectionHeading}>
-            <h3 id='location-section-title'>{t('createMeeting.locationStep.locationHeading')}</h3>
+            <h3 id='location-section-title'>{t('online.where')}</h3>
             <span className={styles.optionalBadge}>{t('createMeeting.locationStep.optionalLabel')}</span>
           </div>
-          <p>{t('createMeeting.locationStep.locationDescription')}</p>
         </div>
 
-        <div className={styles.locationToggleContainer}>
-          <label className={styles.locationToggle}>
-            <input
-              type='checkbox'
-              checked={locationVoteEnabled}
-              onChange={e => setLocationVoteEnabled(e.target.checked)}
-            />
-            <span className={styles.locationToggleLabel}>
-              {t('createMeeting.locationStep.enableLocationVote')}
-            </span>
-          </label>
+        <div className={styles.modes} role='radiogroup' aria-labelledby='location-section-title'>
+          {(['schedule', 'places', 'online'] as const).map(option => (
+            <label className={styles.locationToggleContainer} key={option}>
+              <span className={styles.locationToggle}>
+                <input type='radio' name='meeting-mode' value={option} checked={mode === option} onChange={() => setMode(option)} />
+                <span className={styles.locationToggleLabel}>
+                  {t(option === 'online' ? 'online.meet' : option === 'places' ? 'online.places' : 'online.schedule')}
+                </span>
+              </span>
+            </label>
+          ))}
         </div>
+        {online && <OnlineField value={link} onChange={setLink} />}
 
         {locationVoteEnabled && (
           <div className={styles.locationInputsContainer}>

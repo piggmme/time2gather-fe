@@ -1,3 +1,4 @@
+import OnlineLink from '../meetings/OnlineLink'
 import ConfirmationRange from './ConfirmationRange'
 import { confirmedRange } from '../../utils/confirmedTime'
 import { confirmationRanges, slotTime } from '../../utils/confirmationSlots'
@@ -213,6 +214,7 @@ export default function ConfirmedPlan ({
           )}
         </dl>
       )}
+      {meeting.online && <OnlineLink meeting={meeting} refresh={onMeetingUpdated} />}
       <details className={styles.Attendance}>
         <summary>
           <span>{t('meeting.result.confirmedPlan.attendanceCount', { count: availableCount, total: data.participants.length })}</span>

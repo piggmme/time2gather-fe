@@ -362,7 +362,13 @@ button.meetingTypeButton {
   }
 }
 
+.modes {
+  display: grid;
+  gap: $spacing-sm;
+}
+
 .locationToggleContainer {
+  cursor: pointer;
   @include controls.choice;
   margin: 0;
   padding: $spacing-sm $spacing-base;
@@ -390,7 +396,8 @@ button.meetingTypeButton {
     padding: 4px 0;
   }
 
-  input[type="checkbox"] {
+  input[type="radio"] {
+    flex-shrink: 0;
     width: 20px;
     height: 20px;
     accent-color: $primary-color;

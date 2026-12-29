@@ -79,10 +79,10 @@ try {
         await expect(page.locator('button[aria-busy="true"]')).toHaveCount(0)
       }
       if (step === 'location') {
-        const checkbox = page.locator('main input[type="checkbox"]')
-        await checkbox.check()
+        const places = page.locator('main input[value="places"]')
+        await places.check()
         for (let i = 0; i < 3; i++) await page.locator('main button[class*="locationAddButton"]').click()
-        const inputs = page.locator('main input:not([type="checkbox"])')
+        const inputs = page.locator('main input:not([type="radio"])')
         await inputs.first().fill('지우')
         for (let i = 1; i < await inputs.count(); i++) await inputs.nth(i).fill(`Place ${i}`)
         await inputs.last().focus()

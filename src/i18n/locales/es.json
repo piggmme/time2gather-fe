@@ -1,4 +1,17 @@
 {
+  "online": {
+    "copy": "Copiar",
+    "where": "¿Dónde se reunirán?",
+    "schedule": "Solo elegir la fecha",
+    "places": "Votar por un lugar",
+    "meet": "Reunirse en línea",
+    "label": "En línea",
+    "link": "Enlace de acceso",
+    "hint": "Puedes añadirlo después. Al confirmar la fecha, cualquiera que abra la página del evento verá el enlace.",
+    "invalid": "Introduce un enlace válido que empiece por https://.",
+    "join": "Unirse en línea",
+    "pending": "Aún no hay enlace."
+  },
   "studio": {
     "linkButton": "Botón de enlace",
     "linkText": "Texto del botón",

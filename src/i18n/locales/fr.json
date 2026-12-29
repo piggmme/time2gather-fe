@@ -1,4 +1,17 @@
 {
+  "online": {
+    "copy": "Copier",
+    "where": "Où vous retrouverez-vous ?",
+    "schedule": "Choisir la date uniquement",
+    "places": "Voter pour un lieu",
+    "meet": "Se retrouver en ligne",
+    "label": "En ligne",
+    "link": "Lien d’accès",
+    "hint": "Vous pourrez l’ajouter plus tard. Une fois la date confirmée, toute personne qui ouvre la page verra le lien.",
+    "invalid": "Saisissez un lien valide commençant par https://.",
+    "join": "Participer en ligne",
+    "pending": "Pas encore de lien."
+  },
   "studio": {
     "linkButton": "Bouton de lien",
     "linkText": "Libellé",

@@ -1,4 +1,17 @@
 {
+  "online": {
+    "copy": "Kwafa",
+    "where": "A ina za ku haɗu?",
+    "schedule": "Zaɓi lokaci kawai",
+    "places": "Yi zaɓen wuri",
+    "meet": "Haɗu ta intanet",
+    "label": "Ta intanet",
+    "link": "Hanyar shiga",
+    "hint": "Za ka iya ƙarawa daga baya. Idan an tabbatar da lokaci, duk mai buɗe shafin taron zai ga hanyar shiga.",
+    "invalid": "Shigar da ingantacciyar hanyar da ta fara da https://.",
+    "join": "Shiga ta intanet",
+    "pending": "Ba a ƙara hanyar shiga ba tukuna."
+  },
   "studio": {
     "linkButton": "Maɓallin hanyar haɗi",
     "linkText": "Sunan maɓalli",

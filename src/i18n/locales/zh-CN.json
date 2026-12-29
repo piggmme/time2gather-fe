@@ -1,4 +1,17 @@
 {
+  "online": {
+    "copy": "复制",
+    "where": "在哪里见面？",
+    "schedule": "仅确定时间",
+    "places": "投票选地点",
+    "meet": "线上见面",
+    "label": "线上",
+    "link": "加入链接",
+    "hint": "可以稍后添加。时间确定后，所有能打开活动页面的人都能看到链接。",
+    "invalid": "请输入以 https:// 开头的有效链接。",
+    "join": "在线加入",
+    "pending": "暂无加入链接。"
+  },
   "studio": {
     "linkButton": "链接按钮",
     "linkText": "按钮名称",

@@ -1,4 +1,17 @@
 {
+  "online": {
+    "copy": "Copy",
+    "where": "Where una wan meet?",
+    "schedule": "Just pick time",
+    "places": "Vote for place",
+    "meet": "Meet online",
+    "label": "Online",
+    "link": "Link to join",
+    "hint": "You fit add am later. Once una don agree on time, anybody wey fit open di event page go see di link.",
+    "invalid": "Put correct link wey start with https://.",
+    "join": "Join online",
+    "pending": "Link never dey."
+  },
   "studio": {
     "linkButton": "Link button",
     "linkText": "Button name",

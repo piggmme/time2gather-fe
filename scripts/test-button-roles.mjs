@@ -122,7 +122,7 @@ async function verifyRoles (page, scenario) {
     await quiet(page.locator('[data-create-flow-actions] button').first())
     await add(page.locator('button[class*="_locationAddButton_"]'))
     await danger(page.locator('button[class*="_locationRemoveButton_"]').first())
-    await expect(page.locator('[class*="_locationToggleContainer_"]')).toHaveCSS('border-top-color', blue)
+    await expect(page.locator('[class*="_locationToggleContainer_"]:has(input:checked)')).toHaveCSS('border-top-color', blue)
   }
   if (scenario === 'time') {
     await outline(main.locator('button[class*="_trigger_"]'))
@@ -247,12 +247,12 @@ async function prepare (page, locale, scenario) {
     }).click()
   }
   if (scenario === 'create') {
-    await page.locator('main input[type=checkbox]').check()
-    await page.locator('main input:not([type=checkbox])').nth(1).fill('강남역 카페')
-    await page.locator('main input:not([type=checkbox])').nth(2).fill('성수동 식당')
+    await page.locator('main input[value=places]').check()
+    await page.locator('main input:not([type=radio])').nth(1).fill('강남역 카페')
+    await page.locator('main input:not([type=radio])').nth(2).fill('성수동 식당')
     await page.locator('button[class*="_locationAddButton_"]').click()
-    await page.locator('main input:not([type=checkbox])').nth(3).fill('서울숲 카페')
-    await page.locator('main input:not([type=checkbox])').last().blur()
+    await page.locator('main input:not([type=radio])').nth(3).fill('서울숲 카페')
+    await page.locator('main input:not([type=radio])').last().blur()
   }
   if (scenario === 'calendar') await page.getByRole('tab', { name: t.meeting.result.tabs.calendar, exact: true }).click()
   if (scenario === 'confirm') {

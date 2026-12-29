@@ -42,6 +42,9 @@ for (const locale of supportedLocales) {
     for (const time of [null, '12:30']) {
       meeting.confirmedTime = time
       const content = getMeetingShareContent(data, getCreatorShareLabels(locale, t, meeting.title), 'https://time2gather.org')
+      const online = { meeting: { ...meeting, online: true, onlineUrl: 'https://example.org/private' }, locationVote: null }
+      const invitation = getMeetingShareContent(online, getCreatorShareLabels(locale, t, meeting.title), 'https://time2gather.org')
+      assert.ok(!JSON.stringify(invitation).includes('example.org/private'))
       assert.equal(content.url, 'https://time2gather.org/meetings/share-test')
       assert.ok(!content.text.includes('meeting.result.'))
       if (confirmed) {
