@@ -1,4 +1,5 @@
 ---
+import AccountDialog from '../components/AccountDialog.astro'
 import Analytics from '../components/Analytics.astro'
 import { ClientRouter } from 'astro:transitions'
 import '../styles/global.scss'
@@ -130,6 +131,7 @@ const hreflangUrls = alternates && {
   </head>
   <body>
     <Header client:only='react' />
+    <AccountDialog locale={locale} />
     <div class='responsive-layout'>
       <slot />
     </div>

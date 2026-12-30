@@ -1,4 +1,3 @@
-import { $meetupSignedIn } from '../../stores/meetupSession'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '../../hooks/useTranslation'
 import { loadGoogle } from '../Admin/googleIdentity'
@@ -282,10 +281,6 @@ export default function MeetupStudio ({ example }: { example?: Example }) {
   }
   const site = content
   const authenticated = !!session && !expired
-  useEffect(() => {
-    $meetupSignedIn.set(authenticated)
-    return () => $meetupSignedIn.set(false)
-  }, [authenticated])
   return (
     <>
       {!example && (

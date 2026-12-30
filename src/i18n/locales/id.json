@@ -272,6 +272,8 @@
     }
   },
   "login": {
+    "pending": "Login Google belum tersedia. Anda tetap bisa membuat dan mengikuti pertemuan tanpa login.",
+    "continueGuest": "Lanjutkan tanpa login",
     "title": "Siap untuk menjadwalkan?",
     "description": "Masuk untuk membuat dan mengelola rapat Anda.",
     "kakaoLogin": "Lanjutkan dengan Kakao",
@@ -647,6 +649,7 @@
     }
   },
   "my": {
+    "eventHint": "Ingin membuka pendaftaran acara?",
     "title": "Pertemuanku",
     "tabs": {
       "myMeetings": "Pertemuanku",

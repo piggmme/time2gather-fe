@@ -272,6 +272,8 @@
     }
   },
   "login": {
+    "pending": "Google sign-in never ready. You fit create and join meeting without sign-in.",
+    "continueGuest": "Continue without sign-in",
     "title": "Ready to schedule?",
     "description": "Sign in to create and manage your meetings.",
     "kakaoLogin": "Continue with Kakao",
@@ -647,6 +649,7 @@
     }
   },
   "my": {
+    "eventHint": "You wan collect registration for event?",
     "title": "My meetings",
     "tabs": {
       "myMeetings": "My meetings",

@@ -272,6 +272,8 @@
     }
   },
   "login": {
+    "pending": "El acceso con Google aún no está disponible. Puedes crear reuniones y participar sin iniciar sesión.",
+    "continueGuest": "Continuar sin iniciar sesión",
     "title": "¿Listo para programar?",
     "description": "Inicia sesión para crear y administrar tus reuniones.",
     "kakaoLogin": "Continuar con Kakao",
@@ -647,6 +649,7 @@
     }
   },
   "my": {
+    "eventHint": "¿Quieres recibir inscripciones para un evento?",
     "title": "Mis Reuniones",
     "tabs": {
       "myMeetings": "Mis Reuniones",

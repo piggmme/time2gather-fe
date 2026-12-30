@@ -272,6 +272,8 @@
     }
   },
   "login": {
+    "pending": "Ba a fara shiga da Google ba tukuna. Za ka iya tsara ganawa da shiga ba tare da shiga asusu ba.",
+    "continueGuest": "Ci gaba ba tare da shiga asusu ba",
     "title": "Shirya don tsarawa?",
     "description": "Shiga don ƙirƙira da sarrafa tarurrukanku.",
     "kakaoLogin": "Ci gaba da Kakao",
@@ -647,6 +649,7 @@
     }
   },
   "my": {
+    "eventHint": "Kana son karɓar rajistar taro?",
     "title": "Taro Na",
     "tabs": {
       "myMeetings": "Taro Na",

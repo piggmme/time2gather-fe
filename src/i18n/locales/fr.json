@@ -272,6 +272,8 @@
     }
   },
   "login": {
+    "pending": "La connexion Google n’est pas encore disponible. Vous pouvez créer et rejoindre des rendez-vous sans vous connecter.",
+    "continueGuest": "Continuer sans connexion",
     "title": "Prêt à planifier ?",
     "description": "Connectez-vous pour créer et gérer vos réunions.",
     "kakaoLogin": "Continuer avec Kakao",
@@ -647,6 +649,7 @@
     }
   },
   "my": {
+    "eventHint": "Vous souhaitez recueillir des inscriptions ?",
     "title": "Mes réunions",
     "tabs": {
       "myMeetings": "Mes réunions",

@@ -17,6 +17,7 @@ try {
     const response = await page.request.get(origin + '/' + locale + '/')
     assert.equal(response.status(), 200)
     const html = await response.text()
+    assert.ok(html.includes('faq-meetup') && html.includes('/film/invite-' + locale + '.vtt'), locale)
     assert.ok(html.includes(copy.title) && html.includes('/film/' + locale + '.vtt'), locale)
   }
   for (const locale of ['de', 'ar', 'ko']) {
@@ -43,6 +44,15 @@ try {
   assert.equal(await film.locator('video').evaluate(el => el.textTracks[0].cues.length), 8)
   assert.ok(media.length && media.every(url => new URL(url).origin === origin))
   assert.equal(await film.locator('video[controls][playsinline]').count(), 1)
+  const faq = page.locator('#faq-meetup')
+  await faq.locator('summary').click()
+  assert.ok(!media.some(url => url.includes('invite-v1')))
+  await faq.locator('button').click()
+  await page.waitForFunction(() => document.querySelector('#invite-film')?.currentTime > 0)
+  await page.waitForFunction(() => document.querySelector('#invite-film track')?.readyState === 2)
+  assert.equal(await faq.locator('video').evaluate(el => el.textTracks[0].cues.length), 5)
+  await faq.locator('summary').click()
+  await page.waitForFunction(() => document.querySelector('#invite-film')?.paused)
 } finally {
   await browser.close()
 }

@@ -1,4 +1,5 @@
 ---
+import InviteFilm from '../components/InviteFilm.astro'
 import type { MarketingLocale, MarketingPage } from '../marketing/config'
 import filmCopy from '../marketing/film.json'
 import { localeMeta, faqId, localizedAppPath, localizedPath } from '../marketing/config'
@@ -57,6 +58,7 @@ const pageCopy = page === 'home' ? null : copy[page]
               <details id={faqId(index)}>
                 <summary><h3>{item.title}</h3><span class='faq-icon' aria-hidden='true'></span></summary>
                 <p>{item.body}</p>
+                {faqId(index) === 'faq-meetup' && <InviteFilm locale={locale} />}
               </details>
             ))}
             </div>

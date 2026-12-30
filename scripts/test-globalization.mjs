@@ -218,13 +218,13 @@ for (const saved of ['ja', 'ko', null]) {
 }
 const { marketingCopy } = load('src/marketing/copy.ts')
 for (const locale of config.supportedLocales) {
-  assert.equal(marketingCopy[locale].faqs.length, 8, locale)
+  assert.equal(marketingCopy[locale].faqs.length, 9, locale)
   for (const answer of marketingCopy[locale].faqs) {
     assert.ok(answer.title.trim() && answer.body.trim(), locale)
   }
   assert.ok(marketingCopy[locale].faqs[7].body.includes('ICS'), locale)
 }
-console.log('Marketing regressions passed: attribution survives server/browser language redirects; eight FAQs across all 22 locales')
+console.log('Marketing regressions passed: attribution survives server/browser language redirects; nine FAQs across all 22 locales')
 
 // Voting projections must round-trip source keys after a date rollover, sparse
 // dates, fractional offsets, and range selection across empty display cells.

@@ -272,6 +272,8 @@
     }
   },
   "login": {
+    "pending": "Google ile giriş henüz kullanılamıyor. Giriş yapmadan buluşma oluşturabilir ve buluşmalara katılabilirsiniz.",
+    "continueGuest": "Giriş yapmadan devam et",
     "title": "Planlamaya hazır mısınız?",
     "description": "Toplantılarınızı oluşturmak ve yönetmek için oturum açın.",
     "kakaoLogin": "Kakao'ya devam",
@@ -647,6 +649,7 @@
     }
   },
   "my": {
+    "eventHint": "Etkinliğiniz için kayıt almak mı istiyorsunuz?",
     "title": "Toplantılarım",
     "tabs": {
       "myMeetings": "Toplantılarım",

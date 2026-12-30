@@ -1,4 +1,5 @@
 ---
+import InviteFilm from '../components/InviteFilm.astro'
 import Layout from '../layouts/Layout.astro'
 import { getLocaleFromAstroRequest, getTranslations, defaultLocale } from '../i18n'
 import MyMeetings from '../components/MyMeetings/MyMeetings'
@@ -13,10 +14,14 @@ const description = t('meta.pages.my.description');
 <Layout title={title} description={description} schemaType='WebPage'>
   <main>
     <h1 data-i18n='my.title'>{t('my.title')}</h1>
-    <a href='/meetup-studio' data-i18n='studio.title'>{t('studio.title')}</a>
     <MyMeetings client:only='react'>
       <p slot='fallback' class='loading' role='status' data-i18n='common.loading'>{t('common.loading')}</p>
     </MyMeetings>
+    <aside>
+      <span data-i18n='my.eventHint'>{t('my.eventHint')}</span>
+      <a href={'/meetup-studio?lang=' + locale}><span data-i18n='studio.title'>{t('studio.title')}</span><span aria-hidden='true'>→</span></a>
+      <InviteFilm locale={locale} />
+    </aside>
   </main>
 </Layout>
 
@@ -28,7 +33,10 @@ const description = t('meta.pages.my.description');
     margin: 0 auto;
     padding-bottom: 80px;
   }
-  a { display: inline-block; padding: 12px 0; color: $primary-color; margin-bottom: 16px; }
+  aside { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 16px; margin-block-start: 32px; border-top: 1px solid #e5e8eb; padding-block-start: 20px; font-size: 14px; color: #596574; overflow-wrap: anywhere; }
+  a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: $primary-color; font-weight: 600; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:dir(rtl) span:last-child { transform: scaleX(-1); }
   h1 {
     margin-bottom: $spacing-lg;
   }

@@ -272,6 +272,8 @@
     }
   },
   "login": {
+    "pending": "Die Google-Anmeldung ist noch nicht verfügbar. Du kannst auch ohne Anmeldung Treffen erstellen und daran teilnehmen.",
+    "continueGuest": "Ohne Anmeldung fortfahren",
     "title": "Bereit zum Planen?",
     "description": "Melden Sie sich an, um Ihre Meetings zu erstellen und zu verwalten.",
     "kakaoLogin": "Fahren Sie mit Kakao fort",
@@ -647,6 +649,7 @@
     }
   },
   "my": {
+    "eventHint": "Möchtest du Anmeldungen für eine Veranstaltung sammeln?",
     "title": "Meine Treffen",
     "tabs": {
       "myMeetings": "Meine Treffen",

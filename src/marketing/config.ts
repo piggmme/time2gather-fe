@@ -38,7 +38,7 @@ export function marketingRedirectPath (
   return `${localizedPath(locale, page)}${query ? `?${query}` : ''}`
 }
 
-const faqTopics = ['scheduling', 'signup', 'poll-types', 'sharing', 'location', 'editing', 'time-zones', 'calendar']
+const faqTopics = ['scheduling', 'signup', 'poll-types', 'sharing', 'location', 'editing', 'time-zones', 'calendar', 'meetup']
 
 export function faqId (index: number): string {
   return `faq-${faqTopics[index]}`

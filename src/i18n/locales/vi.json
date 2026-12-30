@@ -272,6 +272,8 @@
     }
   },
   "login": {
+    "pending": "Chưa thể đăng nhập bằng Google. Bạn vẫn có thể tạo và tham gia cuộc hẹn mà không cần đăng nhập.",
+    "continueGuest": "Tiếp tục không cần đăng nhập",
     "title": "Sẵn sàng để lên lịch?",
     "description": "Đăng nhập để tạo và quản lý các cuộc họp của bạn.",
     "kakaoLogin": "Tiếp tục với Kakao",
@@ -647,6 +649,7 @@
     }
   },
   "my": {
+    "eventHint": "Bạn muốn nhận đăng ký tham dự sự kiện?",
     "title": "Cuộc họp của tôi",
     "tabs": {
       "myMeetings": "Cuộc họp của tôi",

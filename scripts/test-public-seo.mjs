@@ -32,7 +32,7 @@ test('localized application and linked FAQ answers match rendered content', () =
     const rendered = page.replaceAll('&#39;', '\'').replaceAll('&quot;', '"').replaceAll('&amp;', '&')
     assert(app.featureList.every(feature => rendered.includes('>' + feature + '<')), locale)
     const questions = nodes.find(node => node['@type'] === 'FAQPage').mainEntity
-    assert.equal(new Set(questions.map(q => q.url)).size, 8)
+    assert.equal(new Set(questions.map(q => q.url)).size, 9)
     for (const question of questions) {
       assert(question.url.startsWith(app.url + '#faq-'))
       assert(page.includes('<details id="' + new URL(question.url).hash.slice(1) + '"'))

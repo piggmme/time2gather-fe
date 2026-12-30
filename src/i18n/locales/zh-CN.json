@@ -272,6 +272,8 @@
     }
   },
   "login": {
+    "pending": "Google 登录暂未开放。无需登录也能创建和参与约会。",
+    "continueGuest": "不登录，继续",
     "title": "准备好安排了吗？",
     "description": "登录以创建和管理您的会议。",
     "kakaoLogin": "继续卡考",
@@ -647,6 +649,7 @@
     }
   },
   "my": {
+    "eventHint": "需要接受活动报名吗？",
     "title": "我的会议",
     "tabs": {
       "myMeetings": "我的会议",

@@ -1,4 +1,5 @@
 ---
+import AccountDialog from '../components/AccountDialog.astro'
 import Analytics from '../components/Analytics.astro'
 import '../styles/typography.scss'
 import '../styles/site-header.scss'
@@ -198,7 +199,7 @@ const structuredData = { '@context': 'https://schema.org', '@graph': graph }
       <nav class='t2g-site-header__nav' aria-label={copy.nav.home}>
         <a href={localizedAppPath(locale, '/my')}>{t('common.myMeetings')}</a>
         <a href={localizedAppPath(locale, '/meetings/search')}>{t('common.enterInvitationCode')}</a>
-        <a data-meetup-login='' href={localizedAppPath(locale, '/meetup-studio') + '#meetup-login'}>{t('meeting.anonymous.dialog.loginButton')}</a>
+        <button type='button' data-account-open='' aria-haspopup='dialog'>{t('meeting.anonymous.dialog.loginButton')}</button>
         <a href={localizedPath(locale, 'contact')}>{copy.nav.contact}</a>
       </nav>
       <details class='language-menu'>
@@ -231,11 +232,12 @@ const structuredData = { '@context': 'https://schema.org', '@graph': graph }
           <a href={localizedAppPath(locale, '/meetings/create')}>{t('common.createMeeting')}</a>
           <a href={localizedAppPath(locale, '/my')}>{t('common.myMeetings')}</a>
           <a href={localizedAppPath(locale, '/meetings/search')}>{t('common.enterInvitationCode')}</a>
-          <a data-meetup-login='' href={localizedAppPath(locale, '/meetup-studio') + '#meetup-login'}>{t('meeting.anonymous.dialog.loginButton')}</a>
+          <button type='button' data-account-open='' aria-haspopup='dialog'>{t('meeting.anonymous.dialog.loginButton')}</button>
           <a class='t2g-site-header__contact' href={localizedPath(locale, 'contact')}>{copy.nav.contact}</a>
         </nav>
       </details>
     </header>
+    <AccountDialog locale={locale} />
     <script>
       import '../utils/siteHeader'
     </script>

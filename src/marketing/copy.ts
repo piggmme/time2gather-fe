@@ -1,5 +1,6 @@
 import type { MarketingLocale } from './config'
 import { faqId, marketingLocales } from './config'
+import meetupFaq from './meetupFaq.json'
 import calendarPrivacy from '../i18n/calendarPrivacy.json'
 
 type Item = { title: string, body: string }
@@ -600,6 +601,7 @@ const generated = import.meta.glob('./locales/*.json', { eager: true, import: 'd
 export const marketingCopy = { ...existingMarketingCopy, ...Object.fromEntries(Object.entries(generated).map(([path, copy]) => [path.split('/').pop()!.replace('.json', ''), copy])) } as Record<MarketingLocale, MarketingCopy>
 
 for (const locale of marketingLocales) {
+  marketingCopy[locale].faqs.push(meetupFaq[locale])
   const calendar = marketingCopy[locale].faqs.find((_, index) => faqId(index) === 'faq-calendar')
   if (calendar) calendar.body += ` ${calendarPrivacy[locale].notice}`
 }

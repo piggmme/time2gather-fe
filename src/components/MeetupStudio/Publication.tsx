@@ -1,4 +1,3 @@
-import { $meetupSignedIn } from '../../stores/meetupSession'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '../../hooks/useTranslation'
 import { loadGoogle } from '../Admin/googleIdentity'
@@ -63,10 +62,6 @@ export default function PublishedEvent () {
     }
   }, [path])
   const page = data?.page
-  useEffect(() => {
-    $meetupSignedIn.set(!!token)
-    return () => $meetupSignedIn.set(false)
-  }, [token])
   useEffect(() => {
     if (!page?.endsAt) return
     let timer: number

@@ -1,4 +1,3 @@
-import { $meetupSignedIn } from '../../stores/meetupSession'
 import { useState } from 'react'
 import { useStore } from '@nanostores/react'
 import {
@@ -17,10 +16,6 @@ import styles from './Header.module.scss'
 
 export default function Header () {
   const { t, locale } = useTranslation()
-  const signedIn = useStore($meetupSignedIn)
-  const path = typeof location === 'undefined' ? '' : location.pathname
-  const accountText = t(signedIn ? path === '/meetup' ? 'studio.register' : 'studio.myEvents' : 'meeting.anonymous.dialog.loginButton')
-  const accountHref = path === '/meetup' ? '#registration' : path === '/meetup-studio' ? '#meetup-login' : localizedAppPath(locale, '/meetup-studio') + '#meetup-login'
   const me = useStore($me)
   const [isChangingLanguage, setIsChangingLanguage] = useState(false)
 
@@ -67,7 +62,7 @@ export default function Header () {
       <nav className='t2g-site-header__nav' aria-label={t('common.home')}>
         <a href={localizedAppPath(locale, '/my')}>{t('common.myMeetings')}</a>
         <a href={localizedAppPath(locale, '/meetings/search')}>{t('common.enterInvitationCode')}</a>
-        <a data-meetup-login='' href={accountHref} onClick={e => e.currentTarget.closest('details')?.removeAttribute('open')}>{accountText}</a>
+        <button type='button' data-account-open='' aria-haspopup='dialog'>{t('meeting.anonymous.dialog.loginButton')}</button>
         {me?.role === 'ADMIN' && <a href={localizedAppPath(locale, '/admin')}>{t('common.adminDashboard')}</a>}
         <a href={localizedPath(locale, 'contact')}>{t('common.contact')}</a>
       </nav>
@@ -96,7 +91,7 @@ export default function Header () {
           <a href={localizedAppPath(locale, '/meetings/create')}>{t('common.createMeeting')}</a>
           <a href={localizedAppPath(locale, '/my')}>{t('common.myMeetings')}</a>
           <a href={localizedAppPath(locale, '/meetings/search')}>{t('common.enterInvitationCode')}</a>
-          <a data-meetup-login='' href={accountHref} onClick={e => e.currentTarget.closest('details')?.removeAttribute('open')}>{accountText}</a>
+          <button type='button' data-account-open='' aria-haspopup='dialog'>{t('meeting.anonymous.dialog.loginButton')}</button>
           {me?.role === 'ADMIN' && <a href={localizedAppPath(locale, '/admin')}>{t('common.adminDashboard')}</a>}
           <a className='t2g-site-header__contact' href={localizedPath(locale, 'contact')}>{t('common.contact')}</a>
         </nav>

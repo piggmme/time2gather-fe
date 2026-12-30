@@ -272,6 +272,8 @@
     }
   },
   "login": {
+    "pending": "Google 로그인은 준비 중이에요. 로그인 없이도 약속을 만들고 참여할 수 있어요.",
+    "continueGuest": "로그인 없이 계속하기",
     "title": "약속 잡으러 갈까요?",
     "description": "로그인하고, 약속을 잡아보세요.",
     "kakaoLogin": "카카오로 계속하기",
@@ -635,6 +637,7 @@
     }
   },
   "my": {
+    "eventHint": "참가 신청을 받는 자리인가요?",
     "title": "내 약속",
     "tabs": {
       "myMeetings": "내가 만든 약속",

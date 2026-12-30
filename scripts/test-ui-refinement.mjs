@@ -130,7 +130,7 @@ for (const engine of engines) {
         await page.keyboard.press('Escape')
       }
       const faq = page.locator('#faq details')
-      await expect(faq).toHaveCount(8)
+      await expect(faq).toHaveCount(9)
       assert.equal(await faq.evaluateAll(elements => elements.some(el => el.open)), false)
       const firstAnswer = faq.first().locator('p')
       await expect(firstAnswer).toBeHidden()

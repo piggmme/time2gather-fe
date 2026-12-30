@@ -1,0 +1,90 @@
+{
+  "ko": {
+    "title": "밋업 초대장도 만들 수 있나요?",
+    "body": "내 약속 하단에서 ‘밋업 초대장 만들기’를 선택하세요. 일시와 장소, 프로그램을 넣고 신청 폼과 지도 링크를 버튼으로 추가한 뒤 초대장을 HTML 파일로 내려받을 수 있어요."
+  },
+  "en": {
+    "title": "Can I make a meetup invitation?",
+    "body": "Choose the invitation builder at the bottom of My meetings. Add the time, venue and schedule, link to a signup form and a map, then download your invitation as HTML."
+  },
+  "de": {
+    "title": "Kann ich eine Meetup-Einladung erstellen?",
+    "body": "Unter „Meine Treffen“ findest du unten den Einladungseditor. Ergänze Zeit, Ort und Programm, verlinke Anmeldung und Karte und lade die Einladung als HTML herunter."
+  },
+  "ja": {
+    "title": "ミートアップの招待状も作れますか？",
+    "body": "「自分の予定」の下部から招待状の作成を選びます。日時・会場・プログラムを入力し、申込フォームや地図へのボタンを追加して、HTML形式でダウンロードできます。"
+  },
+  "zh-CN": {
+    "title": "可以制作活动邀请函吗？",
+    "body": "在“我的约会”底部选择制作邀请函。填写时间、地点和日程，添加报名表和地图链接按钮，即可下载 HTML 邀请函。"
+  },
+  "fr": {
+    "title": "Puis-je créer une invitation à un événement ?",
+    "body": "En bas de Mes rendez-vous, ouvrez l’éditeur d’invitations. Ajoutez la date, le lieu et le programme, puis des boutons vers le formulaire et le plan. Téléchargez l’invitation au format HTML."
+  },
+  "es": {
+    "title": "¿Puedo crear una invitación para un evento?",
+    "body": "Al final de Mis reuniones, abre el editor de invitaciones. Añade fecha, lugar y programa, enlaza el formulario y el mapa con botones y descarga la invitación en HTML."
+  },
+  "pt": {
+    "title": "Posso criar um convite para um evento?",
+    "body": "No fim de Minhas reuniões, abra o editor de convites. Inclua data, local e programação, adicione botões para o formulário e o mapa e baixe o convite em HTML."
+  },
+  "ar": {
+    "title": "هل يمكنني إنشاء دعوة لفعالية؟",
+    "body": "افتح محرر الدعوات أسفل صفحة اجتماعاتي. أضف الموعد والمكان والبرنامج وأزرارًا لنموذج التسجيل والخريطة، ثم نزّل الدعوة بصيغة HTML."
+  },
+  "ar-EG": {
+    "title": "هل يمكنني إنشاء دعوة لفعالية؟",
+    "body": "افتح محرر الدعوات أسفل صفحة اجتماعاتي. أضف الموعد والمكان والبرنامج وأزرارًا لنموذج التسجيل والخريطة، ثم نزّل الدعوة بصيغة HTML."
+  },
+  "ru": {
+    "title": "Как создать приглашение на митап?",
+    "body": "Внизу страницы «Мои встречи» откройте редактор приглашений. Укажите время, место и программу, добавьте кнопки со ссылками на форму и карту и скачайте приглашение в HTML."
+  },
+  "id": {
+    "title": "Bisakah saya membuat undangan acara?",
+    "body": "Buka editor undangan di bagian bawah Pertemuan saya. Isi waktu, tempat dan agenda, tambahkan tombol ke formulir pendaftaran dan peta, lalu unduh undangan HTML."
+  },
+  "tr": {
+    "title": "Etkinlik davetiyesi oluşturabilir miyim?",
+    "body": "Buluşmalarım sayfasının altından davetiye düzenleyicisini açın. Saat, yer ve programı girin, kayıt formu ve harita için düğmeler ekleyin ve davetiyeyi HTML olarak indirin."
+  },
+  "vi": {
+    "title": "Tôi có thể tạo thiệp mời sự kiện không?",
+    "body": "Mở trình tạo thiệp ở cuối trang Cuộc hẹn của tôi. Nhập thời gian, địa điểm và lịch trình, thêm nút đến mẫu đăng ký và bản đồ rồi tải thiệp dạng HTML."
+  },
+  "th": {
+    "title": "สร้างบัตรเชิญเข้าร่วมงานได้ไหม",
+    "body": "เปิดตัวสร้างบัตรเชิญที่ด้านล่างของหน้านัดหมายของฉัน กรอกเวลา สถานที่และกำหนดการ เพิ่มปุ่มลิงก์แบบฟอร์มสมัครและแผนที่ แล้วดาวน์โหลดบัตรเชิญเป็น HTML"
+  },
+  "ha": {
+    "title": "Zan iya yin katin gayyatar taro?",
+    "body": "Buɗe sashen gayyata a ƙasan shafin Taro na. Saka lokaci, wuri da shiri, ƙara maɓallan fom ɗin rajista da taswira, sannan ka sauke gayyatar a HTML."
+  },
+  "pcm": {
+    "title": "I fit make invite for event?",
+    "body": "Open di invite maker for bottom of My meetings. Put time, place and program, add button for registration form and map, then download di invite as HTML."
+  },
+  "bn": {
+    "title": "অনুষ্ঠানের আমন্ত্রণপত্র তৈরি করা যাবে?",
+    "body": "আমার মিটিং পাতার নিচে আমন্ত্রণপত্র তৈরির অপশন খুলুন। সময়, স্থান ও সূচি দিন। নিবন্ধন ফর্ম ও মানচিত্রের লিঙ্ক বোতাম যোগ করে HTML ফাইল ডাউনলোড করুন।"
+  },
+  "hi": {
+    "title": "क्या मैं इवेंट का निमंत्रण बना सकता हूँ?",
+    "body": "मेरी मीटिंग के नीचे निमंत्रण बनाने का विकल्प खोलें। समय, स्थान और कार्यक्रम भरें, पंजीकरण फ़ॉर्म और नक्शे के लिंक बटन जोड़ें और निमंत्रण HTML में डाउनलोड करें।"
+  },
+  "mr": {
+    "title": "कार्यक्रमाचे आमंत्रण तयार करता येईल का?",
+    "body": "माझ्या भेटी पानाच्या तळाशी आमंत्रण तयार करण्याचा पर्याय उघडा. वेळ, ठिकाण व कार्यक्रम भरा, नोंदणी फॉर्म आणि नकाशाची बटणे जोडा आणि आमंत्रण HTML मध्ये डाउनलोड करा."
+  },
+  "te": {
+    "title": "ఈవెంట్ ఆహ్వానం తయారు చేయవచ్చా?",
+    "body": "నా సమావేశాల పేజీ దిగువన ఆహ్వాన ఎడిటర్ తెరవండి. సమయం, స్థలం, కార్యక్రమం నమోదు చేసి, నమోదు ఫారం మరియు మ్యాప్ లింక్ బటన్లు జోడించి HTML ఆహ్వానం డౌన్‌లోడ్ చేయండి."
+  },
+  "ur": {
+    "title": "کیا میں تقریب کا دعوت نامہ بنا سکتا ہوں؟",
+    "body": "میری ملاقاتیں کے نیچے دعوت نامے کا ایڈیٹر کھولیں۔ وقت، جگہ اور پروگرام درج کریں، رجسٹریشن فارم اور نقشے کے بٹن شامل کر کے دعوت نامہ HTML میں ڈاؤن لوڈ کریں۔"
+  }
+}

@@ -41,7 +41,9 @@ try {
     return route.continue()
   })
   await page.goto(base + '/meetup-studio?lang=ko')
-  await page.locator('a[data-meetup-login]:visible').first().click()
+  await page.locator('[data-account-open]:visible').first().click()
+  await page.locator('[data-account-dialog][open]').waitFor()
+  await page.keyboard.press('Escape')
   await page.locator('#meetup-login [data-login-off]').waitFor()
   assert.equal(await page.locator('#meetup-login').isVisible(), true)
   enabled = true
@@ -86,7 +88,7 @@ try {
   }))
   await page.goto(base + '/meetup?event=' + id)
   await page.locator('#registration').waitFor()
-  assert.equal(await page.locator('[data-meetup-login]:visible').getAttribute('href'), '#registration')
+  assert.equal(await page.locator('header a[href*=meetup]').count(), 0)
   const ink = selector => page.locator(selector).evaluate(el => getComputedStyle(el).color)
   assert.equal(await ink('[data-lead]'), await ink('[data-piece=title]'))
 } finally { await browser.close() }

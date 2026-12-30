@@ -12,3 +12,18 @@ document.addEventListener('keydown', (event) => {
     menu.querySelector<HTMLElement>('summary')?.focus()
   })
 })
+
+document.addEventListener('click', (event) => {
+  if (!(event.target instanceof Element)) return
+  const dialog = document.querySelector<HTMLDialogElement>('[data-account-dialog]')
+  if (!dialog) return
+  if (event.target === dialog) dialog.close()
+  const trigger = event.target.closest('[data-account-open]')
+  if (!trigger) return
+  const menu = trigger.closest('details')
+  if (menu) {
+    menu.open = false
+    menu.querySelector('summary')?.focus()
+  }
+  dialog.showModal()
+})

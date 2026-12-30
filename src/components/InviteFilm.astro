@@ -1,0 +1,46 @@
+---
+import { localeMeta, type MarketingLocale } from '../marketing/config'
+import filmCopy from '../marketing/film.json'
+interface Props { locale: MarketingLocale }
+const { locale } = Astro.props
+---
+<div data-invite-film>
+  <button type='button' aria-expanded='false' aria-controls='invite-film'>
+    <svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'><circle cx='12' cy='12' r='10' fill='none' stroke='currentColor' stroke-width='1.5' /><path fill='currentColor' d='M10 7.5v9l7-4.5z' /></svg>
+    {filmCopy[locale].play} <bdi>0:17</bdi>
+  </button>
+  <video hidden id='invite-film' width='1280' height='720' controls playsinline preload='none' aria-label={filmCopy[locale].play}>
+    <track kind='subtitles' srclang={locale} label={localeMeta[locale].label} data-src={'/film/invite-' + locale + '.vtt'} default />
+  </video>
+</div>
+<script>
+  for (const root of document.querySelectorAll('[data-invite-film]')) {
+    const button = root.querySelector('button')!
+    const video = root.querySelector('video')!
+    const track = video.querySelector('track')!
+    button.addEventListener('click', () => {
+      if (!video.src) {
+        track.src = track.dataset.src!
+        video.poster = '/film/invite-v1.webp'
+        video.src = '/film/invite-v1.mp4'
+      }
+      video.hidden = !video.hidden
+      button.setAttribute('aria-expanded', String(!video.hidden))
+      if (video.hidden) video.pause()
+      else {
+        video.focus()
+        void video.play().catch(() => video.focus())
+      }
+    })
+    root.closest('details')?.addEventListener('toggle', (event) => {
+      if (!(event.target as HTMLDetailsElement).open) video.pause()
+    })
+  }
+</script>
+<style>
+  div { width: 100%; margin-block-end: 12px; }
+  button { display: inline-flex; align-items: center; min-height: 44px; gap: 7px; border: 0; background: transparent; font: inherit; color: #215abd; padding: 0; cursor: pointer; }
+  bdi { font-size: 13px; color: #59616e; }
+  video { width: 100%; max-width: 760px; height: auto; border-radius: 12px; background: #101727; margin-block: 8px; }
+  video:not([hidden]) { display: block; }
+</style>

@@ -272,6 +272,8 @@
     }
   },
   "login": {
+    "pending": "O login com o Google ainda não está disponível. Você pode criar e participar de reuniões sem fazer login.",
+    "continueGuest": "Continuar sem fazer login",
     "title": "Pronto para agendar?",
     "description": "Faça login para criar e gerenciar suas reuniões.",
     "kakaoLogin": "Continuar com Kakao",
@@ -647,6 +649,7 @@
     }
   },
   "my": {
+    "eventHint": "Quer receber inscrições para um evento?",
     "title": "Minhas reuniões",
     "tabs": {
       "myMeetings": "Minhas reuniões",
